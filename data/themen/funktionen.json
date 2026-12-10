@@ -41,6 +41,11 @@
           "id": "schnittpunkt"
         },
         {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-lineare-funktionen"
+        },
+        {
           "titel": "Grafik",
           "art": "werkzeug"
         }
@@ -61,6 +66,11 @@
           "titel": "Parabeln",
           "art": "trainer",
           "id": "parabeln"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-quadratisch"
         },
         {
           "titel": "Grafik",
@@ -108,6 +118,11 @@
           "titel": "Wachstum",
           "art": "trainer",
           "id": "wachstum"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-funktionsklassen"
         },
         {
           "titel": "Grafik",
@@ -168,6 +183,11 @@
           "titel": "Steckbriefaufgaben",
           "art": "trainer",
           "id": "steckbrief"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-differential"
         }
       ]
     },
@@ -191,6 +211,11 @@
           "titel": "Grafisches Aufleiten",
           "art": "trainer",
           "id": "aufleiten"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-integral"
         }
       ]
     }

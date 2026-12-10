@@ -51,8 +51,11 @@ export class Plane {
   grid() {
     const { ctx, view: v, w, h } = this;
     // gleiche Schrittweite auf beiden Achsen (Einheiten sind gleich groß)
-    const ppu = Math.min(w / (v.xMax - v.xMin), h / (v.yMax - v.yMin));
-    const sx = ppu >= 22 && ppu <= 160 ? 1 : Plane.niceStep(ppu, 24), sy = sx;
+    const px = w / (v.xMax - v.xMin), py = h / (v.yMax - v.yMin);
+    const schritt = (ppu) => (ppu >= 22 && ppu <= 160 ? 1 : Plane.niceStep(ppu, 24));
+    // gleiche Einheiten: gleiche Schrittweite; frei skalierte Achsen: je Achse eigene
+    const gleich = Math.abs(px / py - 1) < 0.02;
+    const sx = gleich ? schritt(Math.min(px, py)) : schritt(px), sy = gleich ? sx : schritt(py);
     const fine = (s) => s / (s >= 1 && Number.isInteger(s) && s % 2 === 0 ? 2 : s === 1 ? 2 : 5);
 
     // feines Raster

@@ -72,14 +72,16 @@ export function reihenSchritt({ id, titel, frage, reihen, tipps = [], loesung })
   };
 }
 
-export function termSchritt({ id, titel, frage, label = 'f(x) =', f, xs, tipps = [], loesung, falsch = [], plain = '' }) {
+export function termSchritt({ id, titel, frage, label = 'f(x) =', f, xs, tipps = [], loesung, falsch = [], plain = '', v = 'x' }) {
+  const alsX = (t) => (v === 'x' ? t : String(t).replace(new RegExp(`(?<![a-zA-Z])${v}(?![a-zA-Z])`, 'g'), 'x'));
   return {
     id, titel, frage, _f: f, _xs: xs, _plain: plain,
     eingabe: { art: 'felder', felder: [{ name: 't', label, breit: true }] },
     pruefe: (w) => {
-      const r = termPasst(w.t, f, xs);
+      const e = alsX(w.t);
+      const r = termPasst(e, f, xs);
       if (r.ok) return r;
-      for (const fa of falsch) if (termPasst(w.t, fa.f, xs).ok) return { ok: false, hinweis: fa.hinweis };
+      for (const fa of falsch) if (termPasst(e, fa.f, xs).ok) return { ok: false, hinweis: fa.hinweis };
       return { ok: false, hinweis: r.hinweis || tipps[0] || 'Der Term passt noch nicht.' };
     },
     tipps, loesung, loesungWert: true, zusammenfassung: () => loesung,

@@ -1,5 +1,14 @@
 // Ein Satz je Übung: was wird trainiert (für Bereichs- und Themenseiten)
 export const KURZ = {
+  'text-funktionsklassen': 'Sachaufgaben zu Wachstum, Zerfall, Schwingungen, Fallweg',
+  'text-lineare-funktionen': 'Tarife, Taxi, Kerze, Wassertank',
+  'text-quadratisch': 'Wurf, Brückenbogen, größte Fläche, Gewinn',
+  'text-lgs': 'Eintrittspreise, Mischungen, Zahlen- und Altersrätsel',
+  'text-differential': 'Änderungsraten: Pegel, Temperatur, Geschwindigkeit',
+  'text-integral': 'Zufluss und Bestand, Energie einer Solaranlage',
+  'text-trigonometrie': 'Turmhöhe, Rampe, Leiter, Entfernung über einen See',
+  'text-gleichungen': 'Zahlenrätsel, Alter, Rechteck, Treffpunkt, Budget',
+  'text-koerper': 'Schwimmbecken, Dose, Ball, Zelt',
   rechenregeln: 'Punkt vor Strich, Klammern, Rechengesetze',
   teilbarkeit: 'Teilbarkeitsregeln und Primfaktorzerlegung',
   ggtkgv: 'größter gemeinsamer Teiler, kleinstes gemeinsames Vielfaches',

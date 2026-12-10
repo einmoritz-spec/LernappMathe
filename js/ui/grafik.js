@@ -38,13 +38,19 @@ export class Grafik {
 
   groesse() { const r = this.canvas.getBoundingClientRect(); return { w: Math.max(1, r.width), h: Math.max(1, r.height) }; }
   basis(w, h) { return Math.min(w / this.einheiten.x, h / this.einheiten.y); }
+  // Einheit je Achse (bei einheiten.frei unabhängig skaliert, sonst gleich)
+  einheitXY(w, h) {
+    const z = this.kam.zoom;
+    if (this.einheiten.frei) return { ux: (w / this.einheiten.x) * z, uy: (h / this.einheiten.y) * z };
+    const u = this.basis(w, h) * z; return { ux: u, uy: u };
+  }
 
   _ansicht() {
     const { w, h } = this.groesse();
-    const u = this.basis(w, h) * this.kam.zoom;
+    const { ux, uy } = this.einheitXY(w, h);
     Object.assign(this.view, {
-      xMin: this.kam.cx - w / 2 / u, xMax: this.kam.cx + w / 2 / u,
-      yMin: this.kam.cy - h / 2 / u, yMax: this.kam.cy + h / 2 / u,
+      xMin: this.kam.cx - w / 2 / ux, xMax: this.kam.cx + w / 2 / ux,
+      yMin: this.kam.cy - h / 2 / uy, yMax: this.kam.cy + h / 2 / uy,
     });
   }
 
@@ -54,15 +60,16 @@ export class Grafik {
     this._ansicht();
     const a = this.ebene.toMath(q.x, q.y);
     const zoom = Math.max(0.15, Math.min(10, this.kam.zoom / f));
-    const u = this.basis(w, h) * zoom;
-    this.kam = { zoom, cx: a.x - (q.x - w / 2) / u, cy: a.y + (q.y - h / 2) / u };
+    this.kam.zoom = zoom;
+    const { ux, uy } = this.einheitXY(w, h);
+    this.kam = { zoom, cx: a.x - (q.x - w / 2) / ux, cy: a.y + (q.y - h / 2) / uy };
     this.neu();
   }
 
   verschiebe(dx, dy) {
     const { w, h } = this.groesse();
-    const u = this.basis(w, h) * this.kam.zoom;
-    this.kam.cx -= dx / u; this.kam.cy += dy / u;
+    const { ux, uy } = this.einheitXY(w, h);
+    this.kam.cx -= dx / ux; this.kam.cy += dy / uy;
     this.neu();
   }
 
@@ -99,8 +106,9 @@ export class Grafik {
         const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
         const { w, h } = this.groesse();
         const zoom = Math.max(0.15, Math.min(10, geste.z0 * Math.hypot(a.x - b.x, a.y - b.y) / geste.d0));
-        const u = this.basis(w, h) * zoom;
-        this.kam = { zoom, cx: geste.anker.x - (m.x - w / 2) / u, cy: geste.anker.y + (m.y - h / 2) / u };
+        this.kam.zoom = zoom;
+        const { ux, uy } = this.einheitXY(w, h);
+        this.kam = { zoom, cx: geste.anker.x - (m.x - w / 2) / ux, cy: geste.anker.y + (m.y - h / 2) / uy };
         this.neu();
       } else if (zug) {
         this.verschiebe(e.clientX - zug.x, e.clientY - zug.y);

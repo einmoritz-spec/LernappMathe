@@ -1,198 +1,208 @@
 {
- "id": "zahlen",
- "titel": "Zahlen und Größen",
- "themen": [
-  {
-   "id": "natuerliche-zahlen",
-   "jahrgang": "5-6",
-   "titel": "Natürliche Zahlen",
-   "inhalte": "Stellenwerte, Rechenregeln, Teilbarkeit, Primfaktoren, ggT und kgV",
-   "module": [
+  "id": "zahlen",
+  "titel": "Zahlen und Größen",
+  "themen": [
     {
-     "titel": "Rechenregeln",
-     "art": "trainer",
-     "id": "rechenregeln"
+      "id": "natuerliche-zahlen",
+      "jahrgang": "5-6",
+      "titel": "Natürliche Zahlen",
+      "inhalte": "Stellenwerte, Rechenregeln, Teilbarkeit, Primfaktoren, ggT und kgV",
+      "module": [
+        {
+          "titel": "Rechenregeln",
+          "art": "trainer",
+          "id": "rechenregeln"
+        },
+        {
+          "titel": "Teilbarkeit und Primfaktoren",
+          "art": "trainer",
+          "id": "teilbarkeit"
+        },
+        {
+          "titel": "ggT und kgV",
+          "art": "trainer",
+          "id": "ggtkgv"
+        }
+      ]
     },
     {
-     "titel": "Teilbarkeit und Primfaktoren",
-     "art": "trainer",
-     "id": "teilbarkeit"
+      "id": "einfache-gleichungen",
+      "jahrgang": "5-6",
+      "titel": "Einfache Gleichungen",
+      "inhalte": "Variable, Term, Umkehroperation, Probe",
+      "module": [
+        {
+          "titel": "Gleichungen mit Umkehraufgabe",
+          "art": "trainer",
+          "id": "umkehraufgabe"
+        }
+      ]
     },
     {
-     "titel": "ggT und kgV",
-     "art": "trainer",
-     "id": "ggtkgv"
-    }
-   ]
-  },
-  {
-   "id": "einfache-gleichungen",
-   "jahrgang": "5-6",
-   "titel": "Einfache Gleichungen",
-   "inhalte": "Variable, Term, Umkehroperation, Probe",
-   "module": [
-    {
-     "titel": "Gleichungen mit Umkehraufgabe",
-     "art": "trainer",
-     "id": "umkehraufgabe"
-    }
-   ]
-  },
-  {
-   "id": "brueche",
-   "jahrgang": "5-6",
-   "titel": "Brüche",
-   "inhalte": "Erweitern, Kürzen, Vergleichen, Rechnen, Prozentangaben",
-   "module": [
-    {
-     "titel": "Bruchrechnen",
-     "art": "trainer",
-     "id": "bruchrechnen"
+      "id": "brueche",
+      "jahrgang": "5-6",
+      "titel": "Brüche",
+      "inhalte": "Erweitern, Kürzen, Vergleichen, Rechnen, Prozentangaben",
+      "module": [
+        {
+          "titel": "Bruchrechnen",
+          "art": "trainer",
+          "id": "bruchrechnen"
+        },
+        {
+          "titel": "Bruch ↔ Dezimalzahl",
+          "art": "trainer",
+          "id": "bruchdezimal"
+        }
+      ]
     },
     {
-     "titel": "Bruch ↔ Dezimalzahl",
-     "art": "trainer",
-     "id": "bruchdezimal"
-    }
-   ]
-  },
-  {
-   "id": "groessen",
-   "jahrgang": "5-6",
-   "titel": "Größen",
-   "inhalte": "Einheiten, Umrechnen, Maßstab",
-   "module": [
-    {
-     "titel": "Einheiten umrechnen",
-     "art": "trainer",
-     "id": "einheiten"
+      "id": "groessen",
+      "jahrgang": "5-6",
+      "titel": "Größen",
+      "inhalte": "Einheiten, Umrechnen, Maßstab",
+      "module": [
+        {
+          "titel": "Einheiten umrechnen",
+          "art": "trainer",
+          "id": "einheiten"
+        },
+        {
+          "titel": "Maßstab",
+          "art": "trainer",
+          "id": "massstab"
+        }
+      ]
     },
     {
-     "titel": "Maßstab",
-     "art": "trainer",
-     "id": "massstab"
-    }
-   ]
-  },
-  {
-   "id": "dezimalbrueche",
-   "jahrgang": "5-6",
-   "titel": "Dezimalbrüche",
-   "inhalte": "endliche und periodische Dezimalbrüche",
-   "module": [
-    {
-     "titel": "Dezimalbrüche",
-     "art": "trainer",
-     "id": "dezimal"
-    }
-   ]
-  },
-  {
-   "id": "prozentrechnung",
-   "jahrgang": "7-8",
-   "titel": "Prozentrechnung",
-   "inhalte": "Grundwert, Prozentwert, Prozentsatz, Zinsen, Promille",
-   "module": [
-    {
-     "titel": "Prozent und Zinsen",
-     "art": "trainer",
-     "id": "prozent"
-    }
-   ]
-  },
-  {
-   "id": "rationale-zahlen-und-wurzeln",
-   "jahrgang": "7-8",
-   "titel": "Rationale Zahlen und Wurzeln",
-   "inhalte": "ℚ, ℤ, ℝ, Quadratwurzel, Näherungswerte",
-   "module": [
-    {
-     "titel": "Rechnen mit rationalen Zahlen",
-     "art": "trainer",
-     "id": "rationale"
+      "id": "dezimalbrueche",
+      "jahrgang": "5-6",
+      "titel": "Dezimalbrüche",
+      "inhalte": "endliche und periodische Dezimalbrüche",
+      "module": [
+        {
+          "titel": "Dezimalbrüche",
+          "art": "trainer",
+          "id": "dezimal"
+        }
+      ]
     },
     {
-     "titel": "Wurzeln",
-     "art": "trainer",
-     "id": "wurzeln"
-    }
-   ]
-  },
-  {
-   "id": "gleichungen-und-ungleichungen",
-   "jahrgang": "7-8",
-   "titel": "Gleichungen und Ungleichungen",
-   "inhalte": "Äquivalenzumformungen, Verhältnisgleichungen, Betragsgleichungen",
-   "module": [
-    {
-     "titel": "Gleichungen lösen – Schritt für Schritt",
-     "art": "trainer",
-     "id": "gleichungen"
-    }
-   ]
-  },
-  {
-   "id": "arbeiten-mit-variablen",
-   "jahrgang": "7-8",
-   "titel": "Arbeiten mit Variablen",
-   "inhalte": "Termstrukturen, binomische Formeln, Bruchterme",
-   "module": [
-    {
-     "titel": "Terme umformen",
-     "art": "trainer",
-     "id": "terme"
+      "id": "prozentrechnung",
+      "jahrgang": "7-8",
+      "titel": "Prozentrechnung",
+      "inhalte": "Grundwert, Prozentwert, Prozentsatz, Zinsen, Promille",
+      "module": [
+        {
+          "titel": "Prozent und Zinsen",
+          "art": "trainer",
+          "id": "prozent"
+        }
+      ]
     },
     {
-     "titel": "Binomische Formeln",
-     "art": "trainer",
-     "id": "binomisch"
+      "id": "rationale-zahlen-und-wurzeln",
+      "jahrgang": "7-8",
+      "titel": "Rationale Zahlen und Wurzeln",
+      "inhalte": "ℚ, ℤ, ℝ, Quadratwurzel, Näherungswerte",
+      "module": [
+        {
+          "titel": "Rechnen mit rationalen Zahlen",
+          "art": "trainer",
+          "id": "rationale"
+        },
+        {
+          "titel": "Wurzeln",
+          "art": "trainer",
+          "id": "wurzeln"
+        }
+      ]
     },
     {
-     "titel": "Bruchterme",
-     "art": "trainer",
-     "id": "bruchterme"
+      "id": "gleichungen-und-ungleichungen",
+      "jahrgang": "7-8",
+      "titel": "Gleichungen und Ungleichungen",
+      "inhalte": "Äquivalenzumformungen, Verhältnisgleichungen, Betragsgleichungen",
+      "module": [
+        {
+          "titel": "Gleichungen lösen – Schritt für Schritt",
+          "art": "trainer",
+          "id": "gleichungen"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-gleichungen"
+        }
+      ]
+    },
+    {
+      "id": "arbeiten-mit-variablen",
+      "jahrgang": "7-8",
+      "titel": "Arbeiten mit Variablen",
+      "inhalte": "Termstrukturen, binomische Formeln, Bruchterme",
+      "module": [
+        {
+          "titel": "Terme umformen",
+          "art": "trainer",
+          "id": "terme"
+        },
+        {
+          "titel": "Binomische Formeln",
+          "art": "trainer",
+          "id": "binomisch"
+        },
+        {
+          "titel": "Bruchterme",
+          "art": "trainer",
+          "id": "bruchterme"
+        }
+      ]
+    },
+    {
+      "id": "potenzen-und-logarithmen",
+      "jahrgang": "9",
+      "titel": "Potenzen und Logarithmen",
+      "inhalte": "Potenz-, Wurzel- und Logarithmengesetze, Zehnerpotenzen, e",
+      "module": [
+        {
+          "titel": "Potenzgesetze",
+          "art": "trainer",
+          "id": "potenzen"
+        },
+        {
+          "titel": "Logarithmen",
+          "art": "trainer",
+          "id": "logarithmen"
+        },
+        {
+          "titel": "Exponentialgleichungen",
+          "art": "trainer",
+          "id": "expgleichungen"
+        }
+      ]
+    },
+    {
+      "id": "lineare-gleichungssysteme",
+      "jahrgang": "10",
+      "titel": "Lineare Gleichungssysteme",
+      "inhalte": "LGS mit drei Variablen, Gauß-Verfahren",
+      "module": [
+        {
+          "titel": "Gauß-Verfahren",
+          "art": "trainer",
+          "id": "lgs"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-lgs"
+        },
+        {
+          "titel": "Rechner",
+          "art": "werkzeug"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "potenzen-und-logarithmen",
-   "jahrgang": "9",
-   "titel": "Potenzen und Logarithmen",
-   "inhalte": "Potenz-, Wurzel- und Logarithmengesetze, Zehnerpotenzen, e",
-   "module": [
-    {
-     "titel": "Potenzgesetze",
-     "art": "trainer",
-     "id": "potenzen"
-    },
-    {
-     "titel": "Logarithmen",
-     "art": "trainer",
-     "id": "logarithmen"
-    },
-    {
-     "titel": "Exponentialgleichungen",
-     "art": "trainer",
-     "id": "expgleichungen"
-    }
-   ]
-  },
-  {
-   "id": "lineare-gleichungssysteme",
-   "jahrgang": "10",
-   "titel": "Lineare Gleichungssysteme",
-   "inhalte": "LGS mit drei Variablen, Gauß-Verfahren",
-   "module": [
-    {
-     "titel": "Gauß-Verfahren",
-     "art": "trainer",
-     "id": "lgs"
-    },
-    {
-     "titel": "Rechner",
-     "art": "werkzeug"
-    }
-   ]
-  }
- ]
+  ]
 }
