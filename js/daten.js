@@ -19,6 +19,11 @@ export const jahrgangVon = (klasse) => JAHRGAENGE.find((j) => j.klassen.includes
 
 // Welche Trainer schon fertig sind
 export const TRAINER = {
+  'potenzfunktionen': () => import('./trainer/potenzfunktionen/index.js'),
+  'exponentialfunktionen': () => import('./trainer/exponentialfunktionen/index.js'),
+  'sinusfunktionen': () => import('./trainer/sinusfunktionen/index.js'),
+  'umkehrfunktion': () => import('./trainer/umkehrfunktion/index.js'),
+  'wurzel-log-funktionen': () => import('./trainer/wurzel-log-funktionen/index.js'),
   'quadratische-gleichungen': () => import('./trainer/quadratische-gleichungen/index.js'),
   'parameter-erkennen': () => import('./trainer/parameter-erkennen/index.js'),
   wachstum: () => import('./trainer/wachstum/index.js'),
