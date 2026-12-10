@@ -60,6 +60,10 @@ export const TRAINER = {
   strahlensaetze: () => import('./trainer/strahlensaetze/index.js'),
   parabeln: () => import('./trainer/parabeln/index.js'),
   boxplot: () => import('./trainer/boxplot/index.js'),
+  normalverteilung: () => import('./trainer/normalverteilung/index.js'),
+  kreisgleichung: () => import('./trainer/kreisgleichung/index.js'),
+  aenderungsraten: () => import('./trainer/aenderungsraten/index.js'),
+  aufleiten: () => import('./trainer/aufleiten/index.js'),
 };
 
 const daten = {};

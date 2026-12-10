@@ -183,7 +183,8 @@
    "module": [
     {
      "titel": "Kreisgleichung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "kreisgleichung"
     }
    ]
   }

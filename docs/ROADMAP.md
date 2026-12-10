@@ -23,7 +23,7 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - ✅ Tangente und Normale
 - ✅ Extremwert- und Steckbriefaufgaben
 - ✅ Stammfunktionen und Flächen (auch zwischen zwei Graphen)
-- später: grafisches Aufleiten
+- ✅ Grafisches Aufleiten, Änderungsraten (Sekante und Tangente)
 
 **Ergebnis:** Analysis der Oberstufe vollständig übbar.
 
@@ -50,12 +50,14 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - Werkzeuge Statistik und Wahrscheinlichkeit (Simulationen, Verteilungen)
 - ✅ Trainer: Vierfeldertafel und Baumdiagramm (bedingte Wahrscheinlichkeit, Unabhängigkeit), Erwartungswert, Binomialverteilung (mit Säulendiagramm)
 - ✅ Laplace, Baumdiagramm (mit Baum), Boxplot und Kenngrößen
-- offen: Normalverteilung, Intervalle, Werkzeug Wahrscheinlichkeit
+- ✅ Normalverteilung (mit Glockenkurve, Sigma-Regeln, Quantile)
+- offen: Konfidenzintervalle, Werkzeug Wahrscheinlichkeit
 
 ## Phase 7 – Analytische Geometrie
 - Werkzeug 3D
 - ✅ Trainer: LGS, Vektoren, Lagebeziehungen (mit Schnittwinkel), Abstände, Ebenenformen – außer LGS alle mit 3D-Bild
-- offen: Kreise, Schnittgerade zweier Ebenen
+- ✅ Kreisgleichung (Mittelpunkt, Radius, Lage von Punkt und Gerade)
+- offen: Schnittgerade zweier Ebenen als Trainer
 
 ## Phase 8 – Klasse 5/6 und Lernstruktur
 - Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten

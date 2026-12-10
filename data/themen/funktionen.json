@@ -97,7 +97,8 @@
    "module": [
     {
      "titel": "Änderungsraten",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "aenderungsraten"
     }
    ]
   },
@@ -162,7 +163,8 @@
     },
     {
      "titel": "Grafisches Aufleiten",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "aufleiten"
     }
    ]
   }
