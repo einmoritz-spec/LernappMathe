@@ -131,3 +131,16 @@
   .g-werkzeuge button .ic { width: 19px; height: 19px; }
   .g-hinweis { top: 10px; }
 }
+
+/* ---------- Werkzeug 3D ---------- */
+.raum-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.raum-canvas:active { cursor: grabbing; }
+.r-info { margin: 4px 0 0 22px; font-size: 13px; color: var(--grau); overflow-x: auto; }
+.r-info:empty { display: none; }
+.r-info .katex { font-size: 1em; }
+.r-fehler { color: #be123c; }
+.r-lage { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.r-lage h3 { font-size: 12px; font-weight: 600; color: var(--grau); text-transform: uppercase; letter-spacing: .06em; margin: 4px 2px 0; }
+.r-lage-zeile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--hell); font-size: 13px; overflow-x: auto; }
+.r-lage-zeile > span:first-child { color: var(--grau); font-size: 12px; }
+.r-lage-zeile .katex { font-size: 1em; }

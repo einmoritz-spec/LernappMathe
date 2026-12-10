@@ -135,11 +135,26 @@ export function neueAufgabe(stufe) {
     }),
   };
 
+  // 3D-Bild: wächst mit den Schritten
+  const gezeigt = new Set();
+  const nKurz = n.map((x) => (x * 3) / Math.hypot(...n));
+  const bild = () => [
+    ...(gezeigt.has('flaeche') ? [{ art: 'dreieck', ecken: [A, B, C], farbe: '#7c3aed' }] : []),
+    { art: 'punkt', p: A, farbe: '#0f172a', name: 'A' }, { art: 'punkt', p: B, farbe: '#0f172a', name: 'B' },
+    ...(stufe === 'leicht' ? [] : [{ art: 'punkt', p: C, farbe: '#0f172a', name: 'C' }]),
+    ...(gezeigt.has('AB') ? [{ art: 'vektor', von: A, v: AB, farbe: '#2563eb', name: 'AB' }] : []),
+    ...(gezeigt.has('AC') ? [{ art: 'vektor', von: A, v: AC, farbe: '#e11d48', name: 'AC' }] : []),
+    ...(gezeigt.has('mitte') ? [{ art: 'punkt', p: M, farbe: '#0d9488', name: 'M' }] : []),
+    ...(gezeigt.has('kreuz') ? [{ art: 'vektor', von: A, v: nKurz, farbe: '#d97706', name: 'n' }] : []),
+  ];
+
   const reihe = stufe === 'leicht' ? ['AB', 'laenge', 'mitte'] : stufe === 'mittel' ? ['AB', 'AC', 'laenge', 'skalar', 'winkel'] : ['AB', 'AC', 'skalar', 'winkel', 'kreuz', 'flaeche'];
   return {
     text: stufe === 'leicht' ? 'Gegeben sind zwei Punkte.' : 'Gegeben ist das Dreieck \\(ABC\\).',
     tex: [pktTex('A', A), pktTex('B', B), ...(stufe === 'leicht' ? [] : [pktTex('C', C)])],
     grafik: null, werte: { A, B, C, AB, AC, M, s, lAB, winkel, n, flaeche },
+    raum: { objekte: bild() },
+    nachSchritt: (sid) => { gezeigt.add(sid); return { raum: bild() }; },
     naechster() {
       const id = reihe.find((r) => !fertig.includes(r));
       if (!id) return null;

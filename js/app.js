@@ -142,6 +142,7 @@ function themaSeite(id) {
       const fertig = istFertig(m);
       const f = speicher.fortschritt[m.id];
       if (m.href) return `<a class="karte modul" href="${m.href}" target="_blank" rel="noopener"><span class="modul-art">${icon('extrema')}</span><span class="karte-titel">${m.titel}</span><span class="karte-text">eigene App · öffnet in neuem Tab</span></a>`;
+      if (m.art === 'werkzeug' && m.titel === '3D') return `<a class="karte modul" href="#/werkzeug/3d"><span class="modul-art">${icon('raum3d')}</span><span class="karte-titel">3D</span><span class="karte-text">Punkte, Vektoren, Geraden und Ebenen im Raum</span></a>`;
       if (m.art === 'werkzeug' && m.titel === 'Grafik') return `<a class="karte modul" href="#/werkzeug/grafik"><span class="modul-art">${icon('grafik')}</span><span class="karte-titel">Grafik</span><span class="karte-text">Funktionen zeichnen und untersuchen</span></a>`;
       if (!fertig) return `<div class="karte modul gesperrt"><span class="modul-art">${icon(m.art === 'werkzeug' ? 'grafik' : 'trainer')}</span><span class="karte-titel">${m.titel}</span><span class="bald">in Arbeit</span></div>`;
       return `<div class="karte modul">
@@ -172,12 +173,13 @@ async function uebenSeite(id, stufe = 'mittel') {
     </div>
     <div class="ueben-flaeche">
       <div class="ueben-schritte" id="schritte"></div>
-      <div class="ueben-grafik"><div id="grafik"></div></div>
+      <div class="ueben-grafik"><div id="grafik"></div><div id="raum" hidden></div></div>
     </div>
   </section>`;
 
   const grafik = new Grafik($('#grafik'), { einheiten: { x: 12, y: 10 } });
-  let aufgabe;
+  let aufgabe, raum = null;
+  const RaumKlasse = (await import('./ui/raum.js')).Raum3D;
   const zaehler = () => {
     const f = speicher.fortschritt[id] || {};
     $('#zaehler').innerHTML = f.geloest ? `${icon('check')}<span>${f.geloest}</span>` : '';
@@ -185,7 +187,8 @@ async function uebenSeite(id, stufe = 'mittel') {
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
     onGrafik: (s, ctx) => {
       const u = aufgabe.nachSchritt?.(s.id, ctx);
-      if (u) grafik.setze(u);
+      if (u?.raum) raum?.setze(u.raum, { bereich: aufgabe.raum?.bereich });
+      else if (u) grafik.setze(u);
       else if (s.id === 'L' && aufgabe.loesungen) grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
     },
     onFertig: ({ ohneHilfe, nurMelden }) => {
@@ -202,7 +205,13 @@ async function uebenSeite(id, stufe = 'mittel') {
     aufgabe = tr.neueAufgabe(stufe);
     ansichtSchritte.starte(aufgabe);
     const gr = aufgabe.grafik;
-    $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr);
+    $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr && !aufgabe.raum);
+    $('#grafik').hidden = !!aufgabe.raum; $('#raum').hidden = !aufgabe.raum;
+    if (aufgabe.raum) {
+      if (!raum) raum = new RaumKlasse($('#raum'));
+      raum.zuruecksetzen();
+      raum.setze(aufgabe.raum.objekte, { bereich: aufgabe.raum.bereich });
+    }
     if (gr) {
       grafik.einheiten = gr.einheiten || { x: 12, y: 10 };
       grafik.kam.zoom = 1;
@@ -214,6 +223,11 @@ async function uebenSeite(id, stufe = 'mittel') {
   $('#neueAufgabe').onclick = neu;
   zaehler();
   neu();
+}
+
+async function raumSeite() {
+  const { raumWerkzeug } = await import('./werkzeuge/raum/index.js');
+  aufraeumen = raumWerkzeug(ansicht, { speicher, sichern, flash });
 }
 
 async function grafikSeite() {
@@ -238,7 +252,7 @@ function leseRoute() {
     const t = alleThemen().find((x) => x.module.some((m) => m.id === teile[1]));
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', bereich: t?.bereich };
   }
-  if (teile[0] === 'werkzeug') return { seite: 'grafik' };
+  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : 'grafik' };
   return { seite: 'start' };
 }
 
@@ -252,6 +266,7 @@ async function zeige() {
   if (r.seite === 'thema') themaSeite(r.id);
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe);
   if (r.seite === 'grafik') await grafikSeite();
+  if (r.seite === 'raum') await raumSeite();
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);
 }

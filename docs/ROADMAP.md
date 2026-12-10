@@ -50,4 +50,4 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten
 - Fortschritt, Wiederholung, Prüfungsmodus, Arbeitsblätter als PDF
 
-> Die Schülerin ist in Klasse 10. Die Klasse-10-Trainer sind fertig: ✅ Funktionsklassen (Parameter erkennen, Wachstum), ✅ Gauß-Verfahren, ✅ Vektorrechnung, ✅ Erwartungswert. Offen für Klasse 10: Werkzeug 3D.
+> Die Schülerin ist in Klasse 10. Die Klasse-10-Trainer sind fertig: ✅ Funktionsklassen (Parameter erkennen, Wachstum), ✅ Gauß-Verfahren, ✅ Vektorrechnung, ✅ Erwartungswert. ✅ Werkzeug 3D (Punkte, Vektoren, Geraden, Ebenen, Dreiecke, Lagebeziehungen) – auch im Trainer Vektorrechnung.
