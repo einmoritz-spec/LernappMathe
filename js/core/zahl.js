@@ -40,6 +40,14 @@ export class Zahl {
     return new Zahl(this.r.add(o.r), this.s.add(o.s), this.rational ? o.m : this.m);
   }
   neg() { return new Zahl(this.r.neg(), this.s.neg(), this.m); }
+  sub(o) { return this.add((o instanceof Zahl ? o : new Zahl(o)).neg()); }
+  mul(o) {
+    o = o instanceof Zahl ? o : new Zahl(o);
+    if (!this.rational && !o.rational && this.m !== o.m) throw new Error('verschiedene Wurzeln');
+    const m = this.rational ? o.m : this.m;
+    // (r1 + s1√m)(r2 + s2√m) = r1r2 + s1s2·m + (r1s2 + r2s1)√m
+    return new Zahl(this.r.mul(o.r).add(this.s.mul(o.s).mul(m)), this.r.mul(o.s).add(o.r.mul(this.s)), m);
+  }
   mulB(b) { b = Bruch.von(b); return new Zahl(this.r.mul(b), this.s.mul(b), this.m); }
 
   // Darstellung als (A ± B√m)/d

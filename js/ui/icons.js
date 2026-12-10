@@ -1,5 +1,13 @@
 // Linien-Icons (Lucide-Stil, 24er-Raster)
 const P = {
+  hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  punkt: '<circle cx="12" cy="12" r="3.5" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+  schnitt: '<path d="M3 19c5-14 9-14 18-14"/><path d="M3 5c9 0 13 0 18 14"/><circle cx="12" cy="8.6" r="2.2" fill="currentColor"/>',
+  flaeche: '<path d="M3 20h18"/><path d="M3 16c4-10 8-12 18-8" /><path d="M7 20V11.5M11 20V8.6M15 20V7.6M19 20V7.8" opacity=".55"/>',
+  tabelle: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>',
+  play: '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
+  ableitung: '<path d="M3 17c3-9 6-11 9-6s6 4 9-6"/><path d="M3 9c3 6 6 8 9 3s6-6 9 2" stroke-dasharray="2.5 2.5"/>',
   suche: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   klasse: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
   grafik: '<path d="M3 3v18h18"/><path d="M6 16c3-9 6-9 8-3s4 2 6-6"/>',

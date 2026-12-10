@@ -3,8 +3,7 @@ import { hydrateIcons, icon } from './ui/icons.js';
 import { mitFormeln } from './ui/formel.js';
 import { SchrittAnsicht } from './ui/schritt.js';
 import { Grafik, FARBEN } from './ui/grafik.js';
-import { einlesen, alsFunktion, tex } from './core/ausdruck.js';
-import { feld } from './ui/eingabe.js';
+import { tex } from './core/ausdruck.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -142,6 +141,7 @@ function themaSeite(id) {
     <div class="raster module">${t.module.map((m) => {
       const fertig = istFertig(m);
       const f = speicher.fortschritt[m.id];
+      if (m.art === 'werkzeug' && m.titel === 'Grafik') return `<a class="karte modul" href="#/werkzeug/grafik"><span class="modul-art">${icon('grafik')}</span><span class="karte-titel">Grafik</span><span class="karte-text">Funktionen zeichnen und untersuchen</span></a>`;
       if (!fertig) return `<div class="karte modul gesperrt"><span class="modul-art">${icon(m.art === 'werkzeug' ? 'grafik' : 'trainer')}</span><span class="karte-titel">${m.titel}</span><span class="bald">in Arbeit</span></div>`;
       return `<div class="karte modul">
         <span class="modul-art">${icon('trainer')}</span>
@@ -207,48 +207,17 @@ async function uebenSeite(id, stufe = 'mittel') {
   neu();
 }
 
-function grafikSeite() {
-  ansicht.innerHTML = `<section class="werkzeug">
-    <aside class="werkzeug-liste">
-      <div id="funktionen"></div>
-      <button class="knopf leise" id="plusF">${icon('plus')}<span>Funktion</span></button>
-    </aside>
-    <div class="werkzeug-flaeche"><div id="grafik"></div></div>
-  </section>`;
-  const g = new Grafik($('#grafik'));
-  const liste = $('#funktionen');
-  const namen = 'fghkpq';
-  const aktualisieren = () => {
-    const fs = [];
-    liste.querySelectorAll('.f-zeile').forEach((z, i) => {
-      const v = z.querySelector('input').value.trim();
-      z.classList.remove('fehler');
-      if (!v) return;
-      try { fs.push({ f: alsFunktion(einlesen(v)), farbe: FARBEN[i % FARBEN.length], sichtbar: !z.classList.contains('aus') }); }
-      catch { z.classList.add('fehler'); }
-    });
-    g.setze({ funktionen: fs });
-    speicher.grafik = [...liste.querySelectorAll('input')].map((i) => i.value);
-    sichern();
-  };
-  const zeile = (wert = '') => {
-    const i = liste.children.length;
-    const z = document.createElement('div');
-    z.className = 'f-zeile';
-    z.style.setProperty('--farbe', FARBEN[i % FARBEN.length]);
-    const f = feld({ name: `f${i}`, label: `${namen[i % namen.length]}(x) =`, breit: true });
-    z.append(f);
-    z.insertAdjacentHTML('afterbegin', `<button class="f-punkt" aria-label="Ein/aus"></button>`);
-    z.insertAdjacentHTML('beforeend', `<button class="f-weg" aria-label="Entfernen">${icon('close')}</button>`);
-    z.querySelector('input').value = wert;
-    z.querySelector('input').addEventListener('input', aktualisieren);
-    z.querySelector('.f-punkt').onclick = () => { z.classList.toggle('aus'); aktualisieren(); };
-    z.querySelector('.f-weg').onclick = () => { z.remove(); aktualisieren(); };
-    liste.append(z);
-    z.querySelector('input').dispatchEvent(new Event('input'));
-  };
-  (speicher.grafik?.length ? speicher.grafik : ['x^2 - 2', '2sin(x)']).forEach(zeile);
-  $('#plusF').onclick = () => { zeile(); liste.lastElementChild.querySelector('input').focus(); };
+async function grafikSeite() {
+  const { grafikWerkzeug } = await import('./werkzeuge/grafik/index.js');
+  aufraeumen = grafikWerkzeug(ansicht, { speicher, sichern, flash });
+}
+
+function flash(text) {
+  const el = $('#flash');
+  el.textContent = text;
+  el.classList.add('an');
+  clearTimeout(flash.t);
+  flash.t = setTimeout(() => el.classList.remove('an'), 1600);
 }
 
 // ---------- Router ----------
@@ -273,7 +242,7 @@ async function zeige() {
   if (r.seite === 'bereich') bereichSeite(r.bereich, r.jahrgang);
   if (r.seite === 'thema') themaSeite(r.id);
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe);
-  if (r.seite === 'grafik') grafikSeite();
+  if (r.seite === 'grafik') await grafikSeite();
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);
 }

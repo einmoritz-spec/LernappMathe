@@ -9,7 +9,7 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 
 **Ergebnis:** Plattform mit allen Themen nach Lehrplan, einfache Grafik, erster Trainer „Quadratische Gleichungen“ (Klasse 9, Grundlage für Nullstellen).
 
-## Phase 2 – Werkzeug Grafik
+## Phase 2 – Werkzeug Grafik ✅
 - Mehrere Funktionen, Punkte, Schieberegler, Wertetabelle
 - Per Klick: Nullstellen, Extrema, Wendepunkte, Schnittpunkte, Tangente/Normale, Integral/Fläche
 - Stift, Lineal, Teilen per Link

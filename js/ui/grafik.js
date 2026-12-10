@@ -6,7 +6,9 @@ import { icon } from './icons.js';
 export const FARBEN = ['#2563eb', '#e11d48', '#0d9488', '#7c3aed', '#d97706', '#0f172a'];
 
 export class Grafik {
-  constructor(huelle, { mitte = { x: 0, y: 0 }, einheiten = { x: 10, y: 8 } } = {}) {
+  constructor(huelle, { mitte = { x: 0, y: 0 }, einheiten = { x: 10, y: 8 }, zeiger = null, extra = null } = {}) {
+    this.zeiger = zeiger;   // { down(q, e) → true wenn übernommen, move(q, e), up(q, e), hover(q) }
+    this.extra = extra;     // (ebene) → zusätzlich zeichnen
     this.huelle = huelle;
     huelle.classList.add('grafik');
     huelle.innerHTML = `<canvas></canvas>
@@ -67,7 +69,7 @@ export class Grafik {
   _gesten() {
     const c = this.canvas;
     const finger = new Map();
-    let geste = null, zug = null;
+    let geste = null, zug = null, eigen = null;
     const lokal = (e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
     c.addEventListener('pointerdown', (e) => {
@@ -79,11 +81,17 @@ export class Grafik {
         const r = c.getBoundingClientRect();
         const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
         geste = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.kam.zoom, anker: this.ebene.toMath(m.x, m.y) };
+        if (eigen) { this.zeiger?.abbruch?.(); eigen = null; }
         zug = null;
-      } else if (finger.size === 1) zug = { x: e.clientX, y: e.clientY };
+      } else if (finger.size === 1) {
+        this._ansicht();
+        if (e.button === 0 && this.zeiger?.down(lokal(e), e)) { eigen = e.pointerId; this.neu(); return; }
+        zug = { x: e.clientX, y: e.clientY };
+      }
     });
     c.addEventListener('pointermove', (e) => {
-      if (!finger.has(e.pointerId)) return;
+      if (!finger.has(e.pointerId)) { if (e.pointerType === 'mouse') { this._ansicht(); this.zeiger?.hover?.(lokal(e), e); } return; }
+      if (eigen === e.pointerId) { this._ansicht(); this.zeiger.move(lokal(e), e); this.neu(); finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); return; }
       finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (geste && finger.size >= 2) {
         const [a, b] = [...finger.values()];
@@ -100,6 +108,7 @@ export class Grafik {
       }
     });
     const ende = (e) => {
+      if (eigen === e.pointerId) { this.zeiger.up?.(lokal(e), e); eigen = null; this.neu(); }
       finger.delete(e.pointerId);
       if (finger.size < 2) geste = null;
       if (!finger.size) zug = null;
@@ -122,11 +131,14 @@ export class Grafik {
     const p = this.ebene;
     p.begin();
     p.grid();
+    this.extra?.vorher?.(p);
     for (const f of this.inhalt.funktionen) if (f.sichtbar !== false) p.curve(f.f, f.farbe || FARBEN[0], f.breite || 2.8);
+    this.extra?.nachher?.(p);
     for (const k of this.inhalt.kreuze) p.cross(k.x, k.y ?? 0, k.farbe);
     for (const q of this.inhalt.punkte) {
       p.point(q.x, q.y, q.farbe || FARBEN[0], q.r || 5.5);
       if (q.label) p.label(q.label, q.x, q.y, q.farbe || FARBEN[0], { align: 'left', base: 'bottom', dx: 8, dy: -6 });
     }
+    this.extra?.oben?.(p);
   }
 }
