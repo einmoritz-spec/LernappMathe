@@ -302,13 +302,14 @@ const RECHNER = {
   integral: () => import('./werkzeuge/integral/index.js').then((m) => m.integralWerkzeug),
   matrix: () => import('./werkzeuge/matrix/index.js').then((m) => m.matrixWerkzeug),
   kurve: () => import('./werkzeuge/kurve/index.js').then((m) => m.kurveWerkzeug),
+  loeser: () => import('./werkzeuge/loeser/index.js').then((m) => m.loeserWerkzeug),
 };
 const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
   '3D': { href: '#/werkzeug/3d', icon: 'raum3d', text: '3D' },
   'Grafisches Ableiten': { href: '#/werkzeug/ableiten', icon: 'tangent', text: 'Grafisches Ableiten' },
   'LGS-Rechner': { href: '#/werkzeug/lgs', icon: 'rechner', text: 'LGS-Rechner' },
-  'Gleichungsrechner': { href: '#/werkzeug/quadratisch', icon: 'rechner', text: 'Gleichungsrechner' },
+  'Gleichungsrechner': { href: '#/werkzeug/loeser', icon: 'loeser', text: 'Gleichungen & Terme' },
   'Dreiecksrechner': { href: '#/werkzeug/dreieck', icon: 'rechner', text: 'Dreiecksrechner' },
   'Binomial-Rechner': { href: '#/werkzeug/binomial', icon: 'rechner', text: 'Binomial-Rechner' },
   Bruchrechner: { href: '#/werkzeug/bruch', icon: 'rechner', text: 'Bruchrechner' },
@@ -317,13 +318,14 @@ const WERKZEUGE = {
   Vektorrechner: { href: '#/werkzeug/vektor', icon: 'rechner', text: 'Vektorrechner' },
   Statistik: { href: '#/werkzeug/statistik', icon: 'rechner', text: 'Statistik-Rechner' },
   'Baumdiagramm-Rechner': { href: '#/werkzeug/baum', icon: 'rechner', text: 'Baumdiagramm' },
-  'Term-Rechner': { href: '#/werkzeug/terme', icon: 'rechner', text: 'Term-Rechner' },
+  'Term-Rechner': { href: '#/werkzeug/loeser', icon: 'loeser', text: 'Gleichungen & Terme' },
   Integralrechner: { href: '#/werkzeug/integral', icon: 'rechner', text: 'Integralrechner' },
   Matrizenrechner: { href: '#/werkzeug/matrix', icon: 'rechner', text: 'Matrizenrechner' },
   Kurvendiskussion: { href: '#/werkzeug/kurve', icon: 'rechner', text: 'Kurvendiskussion' },
+  'Löser': { href: '#/werkzeug/loeser', icon: 'loeser', text: 'Gleichungen & Terme' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
-const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
+const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter((w, i, l) => w && l.findIndex((x) => x?.href === w.href) === i);
 const stufeVon = (id) => speicher.stufen?.[id] || 'mittel';
 
 function fortschrittRing(t) {
@@ -540,6 +542,7 @@ function leseRoute() {
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
+  if (teile[0] === 'werkzeug' && (teile[1] === 'terme' || teile[1] === 'quadratisch')) teile[1] = 'loeser';
   if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
   return { seite: 'start' };
 }

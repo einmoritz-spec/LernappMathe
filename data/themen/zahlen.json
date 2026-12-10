@@ -39,6 +39,10 @@
           "titel": "Gleichungen mit Umkehraufgabe",
           "art": "trainer",
           "id": "umkehraufgabe"
+        },
+        {
+          "titel": "Löser",
+          "art": "werkzeug"
         }
       ]
     },
@@ -147,7 +151,7 @@
           "id": "text-gleichungen"
         },
         {
-          "titel": "Term-Rechner",
+          "titel": "Löser",
           "art": "werkzeug"
         }
       ]
@@ -174,7 +178,7 @@
           "id": "bruchterme"
         },
         {
-          "titel": "Term-Rechner",
+          "titel": "Löser",
           "art": "werkzeug"
         }
       ]

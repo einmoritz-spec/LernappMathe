@@ -1,0 +1,18 @@
+// Beispielbibliothek: typische Aufgaben je Thema (m = Methode, z = zweites Feld)
+
+export const BEISPIELE = [
+  { titel: 'Terme zusammenfassen', liste: ['3a + 2b - a + 4b', '5x - 2y + 3x - y + 7', '2x \\cdot 3x - x^2', '0,5x + 1,5 - 2x', '4ab - 2ba + 3a', '3x^2 - x + 2x^2 + 5x - 1'].map((t) => ({ t: t.replace(/\\cdot/g, '*') })) },
+  { titel: 'Klammern auflösen', liste: ['3(x - 2) - (x + 4)', '-2(x - 3) + 5x', '2(3(x + 1) - x)', '4 - (2x - 1)', '(6x + 3)/3', 'a(b - c) - b(a - c)', 'x(x + 2) - 3(x - 1)'].map((t) => ({ t })) },
+  { titel: 'Klammer mal Klammer', liste: ['(x + 1)(x + 2)', '(2x - 3)(x + 4)', '(x + 1)(x + 2) - x(x - 3)', '(a + 2b)(3a - b)', '(x - 1)(x^2 + x + 1)'].map((t) => ({ t })) },
+  { titel: 'Binomische Formeln', liste: ['(x + 3)^2', '(2x - 5)^2', '(a + b)(a - b)', '(3x + 2y)^2', '4 - (2x - 1)^2', '(x + 1)^3', '(x + 3)^2 - (x - 3)^2'].map((t) => ({ t })) },
+  { titel: 'Faktorisieren', liste: ['x^3 - 4x', 'x^2 - 6x + 9', 'x^2 - 5x + 6', '2x^2 - 8', 'x^3 - 6x^2 + 11x - 6', 'x^4 - 16', '3x^2 + 6x'].map((t) => ({ t, m: 'faktorisieren' })) },
+  { titel: 'Polynomdivision und Horner', liste: [
+    { t: 'x^3 - 6x^2 + 11x - 6', m: 'division', z: 'x - 1' }, { t: 'x^4 - 1', m: 'division', z: 'x + 1' }, { t: '2x^3 + x^2 - 13x + 6', m: 'division', z: 'x^2 + 3x - 2' },
+    { t: 'x^3 - 6x^2 + 11x - 6', m: 'horner', z: '2' }, { t: '2x^4 - 3x^2 + x - 5', m: 'horner', z: '-1' },
+  ] },
+  { titel: 'Lineare Gleichungen', liste: ['3x + 4 = x + 10', '5 = 2x + 1', '7 - 2x = 3x - 8', '-x = 4', '4x - 7 = 2x + 7', '12 = 3(x - 1)'].map((t) => ({ t })) },
+  { titel: 'Gleichungen mit Klammern', liste: ['3(x - 2) + 4 = 2x - 1', '2(x + 1) = 2x + 2', '2(x + 1) = 2x + 3', '5(2x - 1) - 3(x + 2) = 10', '(x + 2)^2 = (x - 1)^2 + 9', '(x + 1)(x - 1) = x^2 + x'].map((t) => ({ t })) },
+  { titel: 'Gleichungen mit Brüchen', liste: ['x/2 + 1/3 = x - 1', '(x - 1)/4 = (x + 2)/3', '0,5x + 2 = 1,25x - 1', '2/3x - 1 = 1/2x + 2', '(3x + 1)/2 - x = 4'].map((t) => ({ t })) },
+  { titel: 'Quadratische Gleichungen', liste: ['x^2 - 5x + 6 = 0', '2x^2 - 8x + 6 = 0', 'x^2 + 4x + 4 = 0', 'x^2 + 1 = 0', '(x + 1)^2 = 2x + 5', 'x^2 - 6x = -5', 'x(x - 3) = 10'].map((t) => ({ t })) },
+  { titel: 'Höhere Grade', liste: ['x^3 - 6x^2 + 11x - 6 = 0', 'x^3 - 4x = 0', 'x^4 - 5x^2 + 4 = 0', 'x^3 + x^2 = 0'].map((t) => ({ t })) },
+];
