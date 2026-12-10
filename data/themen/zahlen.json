@@ -22,6 +22,10 @@
           "titel": "ggT und kgV",
           "art": "trainer",
           "id": "ggtkgv"
+        },
+        {
+          "titel": "Zahlenrechner",
+          "art": "werkzeug"
         }
       ]
     },
@@ -53,6 +57,10 @@
           "titel": "Bruch ↔ Dezimalzahl",
           "art": "trainer",
           "id": "bruchdezimal"
+        },
+        {
+          "titel": "Bruchrechner",
+          "art": "werkzeug"
         }
       ]
     },
@@ -97,6 +105,10 @@
           "titel": "Prozent und Zinsen",
           "art": "trainer",
           "id": "prozent"
+        },
+        {
+          "titel": "Prozentrechner",
+          "art": "werkzeug"
         }
       ]
     },

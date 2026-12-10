@@ -291,6 +291,9 @@ const RECHNER = {
   quadratisch: () => import('./werkzeuge/quadratisch/index.js').then((m) => m.quadratischWerkzeug),
   dreieck: () => import('./werkzeuge/dreieck/index.js').then((m) => m.dreieckWerkzeug),
   binomial: () => import('./werkzeuge/binomial/index.js').then((m) => m.binomialWerkzeug),
+  bruch: () => import('./werkzeuge/bruch/index.js').then((m) => m.bruchWerkzeug),
+  prozent: () => import('./werkzeuge/prozent/index.js').then((m) => m.prozentWerkzeug),
+  zahlen: () => import('./werkzeuge/zahlen/index.js').then((m) => m.zahlenWerkzeug),
 };
 const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
@@ -300,6 +303,9 @@ const WERKZEUGE = {
   'Gleichungsrechner': { href: '#/werkzeug/quadratisch', icon: 'rechner', text: 'Gleichungsrechner' },
   'Dreiecksrechner': { href: '#/werkzeug/dreieck', icon: 'rechner', text: 'Dreiecksrechner' },
   'Binomial-Rechner': { href: '#/werkzeug/binomial', icon: 'rechner', text: 'Binomial-Rechner' },
+  Bruchrechner: { href: '#/werkzeug/bruch', icon: 'rechner', text: 'Bruchrechner' },
+  Prozentrechner: { href: '#/werkzeug/prozent', icon: 'rechner', text: 'Prozentrechner' },
+  Zahlenrechner: { href: '#/werkzeug/zahlen', icon: 'rechner', text: 'Zahlenrechner' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
 const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
