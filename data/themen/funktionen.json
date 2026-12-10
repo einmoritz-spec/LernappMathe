@@ -10,7 +10,8 @@
    "module": [
     {
      "titel": "Dreisatz",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "dreisatz"
     },
     {
      "titel": "Grafik",

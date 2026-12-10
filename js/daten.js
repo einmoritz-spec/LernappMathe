@@ -64,6 +64,20 @@ export const TRAINER = {
   kreisgleichung: () => import('./trainer/kreisgleichung/index.js'),
   aenderungsraten: () => import('./trainer/aenderungsraten/index.js'),
   aufleiten: () => import('./trainer/aufleiten/index.js'),
+  rechenregeln: () => import('./trainer/rechenregeln/index.js'),
+  teilbarkeit: () => import('./trainer/teilbarkeit/index.js'),
+  ggtkgv: () => import('./trainer/ggtkgv/index.js'),
+  umkehraufgabe: () => import('./trainer/umkehraufgabe/index.js'),
+  bruchrechnen: () => import('./trainer/bruchrechnen/index.js'),
+  bruchdezimal: () => import('./trainer/bruchdezimal/index.js'),
+  einheiten: () => import('./trainer/einheiten/index.js'),
+  massstab: () => import('./trainer/massstab/index.js'),
+  dezimal: () => import('./trainer/dezimal/index.js'),
+  dreisatz: () => import('./trainer/dreisatz/index.js'),
+  flaechen56: () => import('./trainer/flaechen56/index.js'),
+  winkelbeziehungen: () => import('./trainer/winkelbeziehungen/index.js'),
+  vierecke: () => import('./trainer/vierecke/index.js'),
+  kenngroessen: () => import('./trainer/kenngroessen/index.js'),
 };
 
 const daten = {};

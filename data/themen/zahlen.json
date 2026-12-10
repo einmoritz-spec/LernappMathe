@@ -10,15 +10,18 @@
    "module": [
     {
      "titel": "Rechenregeln",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "rechenregeln"
     },
     {
      "titel": "Teilbarkeit und Primfaktoren",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "teilbarkeit"
     },
     {
      "titel": "ggT und kgV",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "ggtkgv"
     }
    ]
   },
@@ -30,7 +33,8 @@
    "module": [
     {
      "titel": "Gleichungen mit Umkehraufgabe",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "umkehraufgabe"
     }
    ]
   },
@@ -42,11 +46,13 @@
    "module": [
     {
      "titel": "Bruchrechnen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "bruchrechnen"
     },
     {
      "titel": "Bruch ↔ Dezimalzahl",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "bruchdezimal"
     }
    ]
   },
@@ -58,11 +64,13 @@
    "module": [
     {
      "titel": "Einheiten umrechnen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "einheiten"
     },
     {
      "titel": "Maßstab",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "massstab"
     }
    ]
   },
@@ -74,7 +82,8 @@
    "module": [
     {
      "titel": "Dezimalbrüche",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "dezimal"
     }
    ]
   },

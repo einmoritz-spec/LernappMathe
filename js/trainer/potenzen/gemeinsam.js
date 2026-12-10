@@ -14,7 +14,7 @@ export function zahlTeil({ titel, frage = '', einheit = '', tex, label = '=', so
       for (const f of falsch) if (Math.abs(v - f.wert) <= 0.006) return { ok: false, hinweis: f.hinweis };
       return { ok: false, hinweis: tipps[0] || 'Noch nicht richtig.' };
     },
-    tipps, loesung: `\\(${loesung || `${tex} ${runden ? '\\approx' : '='} ${runden ? dezTex(soll, 2) : dezTex(soll, 6)}`}\\)`,
+    tipps, loesung: `\\(${loesung ? (!frage && label === '=' && !loesung.includes(tex) ? `${tex} = ${loesung}` : loesung) : `${tex} ${runden ? '\\approx' : '='} ${runden ? dezTex(soll, 2) : dezTex(soll, 6)}`}\\)`,
   };
 }
 
@@ -44,7 +44,7 @@ export function teilAufgabe(text, teile) {
   const S = teile.map((t, i) => ({
     id: `t${i}`, titel: t.titel || `Teilaufgabe ${String.fromCharCode(97 + i)}`,
     frage: t.frage || '', eingabe: t.eingabe, pruefe: t.pruefe, tipps: t.tipps,
-    loesung: t.loesung, loesungWert: true, zusammenfassung: () => t.loesung,
+    loesung: t.loesung, loesungWert: t.loesungWert ?? true, zusammenfassung: () => t.loesung,
   }));
   return {
     text, tex: null, grafik: null, werte: { teile },
@@ -84,5 +84,15 @@ export function formTeil({ tex, soll, vars = ['x'], form = 'summe', tipps = [], 
       return { ok: true };
     },
     tipps, loesung: `\\(${tex} = ${loesung}\\)`,
+  };
+}
+
+// Teilaufgabe mit Auswahl
+export function auswahlTeil({ titel, frage, optionen, soll, tipps = [], loesung }) {
+  return {
+    art: 'auswahl', titel, frage, _soll: soll,
+    eingabe: { art: 'auswahl', optionen },
+    pruefe: (w) => (w === soll ? { ok: true, wert: w } : { ok: false, hinweis: tipps[0] || 'Noch nicht richtig.' }),
+    tipps, loesung, loesungWert: soll,
   };
 }

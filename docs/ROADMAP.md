@@ -60,7 +60,8 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - offen: Schnittgerade zweier Ebenen als Trainer
 
 ## Phase 8 – Klasse 5/6 und Lernstruktur
-- Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten
+- ✅ Trainer: Rechenregeln, Teilbarkeit/Primfaktoren, ggT/kgV, Umkehraufgaben, Bruchrechnen, Bruch ↔ Dezimalzahl, Dezimalbrüche, Einheiten, Maßstab, Dreisatz, Flächen und Volumen, Winkelbeziehungen, Vierecke, Kenngrößen
+- offen: Winkel messen und zeichnen, Abbildungen, Dreieckskonstruktion, Diagramme lesen (brauchen interaktive Zeichenwerkzeuge)
 - Fortschritt, Wiederholung, Prüfungsmodus, Arbeitsblätter als PDF
 
 > Die Schülerin ist in Klasse 10. Die Klasse-10-Trainer sind fertig: ✅ Funktionsklassen (Parameter erkennen, Wachstum), ✅ Gauß-Verfahren, ✅ Vektorrechnung, ✅ Erwartungswert. ✅ Werkzeug 3D (Punkte, Vektoren, Geraden, Ebenen, Dreiecke, Lagebeziehungen) – auch im Trainer Vektorrechnung.

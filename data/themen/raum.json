@@ -30,7 +30,8 @@
    "module": [
     {
      "titel": "Flächen und Volumen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "flaechen56"
     }
    ]
   },
@@ -42,7 +43,8 @@
    "module": [
     {
      "titel": "Winkelbeziehungen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "winkelbeziehungen"
     }
    ]
   },
@@ -58,7 +60,8 @@
     },
     {
      "titel": "Vierecke",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "vierecke"
     }
    ]
   },

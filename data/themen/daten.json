@@ -14,7 +14,8 @@
     },
     {
      "titel": "Kenngrößen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "kenngroessen"
     },
     {
      "titel": "Statistik",
