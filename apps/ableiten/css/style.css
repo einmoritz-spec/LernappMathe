@@ -725,3 +725,7 @@ html.eingebettet .topbar { box-shadow: none; }
   .edit .icon-btn, .btn-check { width: 36px; height: 34px; }
   .rail-griff { height: 12px; }
 }
+/* klare, schmale Trennlinie zwischen f und f′ */
+@media (min-width: 761px) {
+  .workspace > .pane:last-child { border-top: 2px solid #b4bfcd; }
+}
