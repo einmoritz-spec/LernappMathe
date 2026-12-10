@@ -220,6 +220,10 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-integral"
+        },
+        {
+          "titel": "Integralrechner",
+          "art": "werkzeug"
         }
       ]
     }

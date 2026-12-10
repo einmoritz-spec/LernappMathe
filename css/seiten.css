@@ -423,7 +423,7 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 .rw-wert.gegeben > b { color: var(--blau); }
 .rw-kenn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .rw-kenn > div { background: var(--hell); border-radius: 12px; padding: 8px 12px; }
-.rw-kenn span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); }
+.rw-kenn > div > span:first-child { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); }
 .rw-kenn b { font-size: 15px; font-weight: 700; }
 .rw-tabelle { max-height: 520px; overflow-y: scroll; background: #fff; border: 1px solid var(--linie); border-radius: 14px; scrollbar-width: thin; scrollbar-color: #94a3b8 #eef2f7; }
 .rw-tabelle::-webkit-scrollbar { width: 11px; } .rw-tabelle::-webkit-scrollbar-track { background: #eef2f7; } .rw-tabelle::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; border: 2px solid #eef2f7; }
@@ -514,3 +514,17 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 .rw-pfad .p { font-weight: 700; } .rw-pfad .d { width: 64px; text-align: right; color: var(--grau); font-variant-numeric: tabular-nums; }
 .rw-pfad input { width: 16px; height: 16px; accent-color: #2563eb; }
 @media (max-width: 900px) { .rw-kenn4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Matrizenrechner */
+.rw-matrizen { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.rw-mat-kopf { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; color: var(--grau); }
+.rw-mat-kopf b { font-size: 17px; color: var(--text); margin-right: 4px; }
+.rw-mat-kopf select { height: 30px; border: 1.5px solid var(--linie-stark); border-radius: 8px; background: #fff; font: 600 14px Inter, sans-serif; padding: 0 4px; }
+.rw-matgitter { display: grid; gap: 6px; padding: 8px 12px; border-left: 3px solid #334155; border-right: 3px solid #334155; border-radius: 10px; }
+.rw-matgitter input { width: 64px; height: 38px; border: 1.5px solid var(--linie-stark); border-radius: 9px; text-align: center; font: 600 15px Inter, sans-serif; color: var(--text); background: #fff; min-width: 0; }
+.rw-matgitter input:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.rw-matgitter input.fehler { border-color: #fb7185; background: #fff1f2; }
+@media (max-width: 700px) { .rw-matgitter input { width: 54px; height: 36px; } }
+.rw-kopf .segment { flex-wrap: wrap; }
+.rw-kenn b { display: block; margin-top: 3px; line-height: 1.5; }
+.rw-kenn b .katex { font-size: 1em; }

@@ -145,6 +145,10 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-gleichungen"
+        },
+        {
+          "titel": "Term-Rechner",
+          "art": "werkzeug"
         }
       ]
     },
@@ -168,6 +172,10 @@
           "titel": "Bruchterme",
           "art": "trainer",
           "id": "bruchterme"
+        },
+        {
+          "titel": "Term-Rechner",
+          "art": "werkzeug"
         }
       ]
     },
@@ -212,6 +220,10 @@
         },
         {
           "titel": "LGS-Rechner",
+          "art": "werkzeug"
+        },
+        {
+          "titel": "Matrizenrechner",
           "art": "werkzeug"
         }
       ]

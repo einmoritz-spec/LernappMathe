@@ -297,6 +297,10 @@ const RECHNER = {
   vektor: () => import('./werkzeuge/vektor/index.js').then((m) => m.vektorWerkzeug),
   statistik: () => import('./werkzeuge/statistik/index.js').then((m) => m.statistikWerkzeug),
   baum: () => import('./werkzeuge/baum/index.js').then((m) => m.baumWerkzeug),
+  terme: () => import('./werkzeuge/terme/index.js').then((m) => m.termeWerkzeug),
+  integral: () => import('./werkzeuge/integral/index.js').then((m) => m.integralWerkzeug),
+  matrix: () => import('./werkzeuge/matrix/index.js').then((m) => m.matrixWerkzeug),
+  kurve: () => import('./werkzeuge/kurve/index.js').then((m) => m.kurveWerkzeug),
 };
 const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
@@ -312,6 +316,10 @@ const WERKZEUGE = {
   Vektorrechner: { href: '#/werkzeug/vektor', icon: 'rechner', text: 'Vektorrechner' },
   Statistik: { href: '#/werkzeug/statistik', icon: 'rechner', text: 'Statistik-Rechner' },
   'Baumdiagramm-Rechner': { href: '#/werkzeug/baum', icon: 'rechner', text: 'Baumdiagramm' },
+  'Term-Rechner': { href: '#/werkzeug/terme', icon: 'rechner', text: 'Term-Rechner' },
+  Integralrechner: { href: '#/werkzeug/integral', icon: 'rechner', text: 'Integralrechner' },
+  Matrizenrechner: { href: '#/werkzeug/matrix', icon: 'rechner', text: 'Matrizenrechner' },
+  Kurvendiskussion: { href: '#/werkzeug/kurve', icon: 'rechner', text: 'Kurvendiskussion' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
 const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
