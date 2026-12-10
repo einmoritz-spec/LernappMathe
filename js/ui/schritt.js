@@ -9,7 +9,8 @@ import { icon } from './icons.js';
 const INDEX = '₁₂₃₄₅₆₇₈₉';
 
 export class SchrittAnsicht {
-  constructor(huelle, { onGrafik, onFertig, onProtokoll, erklaerung = null, titel = '' } = {}) {
+  constructor(huelle, { onGrafik, onFertig, onProtokoll, erklaerung = null, titel = '', mitLeiste = true } = {}) {
+    this.mitLeiste = mitLeiste;
     this.huelle = huelle;
     this.onProtokoll = onProtokoll;
     this.erklaerung = erklaerung;
@@ -26,11 +27,12 @@ export class SchrittAnsicht {
     this.muster = !!rueckblick;
     this.prot = { schritte: {}, reihenfolge: [], muster: false, fertig: false };
     this.huelle.innerHTML = `
-      <div class="hilfe-leiste">
+      <div class="hilfe-leiste"${this.mitLeiste ? '' : ' hidden'}>
         ${this.erklaerung ? `<button class="hilfe-knopf" data-h="wie">${icon('buch')}<span>Wie geht das?</span></button>` : ''}
         ${rueckblick ? '' : `<button class="hilfe-knopf" data-h="muster">${icon('liste')}<span>Musterlösung</span></button>`}
       </div>
       <div class="aufgabe">
+        <span class="aufgabe-label">Aufgabe</span>
         <div class="aufgabe-text">${mitFormeln(aufgabe.text)}</div>
         ${Array.isArray(aufgabe.tex) ? `<div class="aufgabe-formel mehrere">${aufgabe.tex.map((t) => `<span>${formel(t, { block: true })}</span>`).join('')}</div>` : aufgabe.tex ? `<div class="aufgabe-formel">${formel(aufgabe.tex, { block: true })}</div>` : ''}
       </div>
@@ -137,10 +139,12 @@ export class SchrittAnsicht {
       <div class="schritt-rueck" hidden></div>
       <div class="schritt-tipps"></div>
       <div class="schritt-knoepfe">
-        ${s.eingabe.art !== 'auswahl' ? `<button class="knopf haupt" data-a="pruefen">Prüfen</button>` : ''}
-        ${s.tipps?.length ? `<button class="knopf leise" data-a="tipp">${icon('tipp')}<span>Tipp</span></button>` : ''}
-        <button class="knopf leise" data-a="erklaeren">${icon('frage')}<span>Erklären</span></button>
-        <button class="knopf leise" data-a="loesung">Lösung zeigen</button>
+        ${s.eingabe.art !== 'auswahl' ? `<button class="knopf haupt" data-a="pruefen">${icon('check')}<span>Prüfen</span></button>` : ''}
+        <span class="neben-knoepfe">
+          ${s.tipps?.length ? `<button class="sk" data-a="tipp">${icon('tipp')}<span>Tipp</span></button>` : ''}
+          <button class="sk" data-a="erklaeren">${icon('frage')}<span>Erklären</span></button>
+          <button class="sk" data-a="loesung">${icon('eye')}<span>Lösung</span></button>
+        </span>
       </div>
       <div class="schritt-erklaerung" hidden></div>`;
     this.liste.append(li);
@@ -362,7 +366,7 @@ export class SchrittAnsicht {
     const zus = s.zusammenfassung ? s.zusammenfassung(this.ctx.antworten[s.id], this.ctx) : '';
     li.innerHTML = `
       <div class="schritt-kopf"><span class="schritt-nr">${aufgedeckt ? this.ctx.nr : icon('check')}</span><span class="schritt-titel">${s.titel}</span>
-        <button class="warum" data-w aria-label="Erklärung" data-tip="Erklärung">${icon('frage')}</button></div>
+        <button class="warum" data-w aria-label="Erklärung">${icon('frage')}<span>Warum?</span></button></div>
       ${rb ? `<div class="schritt-frage klein">${mitFormeln(s.frage || '')}</div>${this.rueckblickHtml(s)}<div class="rb-loesung"><span>Lösung</span>${mitFormeln(s.loesung)}</div>` : `<div class="schritt-ergebnis">${mitFormeln(aufgedeckt ? s.loesung : zus)} ${extra}</div>`}
       <div class="schritt-erklaerung" ${this.muster && !rb ? '' : 'hidden'}>${this.erklaerBlock(s, false)}</div>`;
     li.querySelector('[data-w]').addEventListener('click', () => { const b = li.querySelector('.schritt-erklaerung'); b.hidden = !b.hidden; });
@@ -387,10 +391,11 @@ export class SchrittAnsicht {
     const ohne = !tipps && !aufgedeckt;
     const box = document.createElement('div');
     box.className = 'fertig' + (ohne ? ' perfekt' : '');
-    box.innerHTML = `<div class="fertig-text"><b>${ohne ? 'Geschafft – ganz ohne Hilfe.' : 'Geschafft.'}</b>
-      ${ohne ? '' : `<span>${[tipps ? `${tipps} ${tipps === 1 ? 'Tipp' : 'Tipps'}` : '', aufgedeckt ? `${aufgedeckt} ${aufgedeckt === 1 ? 'Schritt' : 'Schritte'} aufgedeckt` : ''].filter(Boolean).join(' · ')}</span>`}</div>
-      <button class="knopf haupt" data-a="neu">Nächste Aufgabe ${icon('pfeil')}</button>`;
+    box.innerHTML = `<span class="fertig-icon">${icon('check')}</span><div class="fertig-text"><b>${ohne ? 'Geschafft – ganz ohne Hilfe.' : 'Geschafft.'}</b>
+      <span>${ohne ? 'Alle Schritte selbst gelöst.' : [tipps ? `${tipps} ${tipps === 1 ? 'Hilfe' : 'Hilfen'}` : '', aufgedeckt ? `${aufgedeckt} ${aufgedeckt === 1 ? 'Schritt' : 'Schritte'} aufgedeckt` : ''].filter(Boolean).join(' · ')}</span></div>
+      <div class="fertig-knoepfe">${ohne ? '' : `<button class="knopf leise" data-a="nochmal">${icon('nochmal')}<span>Nochmal selbst</span></button>`}<button class="knopf haupt" data-a="neu"><span>Nächste Aufgabe</span>${icon('pfeil')}</button></div>`;
     box.querySelector('[data-a="neu"]').onclick = () => this.onFertig?.({ ohneHilfe: ohne });
+    box.querySelector('[data-a="nochmal"]')?.addEventListener('click', () => this.onFertig?.({ nochmal: true }));
     this.huelle.append(box);
     setTimeout(() => { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); box.querySelector('button').focus({ preventScroll: true }); }, 60);
     this.onFertig?.({ ohneHilfe: ohne, nurMelden: true });

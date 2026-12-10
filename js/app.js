@@ -6,6 +6,7 @@ import { Grafik, FARBEN } from './ui/grafik.js';
 import { tex, einlesen } from './core/ausdruck.js';
 const einlesenSicher = (t) => einlesen(t);
 import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
+import { KURZ } from './trainer/kurz.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -283,11 +284,53 @@ async function verlaufSeite() {
   zeichne();
 }
 
+// ---------- Bereichs- und Themenseiten ----------
+const WERKZEUGE = {
+  Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
+  '3D': { href: '#/werkzeug/3d', icon: 'raum3d', text: '3D' },
+  'Grafisches Ableiten': { href: '#/werkzeug/ableiten', icon: 'tangent', text: 'Grafisches Ableiten' },
+};
+const uebungenVon = (t) => t.module.filter(istFertig);
+const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
+const stufeVon = (id) => speicher.stufen?.[id] || 'mittel';
+
+function fortschrittRing(t) {
+  const u = uebungenVon(t), n = u.filter((m) => speicher.fortschritt[m.id]?.geloest).length;
+  const r = 15, U = 2 * Math.PI * r, anteil = u.length ? n / u.length : 0;
+  return `<span class="ring" title="${n} von ${u.length} Übungen geübt"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" class="ring-bg"/><circle cx="18" cy="18" r="${r}" class="ring-fg" stroke-dasharray="${U * anteil} ${U}"/></svg><b>${n}/${u.length}</b></span>`;
+}
+
+function uebungZeile(m, { mitStufen = false } = {}) {
+  const f = speicher.fortschritt[m.id];
+  const stand = f?.geloest ? `<span class="uz-stand">${icon('check')}${f.geloest}</span>` : '';
+  const stufen = mitStufen ? `<span class="uz-stufen">${['leicht', 'mittel', 'schwer'].map((s) => `<a href="#/ueben/${m.id}/${s}" class="s-${s}${stufeVon(m.id) === s && f ? ' zuletzt' : ''}">${STUFE[s]}</a>`).join('')}</span>` : '';
+  return `<div class="uz${mitStufen ? ' gross' : ''}">
+    <a class="uz-haupt" href="#/ueben/${m.id}/${stufeVon(m.id)}">
+      <span class="uz-icon">${icon(m.id.startsWith('text-') ? 'buch' : 'trainer')}</span>
+      <span class="uz-text"><b>${m.titel}</b><small>${KURZ[m.id] || ''}</small></span>
+      ${stand}
+      ${mitStufen ? '' : icon('pfeil')}
+    </a>${stufen}</div>`;
+}
+
+function themaBlock(t) {
+  const u = uebungenVon(t), w = werkzeugeVon(t);
+  return `<article class="thema-block">
+    <a class="tb-kopf" href="#/t/${t.id}">
+      <span class="tb-titel"><h2>${t.titel}</h2><p>${t.inhalte}</p></span>
+      ${u.length ? fortschrittRing(t) : ''}
+    </a>
+    ${u.length ? `<div class="tb-liste">${u.map((m) => uebungZeile(m)).join('')}</div>` : '<p class="tb-leer">Übungen folgen.</p>'}
+    ${w.length ? `<div class="tb-werkzeuge">${w.map((x) => `<a href="${x.href}">${icon(x.icon)}${x.text}</a>`).join('')}</div>` : ''}
+  </article>`;
+}
+
 function bereichSeite(bid, jg) {
-  const b = bereich(bid);
+  const b = bereich(bid), bm = BEREICHE.find((x) => x.id === bid);
   const themen = b.themen.filter((t) => t.jahrgang === jg).map((t) => ({ ...t, bereich: bid }));
-  ansicht.innerHTML = `<section class="abschnitt eng-oben">
-    ${themen.length ? `<div class="raster">${themen.map((t) => themenKarte(t)).join('')}</div>`
+  ansicht.innerHTML = `<section class="bereich-seite" style="--farbe:${bm.farbe}">
+    <div class="bs-kopf"><h1>${bm.titel}</h1><span>Klasse ${JAHRGAENGE.find((j) => j.id === jg).titel}</span></div>
+    ${themen.length ? `<div class="bs-themen">${themen.map(themaBlock).join('')}</div>`
       : `<p class="leer">In Klasse ${JAHRGAENGE.find((j) => j.id === jg).titel} gibt es hier keine eigenen Themen.</p>`}
   </section>`;
 }
@@ -296,26 +339,26 @@ function themaSeite(id) {
   const t = thema(id);
   if (!t) return start();
   const b = BEREICHE.find((x) => x.id === t.bereich);
-  ansicht.innerHTML = `<section class="abschnitt eng-oben thema" style="--farbe:${b.farbe}">
-    <div class="thema-kopf">
-      <h1>${t.titel}</h1>
-      <p>${t.inhalte}</p>
+  const u = uebungenVon(t), w = werkzeugeVon(t);
+  const ids = new Set(u.map((m) => m.id));
+  const zuletzt = speicher.verlauf.filter((e) => e.art === 'aufgabe' && ids.has(e.id)).slice(0, 6);
+  const geloest = u.reduce((a, m) => a + (speicher.fortschritt[m.id]?.geloest || 0), 0);
+  ansicht.innerHTML = `<section class="thema-seite" style="--farbe:${b.farbe}">
+    <div class="ts-kopf">
+      <a class="ts-zurueck" href="#/b/${t.bereich}/${t.jahrgang}">${icon('zurueck')}${b.kurz} · Klasse ${JAHRGAENGE.find((j) => j.id === t.jahrgang).titel}</a>
+      <div class="ts-titel">
+        <span><h1>${t.titel}</h1><p>${t.inhalte}</p></span>
+        ${u.length ? `<span class="ts-zahlen">${fortschrittRing(t)}<span><b>${geloest}</b> Aufgaben gelöst</span></span>` : ''}
+      </div>
     </div>
-    <div class="raster module">${t.module.map((m) => {
-      const fertig = istFertig(m);
-      const f = speicher.fortschritt[m.id];
-      if (m.titel === 'Grafisches Ableiten') return `<a class="karte modul" href="#/werkzeug/ableiten"><span class="modul-art">${icon('ableitung')}</span><span class="karte-titel">Grafisches Ableiten</span><span class="karte-text">f′ zum Graphen skizzieren und prüfen</span></a>`;
-      if (m.art === 'werkzeug' && m.titel === '3D') return `<a class="karte modul" href="#/werkzeug/3d"><span class="modul-art">${icon('raum3d')}</span><span class="karte-titel">3D</span><span class="karte-text">Punkte, Vektoren, Geraden und Ebenen im Raum</span></a>`;
-      if (m.art === 'werkzeug' && m.titel === 'Grafik') return `<a class="karte modul" href="#/werkzeug/grafik"><span class="modul-art">${icon('grafik')}</span><span class="karte-titel">Grafik</span><span class="karte-text">Funktionen zeichnen und untersuchen</span></a>`;
-      if (!fertig) return `<div class="karte modul gesperrt"><span class="modul-art">${icon(m.art === 'werkzeug' ? 'grafik' : 'trainer')}</span><span class="karte-titel">${m.titel}</span><span class="bald">in Arbeit</span></div>`;
-      return `<div class="karte modul">
-        <span class="modul-art">${icon('trainer')}</span>
-        <span class="karte-titel">${m.titel}</span>
-        ${f ? `<span class="karte-text">${f.geloest} gelöst${f.ohneHilfe ? ` · ${f.ohneHilfe} ohne Hilfe` : ''}</span>` : ''}
-        <div class="stufen-wahl">${['leicht', 'mittel', 'schwer'].map((s) => `<a href="#/ueben/${m.id}/${s}" class="stufe s-${s}">${{ leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' }[s]}</a>`).join('')}</div>
-      </div>`;
-    }).join('')}</div>
+    <div class="ts-inhalt">
+      <h2>Übungen</h2>
+      <div class="ts-liste">${u.map((m) => uebungZeile(m, { mitStufen: true })).join('') || '<p class="tb-leer">Übungen folgen.</p>'}</div>
+      ${w.length ? `<h2>Werkzeuge</h2><div class="ts-werkzeuge">${w.map((x) => `<a href="${x.href}">${icon(x.icon)}<span>${x.text}</span></a>`).join('')}</div>` : ''}
+      ${zuletzt.length ? `<h2>Zuletzt gerechnet<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2><div class="vl-raster">${zuletzt.map(verlaufKarte).join('')}</div>` : ''}
+    </div>
   </section>`;
+  ansicht.querySelectorAll('.vl-weg').forEach((x) => x.remove());
 }
 
 const STUFE = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
@@ -333,22 +376,29 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
   if (!laden) return start();
   const tr = await laden();
   const t = alleThemen().find((x) => x.module.some((m) => m.id === id));
-  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); sichern(); }
+  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); (speicher.stufen ||= {})[id] = stufe; sichern(); }
   const rb = rueckblick;
 
-  ansicht.innerHTML = `<section class="ueben${rb ? ' rueckblick' : ''}">
+  const f0 = speicher.fortschritt[id];
+  const zurueckZiel = rb ? '#/verlauf' : `#/t/${t.id}`;
+  ansicht.innerHTML = `<section class="ueben${rb ? ' rueckblick' : ''}" style="--farbe:${BEREICHE.find((x) => x.id === t.bereich).farbe}">
     <div class="ueben-leiste">
-      ${rb ? `<a class="zurueck" href="#/verlauf" aria-label="Zurück">${icon('zurueck')}<span>Verlauf</span></a>
-      <h1>${tr.titel}</h1>
-      <span class="rb-meta">${STUFE[stufe]} · ${tagText(rb.zeit)}, ${zeitText(rb.zeit)}</span>
-      <span class="rb-status ${statusVon(rb).klasse}">${statusVon(rb).text}</span>
-      <a class="knopf leise" href="#/ueben/${id}/${stufe}">${icon('shuffle')}<span>Neue Aufgabe</span></a>
-      <a class="knopf haupt" href="#/ueben/${id}/${stufe}/${rb.samen}">${icon('nochmal')}<span>Nochmal rechnen</span></a>`
-    : `<a class="zurueck" href="#/t/${t.id}" aria-label="Zurück">${icon('zurueck')}${t.titel !== tr.titel ? `<span>${t.titel}</span>` : ''}</a>
-      <h1>${tr.titel}</h1>
-      <div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${STUFE[s]}</a>`).join('')}</div>
-      <span class="zaehler" id="zaehler"></span>
-      <button class="knopf leise" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>`}
+      <div class="ul-links">
+        <a class="ul-zurueck" href="${zurueckZiel}" aria-label="Zurück" data-tip="Zurück (Esc)">${icon('zurueck')}</a>
+        <div class="ul-titel">
+          <span class="ul-ober">${rb ? `Verlauf · ${tagText(rb.zeit)}, ${zeitText(rb.zeit)}` : t.titel}</span>
+          <h1>${tr.titel}${rb ? `<span class="rb-status ${statusVon(rb).klasse}">${statusVon(rb).text}</span>` : `<span class="zaehler" id="zaehler"></span>`}</h1>
+        </div>
+      </div>
+      <div class="ul-mitte">${rb ? `<span class="ul-stufe">${STUFE[stufe]}</span>` : `<div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${STUFE[s]}</a>`).join('')}</div>`}</div>
+      <div class="ul-rechts">
+        <button class="ul-knopf" id="knopfWie" data-tip="Vorgehen mit Beispiel">${icon('buch')}<span>Wie geht das?</span></button>
+        ${rb ? '' : `<button class="ul-knopf" id="knopfMuster" data-tip="Alle Schritte mit Lösung zeigen">${icon('liste')}<span>Musterlösung</span></button>`}
+        <span class="ul-trenner"></span>
+        ${rb ? `<a class="ul-knopf" href="#/ueben/${id}/${stufe}">${icon('shuffle')}<span>Neue Aufgabe</span></a>
+        <a class="ul-knopf haupt" href="#/ueben/${id}/${stufe}/${rb.samen}">${icon('nochmal')}<span>Nochmal rechnen</span></a>`
+        : `<button class="ul-knopf haupt" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>`}
+      </div>
     </div>
     <div class="ueben-flaeche">
       <div class="ueben-schritte" id="schritte"></div>
@@ -366,7 +416,7 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
   };
   const { ERKLAERUNGEN } = await import('./trainer/erklaerungen.js');
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
-    erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel,
+    erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel, mitLeiste: false,
     onProtokoll: (p) => {
       if (rb) return;
       if (!eintrag) {
@@ -385,7 +435,7 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
       else if (s.id === 'L' && aufgabe.loesungen) grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
     },
     onFertig: ({ ohneHilfe, nurMelden, nochmal, aehnlich }) => {
-      if (nochmal) { location.hash = `#/ueben/${id}/${stufe}/${samen}`; return; }
+      if (nochmal) { const ziel = `#/ueben/${id}/${stufe}/${samen}`; if (location.hash === ziel) zeige(); else location.hash = ziel; return; }
       if (aehnlich) { location.hash = `#/ueben/${id}/${stufe}`; return; }
       if (nurMelden) {
         const f = (speicher.fortschritt[id] ||= { geloest: 0, ohneHilfe: 0 });
@@ -422,6 +472,9 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
     }
     $('.ueben-schritte').scrollTop = 0;
   };
+  const wie = $('#knopfWie');
+  if (ERKLAERUNGEN[id]) wie.onclick = () => ansichtSchritte.zeigeErklaerung(); else wie.remove();
+  $('#knopfMuster')?.addEventListener('click', () => ansichtSchritte.musterloesung());
   if (!rb) $('#neueAufgabe').onclick = () => { if (festSamen != null) { location.hash = `#/ueben/${id}/${stufe}`; return; } neu(); };
   zaehler();
   neu();

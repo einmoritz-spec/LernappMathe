@@ -124,8 +124,6 @@
   .schritte { margin-top: 12px; }
   .ueben-leiste h1 { font-size: 16px; }
   .zurueck span { display: none; }
-  #neueAufgabe span { display: none; }
-  #neueAufgabe { width: 42px; padding: 0; }
   .feld input { width: 110px; }
   .felder.kompakt .feld input { width: 50px; }
   .auswahl { grid-template-columns: 1fr 1fr; }
@@ -175,9 +173,6 @@
 .erklaer-frage { color: var(--grau); font-size: 13px; margin-bottom: 4px; }
 .erklaer-ergebnis > span:first-child, .erklaer-beispiel > span:first-child { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); margin-bottom: 2px; }
 .schritt-kopf { position: relative; }
-.warum { margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #94a3b8; }
-.warum:hover { background: var(--hell); color: var(--blau); }
-.warum .ic { width: 16px; height: 16px; }
 .erklaer-fenster { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, .28); display: grid; place-items: center; padding: 16px; }
 .erklaer-karte { width: min(560px, 100%); max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 18px 20px 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); font-size: 15px; line-height: 1.6; }
 .erklaer-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--blau); }
@@ -225,3 +220,63 @@
   .rb-label { min-width: 0; }
   .rueckblick .ueben-leiste .knopf span { display: none; }
 }
+
+/* ---------- Übungsseite: Kopfleiste in drei Zonen ---------- */
+.ueben .ueben-leiste { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 20px; padding: 10px 20px; flex-wrap: nowrap; }
+.ul-links { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ul-zurueck { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--linie); color: var(--grau); }
+.ul-zurueck:hover { color: var(--text); background: var(--hell); }
+.ul-zurueck .ic { width: 18px; height: 18px; }
+.ul-titel { min-width: 0; display: flex; flex-direction: column; }
+.ul-ober { font-size: 12px; font-weight: 650; color: var(--farbe, var(--grau)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ueben .ul-titel h1 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ul-titel .zaehler { margin: 0; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #e8f7ee; }
+.ul-titel .zaehler:empty { display: none; }
+.ul-titel .zaehler .ic { width: 15px; height: 15px; }
+.ul-mitte { display: flex; justify-content: center; }
+.ul-stufe { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 10px; background: var(--hell); color: #475569; }
+.ul-rechts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.ul-knopf { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13.5px; font-weight: 650; color: #475569; border: 1px solid transparent; white-space: nowrap; }
+.ul-knopf:hover { background: var(--hell); color: var(--text); }
+.ul-knopf .ic { width: 17px; height: 17px; }
+.ul-knopf.haupt { border-color: var(--linie-stark); background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.ul-knopf.haupt:hover { border-color: #94a3b8; }
+.ul-trenner { width: 1px; height: 22px; background: var(--linie); margin: 0 4px; }
+.rueckblick .rb-status { margin: 0; font-size: 12px; }
+
+/* Aufgabe und Schritte */
+.aufgabe-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--farbe, var(--blau)); margin-bottom: 4px; }
+.ueben-schritte { padding-top: 20px; }
+.schritt-knoepfe { align-items: center; }
+.schritt-knoepfe .knopf.haupt .ic { width: 17px; height: 17px; }
+.neben-knoepfe { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; }
+.sk { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--grau); }
+.sk:hover:not(:disabled) { background: var(--hell); color: var(--text); }
+.sk .ic { width: 16px; height: 16px; }
+.sk[data-a="tipp"] .ic { color: #d97706; }
+.warum { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; width: auto; height: 28px; padding: 0 9px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #94a3b8; }
+.warum .ic { width: 15px; height: 15px; }
+.warum:hover { background: var(--hell); color: var(--blau); }
+.fertig { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+.fertig-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--gruen); color: #fff; }
+.fertig-icon .ic { width: 22px; height: 22px; }
+.fertig .knopf .ic { width: 17px; height: 17px; }
+@media (max-width: 1100px) {
+  .ul-knopf:not(.haupt) span { display: none; }
+  .ul-knopf:not(.haupt) { width: 36px; padding: 0; justify-content: center; }
+}
+@media (max-width: 860px) {
+  .ueben .ueben-leiste { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 12px; gap: 8px; }
+  .ul-mitte { grid-column: 1 / -1; grid-row: 2; justify-content: stretch; }
+  .ul-mitte .segment { width: 100%; }
+  .ul-mitte .segment a { flex: 1; text-align: center; }
+  .ul-knopf.haupt span { display: none; }
+  .ul-knopf.haupt { width: 36px; padding: 0; justify-content: center; }
+  .ul-trenner { display: none; }
+  .ueben .ul-titel h1 { font-size: 16px; }
+  .fertig { grid-template-columns: auto 1fr; }
+  .fertig-knoepfe { grid-column: 1 / -1; justify-content: flex-end; }
+  .sk span { display: none; }
+  .ueben .aufgabe { top: var(--kh, 92px); }
+}
+.option { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
