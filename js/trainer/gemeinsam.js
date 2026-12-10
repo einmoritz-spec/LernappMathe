@@ -51,3 +51,23 @@ export function pruefePunkte(antwort, soll, name = 'Punkt') {
 }
 
 export const punktTex = (n, p) => `${n}\\left(${p.xTex} \\mid ${p.yTex}\\right)`;
+
+// Stammfunktion prüfen: Eingabe und Soll dürfen sich nur um eine Konstante unterscheiden
+import { einlesen, auswerten } from '../core/ausdruck.js';
+export function stammGleich(eingabe, soll, v = 'x') {
+  try {
+    const A = einlesen(eingabe.replace(/\+\s*[cC]\s*$/, '')), B = einlesen(soll);
+    const d = [];
+    for (let i = 0; i < 30 && d.length < 8; i++) {
+      const x = 0.3 + Math.random() * 3.4, w = { [v]: x };
+      const a = auswerten(A, w), b = auswerten(B, w);
+      if (Number.isFinite(a) && Number.isFinite(b)) d.push(a - b);
+    }
+    return d.length >= 5 && d.every((z) => Math.abs(z - d[0]) < 1e-7 * Math.max(1, Math.abs(d[0])));
+  } catch { return false; }
+}
+
+// Wert einer Eingabe als Funktion (für Rückmeldungen)
+export function alsFn(eingabe, v = 'x') {
+  try { const k = einlesen(eingabe); return (x) => auswerten(k, { [v]: x }); } catch { return () => NaN; }
+}

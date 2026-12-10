@@ -37,11 +37,12 @@ function symbolleiste() {
 }
 
 // Ein Feld: <label> = <input> [Vorschau]
-export function feld({ name, label = '', platzhalter = '', breit = false, vorschau = true }) {
+export function feld({ name, label = '', nach = '', platzhalter = '', breit = false, vorschau = true }) {
   const el = document.createElement('label');
   el.className = 'feld' + (breit ? ' breit' : '');
   el.innerHTML = `${label ? `<span class="feld-label">${formel(label)}</span>` : ''}
     <input type="text" name="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${platzhalter}">
+    ${nach ? `<span class="feld-label">${formel(nach)}</span>` : ''}
     ${vorschau ? '<span class="feld-vorschau"></span>' : ''}`;
   const input = el.querySelector('input');
   const vs = el.querySelector('.feld-vorschau');

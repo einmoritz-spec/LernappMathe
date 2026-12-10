@@ -16,13 +16,14 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 
 **Ergebnis:** ein GeoGebra-ähnlicher Funktionsplotter für Klasse 7–12.
 
-## Phase 3 – Analysis-Trainer (in Arbeit)
+## Phase 3 – Analysis-Trainer ✅
 - ✅ Nullstellen bestimmen
 - ✅ **Komplette Kurvendiskussion**
 - ✅ Ableiten Regel für Regel (inkl. Produktregel), grafisches Ableiten (eigenes Tool „Ableiten“)
-- Tangente/Normale, Aufleiten
-- Extremwert- und Steckbriefaufgaben
-- Stammfunktionen und Flächen
+- ✅ Tangente und Normale
+- ✅ Extremwert- und Steckbriefaufgaben
+- ✅ Stammfunktionen und Flächen (auch zwischen zwei Graphen)
+- später: grafisches Aufleiten
 
 **Ergebnis:** Analysis der Oberstufe vollständig übbar.
 

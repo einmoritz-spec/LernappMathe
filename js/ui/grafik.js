@@ -23,7 +23,7 @@ export class Grafik {
     this.start = { ...mitte };
     this.einheiten = einheiten;
     this.kam = { cx: mitte.x, cy: mitte.y, zoom: 1 };
-    this.inhalt = { funktionen: [], punkte: [], kreuze: [] };
+    this.inhalt = { funktionen: [], punkte: [], kreuze: [], flaechen: [] };
     this._frame = 0;
 
     huelle.querySelector('[data-z="rein"]').onclick = () => this.zoomUm(0.8);
@@ -126,13 +126,28 @@ export class Grafik {
     if (!this._frame) this._frame = requestAnimationFrame(() => { this._frame = 0; this.zeichne(); });
   }
 
+  // Fläche zwischen f und g (oder x-Achse) von a bis b
+  _flaeche(p, { f, g = () => 0, a, b, farbe = FARBEN[0] }) {
+    const { ctx } = p, n = 240, k = (y) => (Number.isFinite(y) ? Math.max(-1e4, Math.min(1e4, y)) : 0);
+    ctx.save(); ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; ctx[i ? 'lineTo' : 'moveTo'](p.px(x), p.py(k(f(x)))); }
+    for (let i = n; i >= 0; i--) { const x = a + ((b - a) * i) / n; ctx.lineTo(p.px(x), p.py(k(g(x)))); }
+    ctx.closePath(); ctx.fillStyle = farbe; ctx.globalAlpha = 0.18; ctx.fill(); ctx.restore();
+  }
+
   zeichne() {
     this._ansicht();
     const p = this.ebene;
     p.begin();
     p.grid();
     this.extra?.vorher?.(p);
-    for (const f of this.inhalt.funktionen) if (f.sichtbar !== false) p.curve(f.f, f.farbe || FARBEN[0], f.breite || 2.8);
+    for (const fl of this.inhalt.flaechen || []) this._flaeche(p, fl);
+    for (const f of this.inhalt.funktionen) {
+      if (f.sichtbar === false) continue;
+      if (f.gestrichelt) { p.ctx.save(); p.ctx.setLineDash([7, 6]); }
+      p.curve(f.f, f.farbe || FARBEN[0], f.breite || 2.8);
+      if (f.gestrichelt) p.ctx.restore();
+    }
     this.extra?.nachher?.(p);
     for (const k of this.inhalt.kreuze) p.cross(k.x, k.y ?? 0, k.farbe);
     for (const q of this.inhalt.punkte) {

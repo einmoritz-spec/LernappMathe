@@ -125,15 +125,18 @@
     },
     {
      "titel": "Tangente und Normale",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "tangente"
     },
     {
      "titel": "Extremwertaufgaben",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "extremwert"
     },
     {
      "titel": "Steckbriefaufgaben",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "steckbrief"
     }
    ]
   },
@@ -145,11 +148,13 @@
    "module": [
     {
      "titel": "Stammfunktionen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "stammfunktionen"
     },
     {
      "titel": "Flächen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "flaechen"
     },
     {
      "titel": "Grafisches Aufleiten",

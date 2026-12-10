@@ -25,6 +25,11 @@ export const TRAINER = {
   ableiten: () => import('./trainer/ableiten/index.js'),
   nullstellen: () => import('./trainer/nullstellen/index.js'),
   kurvendiskussion: () => import('./trainer/kurvendiskussion/index.js'),
+  tangente: () => import('./trainer/tangente/index.js'),
+  extremwert: () => import('./trainer/extremwert/index.js'),
+  steckbrief: () => import('./trainer/steckbrief/index.js'),
+  stammfunktionen: () => import('./trainer/stammfunktionen/index.js'),
+  flaechen: () => import('./trainer/flaechen/index.js'),
 };
 
 const daten = {};

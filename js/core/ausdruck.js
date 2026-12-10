@@ -10,7 +10,7 @@ const FUNKTIONEN = {
   sqrt: Math.sqrt, wurzel: Math.sqrt, abs: Math.abs, betrag: Math.abs,
 };
 const KONSTANTEN = { pi: Math.PI, e: Math.E };
-const VARIABLEN = ['x', 'z', 't', 'u', 'a', 'b', 'c', 'k', 'm', 'n', 'p', 'q', 'r', 's', 'y'];
+const VARIABLEN = ['x', 'z', 't', 'u', 'a', 'b', 'c', 'k', 'm', 'n', 'p', 'q', 'r', 's', 'y', 'd', 'v', 'w'];
 const NAMEN = [...Object.keys(FUNKTIONEN), ...Object.keys(KONSTANTEN), ...VARIABLEN].sort((p, q) => q.length - p.length);
 
 const HOCH = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
