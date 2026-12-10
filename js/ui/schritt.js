@@ -8,8 +8,10 @@ import { icon } from './icons.js';
 const INDEX = '₁₂₃₄₅₆₇₈₉';
 
 export class SchrittAnsicht {
-  constructor(huelle, { onGrafik, onFertig } = {}) {
+  constructor(huelle, { onGrafik, onFertig, erklaerung = null, titel = '' } = {}) {
     this.huelle = huelle;
+    this.erklaerung = erklaerung;
+    this.titel = titel;
     this.onGrafik = onGrafik;
     this.onFertig = onFertig;
   }
@@ -17,14 +19,59 @@ export class SchrittAnsicht {
   starte(aufgabe) {
     this.aufgabe = aufgabe;
     this.ctx = { antworten: {}, tipps: 0, aufgedeckt: 0, nr: 0 };
+    this.muster = false;
     this.huelle.innerHTML = `
+      <div class="hilfe-leiste">
+        ${this.erklaerung ? `<button class="hilfe-knopf" data-h="wie">${icon('buch')}<span>Wie geht das?</span></button>` : ''}
+        <button class="hilfe-knopf" data-h="muster">${icon('liste')}<span>Musterlösung</span></button>
+      </div>
       <div class="aufgabe">
         <div class="aufgabe-text">${mitFormeln(aufgabe.text)}</div>
         ${Array.isArray(aufgabe.tex) ? `<div class="aufgabe-formel mehrere">${aufgabe.tex.map((t) => `<span>${formel(t, { block: true })}</span>`).join('')}</div>` : aufgabe.tex ? `<div class="aufgabe-formel">${formel(aufgabe.tex, { block: true })}</div>` : ''}
       </div>
       <ol class="schritte"></ol>`;
     this.liste = this.huelle.querySelector('.schritte');
+    this.huelle.querySelector('.hilfe-leiste').addEventListener('click', (e) => {
+      const h = e.target.closest('[data-h]')?.dataset.h;
+      if (h === 'wie') this.zeigeErklaerung();
+      if (h === 'muster') this.musterloesung();
+    });
     this.weiter();
+  }
+
+  // Merkkasten „Wie geht das?“ als Fenster
+  zeigeErklaerung() {
+    const e = this.erklaerung;
+    document.querySelector('.erklaer-fenster')?.remove();
+    const f = document.createElement('div');
+    f.className = 'erklaer-fenster';
+    f.innerHTML = `<div class="erklaer-karte" role="dialog" aria-label="Erklärung">
+      <div class="erklaer-kopf">${icon('buch')}<b>${this.titel || 'So geht’s'}</b><button class="symbol" data-x aria-label="Schließen">${icon('close')}</button></div>
+      <ul>${e.punkte.map((p) => `<li>${mitFormeln(p)}</li>`).join('')}</ul>
+      ${e.beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(e.beispiel)}</div>` : ''}
+    </div>`;
+    document.body.append(f);
+    const zu = () => { f.remove(); document.removeEventListener('keydown', taste, true); };
+    const taste = (ev) => { if (ev.key === 'Escape') { ev.stopImmediatePropagation(); ev.preventDefault(); zu(); } };
+    f.addEventListener('click', (ev) => { if (ev.target === f || ev.target.closest('[data-x]')) zu(); });
+    document.addEventListener('keydown', taste, true);
+  }
+
+  // Alle restlichen Schritte mit Erklärung aufdecken
+  musterloesung() {
+    if (this.muster) return;
+    this.muster = true;
+    const aktiv = this.liste.querySelector('.schritt.aktiv');
+    aktiv?._aufdecken?.();
+  }
+
+  // Erklärung eines Schritts: Vorgehen (alle Tipps) und Ergebnis
+  erklaerBlock(s, mitErgebnis) {
+    const teile = [];
+    if (s.erklaerung) teile.push(`<p>${mitFormeln(s.erklaerung)}</p>`);
+    if (s.tipps?.length) teile.push(`<ol>${s.tipps.map((t) => `<li>${mitFormeln(t)}</li>`).join('')}</ol>`);
+    if (mitErgebnis) teile.push(`<div class="erklaer-ergebnis"><span>Ergebnis</span>${mitFormeln(s.loesung)}</div>`);
+    return `<div class="erklaer-block"><div class="erklaer-frage">${mitFormeln(s.frage || '')}</div>${teile.join('') || '<p>Direkt aus der Aufgabe.</p>'}</div>`;
   }
 
   weiter() {
@@ -46,8 +93,10 @@ export class SchrittAnsicht {
       <div class="schritt-knoepfe">
         ${s.eingabe.art !== 'auswahl' ? `<button class="knopf haupt" data-a="pruefen">Prüfen</button>` : ''}
         ${s.tipps?.length ? `<button class="knopf leise" data-a="tipp">${icon('tipp')}<span>Tipp</span></button>` : ''}
+        <button class="knopf leise" data-a="erklaeren">${icon('frage')}<span>Erklären</span></button>
         <button class="knopf leise" data-a="loesung">Lösung zeigen</button>
-      </div>`;
+      </div>
+      <div class="schritt-erklaerung" hidden></div>`;
     this.liste.append(li);
     const ein = li.querySelector('.schritt-eingabe');
     const holen = this.baueEingabe(s, ein, li);
@@ -81,11 +130,12 @@ export class SchrittAnsicht {
         }
         if (tippNr >= s.tipps.length) e.target.closest('[data-a]').disabled = true;
       }
-      if (a === 'loesung') {
-        this.ctx.aufgedeckt++;
-        this.ctx.antworten[s.id] = s.loesungWert;
-        this.abschliessen(li, s, '', true);
+      if (a === 'erklaeren') {
+        const box = li.querySelector('.schritt-erklaerung');
+        if (box.hidden) { box.innerHTML = this.erklaerBlock({ ...s, frage: '' }, false); this.ctx.tipps += tippNr < (s.tipps?.length || 0) ? 1 : 0; }
+        box.hidden = !box.hidden;
       }
+      if (a === 'loesung') aufdecken();
       const opt = e.target.closest('[data-opt]');
       if (opt && li.classList.contains('aktiv')) {
         li.querySelectorAll('[data-opt]').forEach((b) => b.classList.remove('gewaehlt', 'falsch'));
@@ -96,6 +146,13 @@ export class SchrittAnsicht {
       }
     });
     li.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); pruefen(); } });
+    const aufdecken = () => {
+      this.ctx.aufgedeckt++;
+      this.ctx.antworten[s.id] = s.loesungWert;
+      this.abschliessen(li, s, '', true);
+    };
+    li._aufdecken = aufdecken;
+    if (this.muster) { aufdecken(); return; }
     setTimeout(() => {
       li.querySelector('input')?.focus({ preventScroll: true });
       li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -253,8 +310,11 @@ export class SchrittAnsicht {
     li.classList.add(aufgedeckt ? 'aufgedeckt' : 'geloest');
     const zus = s.zusammenfassung ? s.zusammenfassung(this.ctx.antworten[s.id], this.ctx) : '';
     li.innerHTML = `
-      <div class="schritt-kopf"><span class="schritt-nr">${aufgedeckt ? this.ctx.nr : icon('check')}</span><span class="schritt-titel">${s.titel}</span></div>
-      <div class="schritt-ergebnis">${mitFormeln(aufgedeckt ? s.loesung : zus)} ${extra}</div>`;
+      <div class="schritt-kopf"><span class="schritt-nr">${aufgedeckt ? this.ctx.nr : icon('check')}</span><span class="schritt-titel">${s.titel}</span>
+        <button class="warum" data-w aria-label="Erklärung" data-tip="Erklärung">${icon('frage')}</button></div>
+      <div class="schritt-ergebnis">${mitFormeln(aufgedeckt ? s.loesung : zus)} ${extra}</div>
+      <div class="schritt-erklaerung" ${this.muster ? '' : 'hidden'}>${this.erklaerBlock(s, false)}</div>`;
+    li.querySelector('[data-w]').addEventListener('click', () => { const b = li.querySelector('.schritt-erklaerung'); b.hidden = !b.hidden; });
     this.onGrafik?.(s, this.ctx);
     this.weiter();
   }

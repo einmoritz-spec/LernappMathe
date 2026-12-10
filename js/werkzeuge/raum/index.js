@@ -79,6 +79,7 @@ export function raumWerkzeug(huelle, { speicher, sichern, flash }) {
   huelle.innerHTML = `<section class="werkzeug raum-werkzeug">
     <aside class="werkzeug-liste">
       <div class="g-kopf">
+        <div class="gitter-wahl" role="group" aria-label="Gitter">${['xy', 'xz', 'yz'].map((e) => `<button data-gitter="${e}" data-tip="Karos in der ${e}-Ebene">${e}</button>`).join('')}</div>
         <button class="symbol" data-g="ansicht" data-tip="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen">${icon('raum3d')}</button>
         <button class="symbol" data-g="teilen" data-tip="Als Link teilen" aria-label="Teilen">${icon('share')}</button>
         <button class="symbol" data-g="neu" data-tip="Alles leeren" aria-label="Leeren">${icon('reset')}</button>
@@ -91,6 +92,14 @@ export function raumWerkzeug(huelle, { speicher, sichern, flash }) {
   </section>`;
   const $ = (s) => huelle.querySelector(s);
   const raum = new Raum3D($('.r-flaeche'));
+  const gitter = speicher.raumGitter || { xy: true, xz: false, yz: false };
+  const zeigeGitter = () => { raum.setzeGitter(gitter); huelle.querySelectorAll('[data-gitter]').forEach((b) => b.classList.toggle('an', !!gitter[b.dataset.gitter])); };
+  zeigeGitter();
+  huelle.querySelector('.gitter-wahl').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-gitter]'); if (!b) return;
+    gitter[b.dataset.gitter] = !gitter[b.dataset.gitter];
+    speicher.raumGitter = gitter; sichern(); zeigeGitter();
+  });
 
   function zeichne() {
     erg = auswerte(z.zeilen);

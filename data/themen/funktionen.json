@@ -127,7 +127,7 @@
     {
      "titel": "Grafisches Ableiten",
      "art": "werkzeug",
-     "href": "https://einmoritz-spec.github.io/Ableiten/"
+     "id": "grafisch-ableiten"
     },
     {
      "titel": "Tangente und Normale",

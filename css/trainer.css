@@ -160,3 +160,32 @@
 .b-ach { font: 500 11px Inter, system-ui, sans-serif; fill: #64748b; }
 .b-ach.an { fill: #2563eb; font-weight: 700; }
 .b-mu { font: 600 13px Inter, system-ui, sans-serif; fill: #e11d48; }
+
+/* ---------- Hilfen: Wie geht das?, Musterlösung, Erklären ---------- */
+.hilfe-leiste { display: flex; gap: 6px; justify-content: flex-end; margin: 0 0 8px; }
+.hilfe-knopf { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--grau); background: transparent; border: 1px solid var(--linie); }
+.hilfe-knopf:hover { color: var(--blau); border-color: #bfd3fb; background: #f5f8ff; }
+.hilfe-knopf .ic { width: 16px; height: 16px; }
+.schritt-erklaerung { margin-top: 10px; }
+.erklaer-block { padding: 10px 12px; border-radius: 12px; background: #f5f8ff; border: 1px solid #dbe6fd; font-size: 14px; line-height: 1.55; }
+.erklaer-block ol { margin: 4px 0 0; padding-left: 20px; }
+.erklaer-block li + li { margin-top: 4px; }
+.erklaer-block p { margin: 0 0 4px; }
+.erklaer-frage:empty { display: none; }
+.erklaer-frage { color: var(--grau); font-size: 13px; margin-bottom: 4px; }
+.erklaer-ergebnis > span:first-child, .erklaer-beispiel > span:first-child { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); margin-bottom: 2px; }
+.schritt-kopf { position: relative; }
+.warum { margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #94a3b8; }
+.warum:hover { background: var(--hell); color: var(--blau); }
+.warum .ic { width: 16px; height: 16px; }
+.erklaer-fenster { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, .28); display: grid; place-items: center; padding: 16px; }
+.erklaer-karte { width: min(560px, 100%); max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 18px 20px 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); font-size: 15px; line-height: 1.6; }
+.erklaer-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--blau); }
+.erklaer-kopf b { color: var(--text); font-size: 17px; }
+.erklaer-kopf .symbol { margin-left: auto; }
+.erklaer-karte ul { margin: 0; padding-left: 20px; }
+.erklaer-karte li + li { margin-top: 6px; }
+.erklaer-beispiel { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--hell); }
+@media (max-width: 860px) {
+  .hilfe-leiste { margin: 8px 0 0; justify-content: flex-start; }
+}

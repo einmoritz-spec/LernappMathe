@@ -125,3 +125,42 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
   .bereich-titel { font-size: 15.5px; }
   .held { padding-top: calc(var(--kopf) + 70px); }
 }
+
+/* eingebettete Werkzeug-App (Grafisches Ableiten) */
+.app-rahmen { display: block; width: 100%; height: calc(100dvh - var(--kh, 60px)); border: 0; background: #fff; }
+
+/* ---------- Startseite (aufgeräumt) ---------- */
+.start-kopf { position: relative; padding: calc(var(--kopf, 64px) + 36px) 24px 30px; background: linear-gradient(160deg, #eef4ff 0%, #f6f0ff 55%, #fff7ec 100%); }
+.start-innen { max-width: 1052px; margin: 0 auto; }
+.start-kopf h1 { margin: 0; font-size: clamp(40px, 7vw, 60px); font-weight: 850; letter-spacing: -.04em; line-height: 1.05; }
+.start-kopf p { margin: 6px 0 18px; color: var(--grau); font-weight: 600; }
+.start-suche { display: flex; align-items: center; gap: 10px; width: min(520px, 100%); height: 48px; padding: 0 14px; border-radius: 14px; background: #fff; border: 1px solid var(--linie); color: var(--grau); font-size: 15px; box-shadow: 0 4px 14px rgba(15, 23, 42, .05); }
+.start-suche:hover { border-color: #bfd3fb; }
+.start-suche span { flex: 1; text-align: left; }
+.start-suche kbd { font: 600 12px Inter, sans-serif; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--linie); color: #94a3b8; }
+.start-inhalt { max-width: 1100px; margin: 0 auto; padding: 8px 24px 60px; }
+.start-block { margin-top: 28px; }
+.start-block h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--grau); margin: 0 0 12px; }
+.weiter-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.weiter-karte { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 14px 44px 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--linie); border-left: 4px solid var(--farbe); }
+.weiter-karte:hover { box-shadow: var(--schatten); }
+.weiter-titel { font-weight: 700; }
+.weiter-info { font-size: 13px; color: var(--grau); }
+.weiter-karte .ic { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--farbe); }
+.klasse-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.klasse-karte { display: flex; flex-direction: column; border-radius: 16px; background: #fff; border: 1px solid var(--linie); overflow: hidden; }
+.klasse-kopf { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 10px; border-top: 4px solid var(--farbe); }
+.klasse-kopf:hover .klasse-titel { color: var(--farbe); }
+.klasse-bereich { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--farbe); }
+.klasse-titel { font-weight: 750; font-size: 17px; }
+.klasse-links { display: flex; flex-direction: column; padding: 0 8px 10px; }
+.klasse-links a { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; font-size: 14px; font-weight: 550; }
+.klasse-links a:hover { background: var(--hell); }
+.klasse-links .ic { width: 16px; height: 16px; color: var(--farbe); flex: none; }
+.klasse-links a.wz-link { color: var(--grau); }
+.start-inhalt .bereich-karte { min-height: 150px; }
+@media (max-width: 760px) {
+  .start-kopf { padding: calc(var(--kh, 92px) + 18px) 16px 22px; }
+  .start-inhalt { padding: 0 16px 40px; }
+  .start-block { margin-top: 22px; }
+}

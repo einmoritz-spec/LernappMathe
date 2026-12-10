@@ -17,6 +17,7 @@ export class Raum3D {
     this.festBereich = null;
     this.bereich = bereich;
     this.zoom = 1;
+    this.gitter = { xy: true, xz: false, yz: false };
     Object.assign(this, START);
     this._zeiger = new Map();
     this._ereignisse();
@@ -32,6 +33,8 @@ export class Raum3D {
     this._passeBereich();
     this.neu();
   }
+
+  setzeGitter(g) { this.gitter = { ...this.gitter, ...g }; this.neu(); }
 
   zuruecksetzen() { Object.assign(this, START); this.zoom = 1; this.neu(); }
 
@@ -88,11 +91,19 @@ export class Raum3D {
     this._k = this._kamera();
     const R = this.bereich;
 
-    // Gitter in der xy-Ebene
-    c.lineWidth = 1; c.strokeStyle = GITTER;
-    for (let i = -R; i <= R; i++) {
-      this._linie([i, -R, 0], [i, R, 0]);
-      this._linie([-R, i, 0], [R, i, 0]);
+    // Gitter (Karos) in den gewählten Koordinatenebenen
+    c.lineWidth = 1;
+    const ebenen = { xy: [0, 1], xz: [0, 2], yz: [1, 2] };
+    const farben = { xy: GITTER, xz: 'rgba(13, 148, 136, .22)', yz: 'rgba(124, 58, 237, .2)' };
+    for (const [name, [a, b]] of Object.entries(ebenen)) {
+      if (!this.gitter[name]) continue;
+      c.strokeStyle = farben[name];
+      for (let i = -R; i <= R; i++) {
+        const p1 = [0, 0, 0], p2 = [0, 0, 0], q1 = [0, 0, 0], q2 = [0, 0, 0];
+        p1[a] = i; p1[b] = -R; p2[a] = i; p2[b] = R;
+        q1[a] = -R; q1[b] = i; q2[a] = R; q2[b] = i;
+        this._linie(p1, p2); this._linie(q1, q2);
+      }
     }
 
     // Flächen (Ebenen, Dreiecke) von hinten nach vorne

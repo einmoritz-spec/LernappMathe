@@ -156,3 +156,7 @@
 .zufall-menue button:hover { background: var(--hell); }
 .zufall-menue button:first-child { font-weight: 600; border-bottom: 1px solid var(--linie); border-radius: 9px 9px 0 0; margin-bottom: 2px; }
 .zufall-menue small { color: var(--grau); font-size: 12px; white-space: nowrap; }
+.gitter-wahl { display: flex; margin-right: auto; border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; }
+.gitter-wahl button { height: 30px; padding: 0 10px; font: 600 12px Inter, sans-serif; color: var(--grau); }
+.gitter-wahl button + button { border-left: 1px solid var(--linie); }
+.gitter-wahl button.an { background: #eaf1ff; color: var(--blau); }

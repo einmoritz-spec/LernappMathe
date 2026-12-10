@@ -91,33 +91,45 @@ function modulKarte({ m, t }) {
 function start() {
   const jg = jahrgangVon(speicher.klasse);
   const meine = alleThemen().filter((t) => t.jahrgang === jg);
-  const zuletzt = speicher.zuletzt.map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 3);
+  const zuletzt = speicher.zuletzt.map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
+  const werkzeugLink = (m) => (m.titel === 'Grafik' ? '#/werkzeug/grafik' : m.titel === '3D' ? '#/werkzeug/3d' : m.titel === 'Grafisches Ableiten' ? '#/werkzeug/ableiten' : null);
+  const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
   ansicht.innerHTML = `
-    <section class="held">
-      <div class="held-innen">
+    <section class="start-kopf">
+      <div class="start-innen">
         <h1>Mathe</h1>
-        <p>Klasse ${speicher.klasse} · Sachsen-Anhalt</p>
-        ${zuletzt.length ? `<div class="weiter">${zuletzt.map((z) => `<a class="weiter-knopf" href="#/ueben/${z.id}">${icon('trainer')}<span>${z.t.module.find((m) => m.id === z.id).titel}</span>${icon('pfeil')}</a>`).join('')}</div>` : ''}
+        <p>Klasse ${speicher.klasse} · Sachsen-Anhalt · ${anzahl} Übungen</p>
+        <button class="start-suche" id="startSuche">${icon('suche')}<span>Thema oder Übung suchen</span><kbd>F</kbd></button>
       </div>
     </section>
-    <section class="abschnitt">
-      <h2>Üben</h2>
-      <div class="raster">${uebungen().map(modulKarte).join('')}</div>
-    </section>
-    <section class="abschnitt">
-      <h2>Klasse ${speicher.klasse}</h2>
-      <div class="raster">${meine.map((t) => themenKarte(t, { mitBereich: true })).join('')}</div>
-    </section>
-    <section class="abschnitt">
-      <h2>Alle Bereiche</h2>
-      <div class="bereiche">${BEREICHE.map((b) => `
-        <a class="bereich-karte" href="#/b/${b.id}" style="--farbe:${b.farbe}">
-          <span class="bereich-kunst">${KUNST[b.id]}</span>
-          <span class="bereich-titel">${b.titel}</span>
-          <span class="bereich-zahl">${bereich(b.id).themen.length} Themen</span>
-        </a>`).join('')}
-      </div>
-    </section>`;
+    <div class="start-inhalt">
+      ${zuletzt.length ? `<section class="start-block">
+        <h2>Weitermachen</h2>
+        <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}</a>`; }).join('')}</div>
+      </section>` : ''}
+      <section class="start-block">
+        <h2>Klasse ${speicher.klasse}</h2>
+        <div class="klasse-raster">${meine.map((t) => {
+          const b = BEREICHE.find((x) => x.id === t.bereich);
+          const links = t.module.map((m) => (istFertig(m) ? `<a href="#/ueben/${m.id}">${icon('trainer')}<span>${m.titel}</span></a>` : werkzeugLink(m) ? `<a href="${werkzeugLink(m)}" class="wz-link">${icon(m.titel === '3D' ? 'raum3d' : m.titel === 'Grafik' ? 'grafik' : 'tangent')}<span>${m.titel}</span></a>` : '')).join('');
+          return `<div class="klasse-karte" style="--farbe:${b.farbe}">
+            <a class="klasse-kopf" href="#/t/${t.id}"><span class="klasse-bereich">${b.kurz}</span><span class="klasse-titel">${t.titel}</span></a>
+            <div class="klasse-links">${links}</div>
+          </div>`;
+        }).join('')}</div>
+      </section>
+      <section class="start-block">
+        <h2>Alle Themen</h2>
+        <div class="bereiche">${BEREICHE.map((b) => `
+          <a class="bereich-karte" href="#/b/${b.id}" style="--farbe:${b.farbe}">
+            <span class="bereich-kunst">${KUNST[b.id]}</span>
+            <span class="bereich-titel">${b.titel}</span>
+            <span class="bereich-zahl">${bereich(b.id).themen.length} Themen · Klasse 5–12</span>
+          </a>`).join('')}
+        </div>
+      </section>
+    </div>`;
+  $('#startSuche').onclick = sucheOeffnen;
 }
 
 function bereichSeite(bid, jg) {
@@ -141,7 +153,7 @@ function themaSeite(id) {
     <div class="raster module">${t.module.map((m) => {
       const fertig = istFertig(m);
       const f = speicher.fortschritt[m.id];
-      if (m.href) return `<a class="karte modul" href="${m.href}" target="_blank" rel="noopener"><span class="modul-art">${icon('extrema')}</span><span class="karte-titel">${m.titel}</span><span class="karte-text">eigene App · öffnet in neuem Tab</span></a>`;
+      if (m.titel === 'Grafisches Ableiten') return `<a class="karte modul" href="#/werkzeug/ableiten"><span class="modul-art">${icon('ableitung')}</span><span class="karte-titel">Grafisches Ableiten</span><span class="karte-text">f′ zum Graphen skizzieren und prüfen</span></a>`;
       if (m.art === 'werkzeug' && m.titel === '3D') return `<a class="karte modul" href="#/werkzeug/3d"><span class="modul-art">${icon('raum3d')}</span><span class="karte-titel">3D</span><span class="karte-text">Punkte, Vektoren, Geraden und Ebenen im Raum</span></a>`;
       if (m.art === 'werkzeug' && m.titel === 'Grafik') return `<a class="karte modul" href="#/werkzeug/grafik"><span class="modul-art">${icon('grafik')}</span><span class="karte-titel">Grafik</span><span class="karte-text">Funktionen zeichnen und untersuchen</span></a>`;
       if (!fertig) return `<div class="karte modul gesperrt"><span class="modul-art">${icon(m.art === 'werkzeug' ? 'grafik' : 'trainer')}</span><span class="karte-titel">${m.titel}</span><span class="bald">in Arbeit</span></div>`;
@@ -184,7 +196,9 @@ async function uebenSeite(id, stufe = 'mittel') {
     const f = speicher.fortschritt[id] || {};
     $('#zaehler').innerHTML = f.geloest ? `${icon('check')}<span>${f.geloest}</span>` : '';
   };
+  const { ERKLAERUNGEN } = await import('./trainer/erklaerungen.js');
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
+    erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel,
     onGrafik: (s, ctx) => {
       const u = aufgabe.nachSchritt?.(s.id, ctx);
       if (u?.balken) balken?.setze(u.balken);
@@ -257,7 +271,7 @@ function leseRoute() {
     const t = alleThemen().find((x) => x.module.some((m) => m.id === teile[1]));
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', bereich: t?.bereich };
   }
-  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : 'grafik' };
+  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : 'grafik' };
   return { seite: 'start' };
 }
 
@@ -272,6 +286,7 @@ async function zeige() {
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe);
   if (r.seite === 'grafik') await grafikSeite();
   if (r.seite === 'raum') await raumSeite();
+  if (r.seite === 'ableiten') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/ableiten/index.html" title="Grafisches Ableiten" allow="fullscreen"></iframe>';
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);
 }
