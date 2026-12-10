@@ -144,3 +144,15 @@
 .r-lage-zeile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--hell); font-size: 13px; overflow-x: auto; }
 .r-lage-zeile > span:first-child { color: var(--grau); font-size: 12px; }
 .r-lage-zeile .katex { font-size: 1em; }
+
+/* ---------- Zufallsmenü ---------- */
+.g-plus-zeile { display: flex; gap: 6px; flex-wrap: wrap; }
+.zufall-menue {
+  position: fixed; z-index: 60; min-width: 220px; max-height: min(82vh, 600px); overflow-y: auto; scrollbar-width: thin;
+  padding: 6px; border-radius: 14px; background: #fff; border: 1px solid var(--linie);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .16); display: flex; flex-direction: column; gap: 2px;
+}
+.zufall-menue button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 10px; border-radius: 9px; font-size: 14px; text-align: left; color: var(--text); }
+.zufall-menue button:hover { background: var(--hell); }
+.zufall-menue button:first-child { font-weight: 600; border-bottom: 1px solid var(--linie); border-radius: 9px 9px 0 0; margin-bottom: 2px; }
+.zufall-menue small { color: var(--grau); font-size: 12px; white-space: nowrap; }

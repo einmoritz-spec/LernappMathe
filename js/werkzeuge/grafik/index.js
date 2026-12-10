@@ -1,6 +1,8 @@
 // Grafik-Werkzeug: Funktionen mit Parametern, Merkmale per Klick, Tangenten, Flächen, Punkte, Stift.
 
 import { Grafik, FARBEN } from '../../ui/grafik.js';
+import { KATEGORIEN_2D, zufallsFunktion } from '../zufall.js';
+import { zufallsMenue } from '../../ui/zufallsmenue.js';
 import { icon } from '../../ui/icons.js';
 import { formel } from '../../ui/formel.js';
 import { feld } from '../../ui/eingabe.js';
@@ -45,7 +47,7 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
         <button class="symbol" data-g="neu" data-tip="Alles leeren" aria-label="Leeren">${icon('reset')}</button>
       </div>
       <div class="g-funktionen"></div>
-      <button class="knopf leise g-plus" data-g="plus">${icon('plus')}<span>Funktion</span></button>
+      <div class="g-plus-zeile"><button class="knopf leise g-plus" data-g="plus">${icon('plus')}<span>Funktion</span></button><button class="knopf leise g-plus" data-g="zufall" data-tip="Zufällige Funktion einer Kategorie">${icon('zufall')}<span>Zufall</span></button></div>
       <div class="g-parameter"></div>
       <div class="g-objekte"></div>
       <div class="g-tabelle" hidden></div>
@@ -544,6 +546,13 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
   huelle.querySelector('.werkzeug-liste').addEventListener('click', async (e) => {
     const a = e.target.closest('[data-g]')?.dataset.g;
     if (a === 'plus') { z.funktionen.push(neueFunktion(z.funktionen.length)); aendern(true); huelle.querySelector('.g-f:last-child input').focus(); }
+    if (a === 'zufall') {
+      zufallsMenue(e.target.closest('[data-g]'), KATEGORIEN_2D, (id) => {
+        const leer = z.funktionen.find((f) => !f.term.trim());
+        if (leer) leer.term = zufallsFunktion(id); else z.funktionen.push(neueFunktion(z.funktionen.length, zufallsFunktion(id)));
+        aendern(true);
+      });
+    }
     if (a === 'tabelle') { const t = $('.g-tabelle'); t.hidden = !t.hidden; e.target.closest('[data-g]').classList.toggle('an', !t.hidden); if (!t.hidden) tabelle(); }
     if (a === 'neu') { z = { ...leer(), funktionen: [neueFunktion(0, '')], parameter: {} }; aendern(true); }
     if (a === 'teilen') {

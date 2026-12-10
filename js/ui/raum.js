@@ -40,6 +40,7 @@ export class Raum3D {
     let m = 4;
     const pk = (p) => { if (p) for (const v of p) if (Number.isFinite(v)) m = Math.max(m, Math.abs(v)); };
     for (const o of this.objekte) {
+      if (o.hilfe) continue;
       if (o.art === 'punkt') pk(o.p);
       if (o.art === 'vektor') { pk(o.von || [0, 0, 0]); pk(add(o.von || [0, 0, 0], o.v)); }
       if (o.art === 'strecke') { pk(o.a); pk(o.b); }

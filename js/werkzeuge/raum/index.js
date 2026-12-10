@@ -1,5 +1,7 @@
 // Werkzeug 3D: Punkte, Vektoren, Geraden, Ebenen im Raum – mit Lagebeziehungen
 
+import { KATEGORIEN_3D, namenGeber } from '../zufall.js';
+import { zufallsMenue } from '../../ui/zufallsmenue.js';
 import { icon } from '../../ui/icons.js';
 import { formel } from '../../ui/formel.js';
 import { feld } from '../../ui/eingabe.js';
@@ -39,20 +41,20 @@ function analyse(liste) {
   for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) {
     const g = gs[i], h = gs[j], l = R.geradeGerade(g, h);
     const kopf = `${nT(g)},\\ ${nT(h)}`;
-    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{schneiden sich in } ${R.punktTex(l.punkt, 'S')},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'punkt', p: l.punkt, farbe: '#0f172a', klein: true, name: 'S', lot: false }); }
+    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{schneiden sich in } ${R.punktTex(l.punkt, 'S')},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'punkt', p: l.punkt, farbe: '#0f172a', klein: true, name: 'S', lot: false, hilfe: true }); }
     if (l.art === 'parallel') zeilen.push([kopf, `\\text{echt parallel},\\ \\ d ${wt(l.abstand)}`]);
     if (l.art === 'identisch') zeilen.push([kopf, '\\text{identisch}']);
     if (l.art === 'windschief') zeilen.push([kopf, `\\text{windschief},\\ \\ d ${wt(l.abstand)}`]);
   }
   for (const g of gs) for (const e of es) {
     const l = R.geradeEbene(g, e), kopf = `${nT(g)},\\ ${nT(e)}`;
-    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{Durchstoßpunkt } ${R.punktTex(l.punkt, 'S')},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'punkt', p: l.punkt, farbe: '#0f172a', klein: true, name: 'S', lot: false }); }
+    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{Durchstoßpunkt } ${R.punktTex(l.punkt, 'S')},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'punkt', p: l.punkt, farbe: '#0f172a', klein: true, name: 'S', lot: false, hilfe: true }); }
     if (l.art === 'parallel') zeilen.push([kopf, `\\text{parallel},\\ \\ d ${wt(l.abstand)}`]);
     if (l.art === 'liegt') zeilen.push([kopf, `${nT(g)} \\text{ liegt in } ${nT(e)}`]);
   }
   for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
     const e = es[i], f = es[j], l = R.ebeneEbene(e, f), kopf = `${nT(e)},\\ ${nT(f)}`;
-    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{Schnittgerade } \\vec{x} = ${R.vektorTex(l.gerade.p)} + t \\cdot ${R.vektorTex(l.gerade.v)},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'gerade', p: l.gerade.p, v: l.gerade.v, farbe: '#0f172a' }); }
+    if (l.art === 'schneiden') { zeilen.push([kopf, `\\text{Schnittgerade } \\vec{x} = ${R.vektorTex(l.gerade.p)} + t \\cdot ${R.vektorTex(l.gerade.v)},\\ \\ \\alpha ${wt(l.winkel)}^\\circ`]); marken.push({ art: 'gerade', p: l.gerade.p, v: l.gerade.v, farbe: '#0f172a', hilfe: true }); }
     if (l.art === 'parallel') zeilen.push([kopf, `\\text{parallel},\\ \\ d ${wt(l.abstand)}`]);
     if (l.art === 'identisch') zeilen.push([kopf, '\\text{identisch}']);
   }
@@ -82,7 +84,7 @@ export function raumWerkzeug(huelle, { speicher, sichern, flash }) {
         <button class="symbol" data-g="neu" data-tip="Alles leeren" aria-label="Leeren">${icon('reset')}</button>
       </div>
       <div class="g-funktionen r-zeilen"></div>
-      <button class="knopf leise g-plus" data-g="plus">${icon('plus')}<span>Objekt</span></button>
+      <div class="g-plus-zeile"><button class="knopf leise g-plus" data-g="plus">${icon('plus')}<span>Objekt</span></button><button class="knopf leise g-plus" data-g="zufall" data-tip="Zufällige Objekte einer Kategorie">${icon('zufall')}<span>Zufall</span></button></div>
       <div class="r-lage"></div>
     </aside>
     <div class="werkzeug-flaeche"><div class="g-flaeche r-flaeche"></div></div>
@@ -152,6 +154,15 @@ export function raumWerkzeug(huelle, { speicher, sichern, flash }) {
     const a = e.target.closest('[data-g]')?.dataset.g;
     if (a === 'plus') { z.zeilen.push(neueZeile(z.zeilen.length)); baueListe(); zeichne(); huelle.querySelector('.g-f:last-child input').focus(); }
     if (a === 'neu') { z = { zeilen: [neueZeile(0)] }; baueListe(); zeichne(); }
+    if (a === 'zufall') {
+      zufallsMenue(e.target.closest('[data-g]'), KATEGORIEN_3D, (id) => {
+        const k = KATEGORIEN_3D.find((x) => x.id === id);
+        const neu = k.erzeuge(namenGeber(z.zeilen.map((x) => x.text)));
+        z.zeilen = z.zeilen.filter((x) => x.text.trim());
+        for (const text of neu) z.zeilen.push(neueZeile(z.zeilen.length, text));
+        baueListe(); zeichne();
+      });
+    }
     if (a === 'ansicht') raum.zuruecksetzen();
     if (a === 'teilen') {
       const link = `${location.origin}${location.pathname}#/werkzeug/3d?d=${b64(JSON.stringify(z.zeilen.map((x) => x.text)))}`;
