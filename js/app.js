@@ -47,10 +47,20 @@ const KUNST = {
 };
 
 // ---------- Kopfzeile ----------
+// Passen die Bereichsnamen nicht in eine Zeile, die kurzen Namen zeigen
+function reiterPruefen() {
+  const kopf = $('#kopf'), r = $('#reiter');
+  if (!kopf || !r || !r.firstElementChild) return;
+  kopf.classList.remove('reiter-kurz');
+  const erster = r.firstElementChild, letzter = r.lastElementChild;
+  if (letzter.offsetTop > erster.offsetTop + 4) kopf.classList.add('reiter-kurz');
+}
+
 function baueKopf(route) {
   const aktivB = route.bereich;
   $('#reiter').innerHTML = BEREICHE.map((b) =>
     `<a href="#/b/${b.id}" class="${b.id === aktivB ? 'aktiv' : ''}" style="--farbe:${b.farbe}"><span class="lang">${b.titel}</span><span class="kurz">${b.kurz}</span></a>`).join('');
+  reiterPruefen();
   const ub = $('#unterleiste');
   if (aktivB && route.jahrgang) {
     const meinJg = jahrgangVon(speicher.klasse);
@@ -607,6 +617,8 @@ async function init() {
   hydrateIcons();
   // tatsächliche Höhe der Kopfzeile für klebende Elemente
   new ResizeObserver(() => document.documentElement.style.setProperty('--kh', `${$('#kopf').offsetHeight}px`)).observe($('#kopf'));
+  window.addEventListener('resize', reiterPruefen);
+  if (document.fonts) document.fonts.ready.then(reiterPruefen);
   await laden();
   window.addEventListener('hashchange', zeige);
   const rechner = taschenrechner({ speicher, sichern });

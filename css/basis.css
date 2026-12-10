@@ -243,3 +243,5 @@ h1, h2 { letter-spacing: -.02em; }
 .wz-menue .aktiv { background: var(--hell); color: var(--blau); }
 .wz-menue .aktiv .ic { color: var(--blau); }
 .wz-menue kbd { margin-left: auto; padding: 1px 6px; border: 1px solid var(--linie); border-radius: 5px; font: 600 11px Inter, sans-serif; color: #94a3b8; background: #f8fafc; }
+.kopf.reiter-kurz .reiter .lang { display: none; }
+.kopf.reiter-kurz .reiter .kurz { display: inline; }

@@ -19,5 +19,10 @@ export const BEISPIELE = [
   { titel: 'Höhere Grade', liste: ['x^3 - 6x^2 + 11x - 6 = 0', 'x^3 - 4x = 0', 'x^4 - 5x^2 + 4 = 0', 'x^3 + x^2 = 0', 'x^4 - 13x^2 + 36 = 0', '2x^3 - 3x^2 - 11x + 6 = 0', 'x^3 + x + 1 = 0'].map((t) => ({ t })) },
   { titel: 'Bruchterme', liste: ['(x^2 - 1)/(x + 1)', '(2x + 4)/(x^2 + 4x + 4)', '1/(x - 1) + 2/(x + 1)', '1/x - 1/(x + 1)', '3/(x^2 - 4) + 1/(x - 2)', '(x/(x + 1)) * ((x + 1)/x^2)', '(6x)/(9x^2)'].map((t) => ({ t })) },
   { titel: 'Bruchgleichungen', liste: ['3/x = 6', '(x + 1)/(x - 1) = 2', '1/(x - 1) + 2/(x + 1) = 3/(x^2 - 1)', 'x/(x - 2) = 2/(x - 2)', '2/x + 1/(2x) = 5/4', 'x/(x + 1) = 2/(x + 1) + 1'].map((t) => ({ t })) },
+  { titel: 'Wurzelgleichungen', liste: ['sqrt(x + 5) = x - 1', 'sqrt(2x) + 3 = x', 'sqrt(x^2 - 9) = 4', '2sqrt(x) = x - 3', 'sqrt(x + 5) = sqrt(x) + 1', 'sqrt(x) = -2'].map((t) => ({ t })) },
+  { titel: 'Betragsgleichungen', liste: ['|x - 3| = 5', '2|x + 1| = 4', '|2x - 1| = x + 2', '|x - 1| = |2x + 3|', '|x| + 3 = 1', '|x^2 - 4| = 5'].map((t) => ({ t })) },
+  { titel: 'Exponentialgleichungen', liste: ['2^x = 8', '3 * 2^(x + 1) = 48', 'e^x = 5', '5^x = 3', '2^x = 8^(x - 1)', '2^(x + 1) = 3^x', 'e^(2x) - 3e^x + 2 = 0', '4^x - 3 * 2^x - 4 = 0', '(x^2 - 4)e^(2x) = 0', '10^(2x - 1) = 1000'].map((t) => ({ t })) },
+  { titel: 'Logarithmusgleichungen', liste: ['log_2(x - 1) = 3', 'ln(x) = 2', 'lg(x) = 2', 'ln(x) + ln(x + 1) = ln(6)', 'log_3(x) + log_3(x - 8) = 2', '2ln(x) = ln(9)', 'lg(x + 1) - lg(x) = 1'].map((t) => ({ t })) },
+  { titel: 'Näherungsweise lösen', liste: ['2^x = x + 2', 'e^x = 3 - x', 'ln(x) = x - 2', 'sqrt(x) + ln(x) = 2'].map((t) => ({ t })) },
   { titel: 'Formeln umstellen', liste: ['A = pi r^2', 'u = 2a + 2b', 'v = s/t', 'A = 1/2 g h', 'E = 1/2 m v^2', 'V = a b c', 'y = m x + n', 'R = U/I', 'A = (a + c)/2 h'].map((t) => ({ t })) },
 ];

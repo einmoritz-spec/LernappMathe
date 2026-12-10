@@ -8,6 +8,7 @@ import { zerlege, zerlegungTex, ausMPoly, zuMPoly, kgVZerlegung, teileZerlegung 
 import { schritt as termSchritt } from './vereinfachen.js';
 import { loesePoly, exakt, ordinal } from './polygleichung.js';
 import { stelleUm } from './formel.js';
+import { istTranszendent, loeseTranszendent } from './transzendent.js';
 
 export const GRUNDMENGEN = { N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}' };
 const liegtIn = (l, g) => {
@@ -28,7 +29,8 @@ const ohneKl = (k) => (k.t === 'kl' ? ohneKl(k.a) : k);
 // ---------- Einstieg ----------
 export function loeseGleichung(baum, opt = {}) {
   const vars = echteVariablen(baum);
-  const mitPi = variablenVon(baum).has('π');
+  if (istTranszendent(baum)) return loeseTranszendent(baum, opt);
+  const mitPi = [...variablenVon(baum)].some((v) => v === 'π' || v === 'e');
   if (vars.length >= 2 || (mitPi && vars.length)) {
     const nach = opt.nach && vars.includes(opt.nach) ? opt.nach : standardZiel(baum);
     return { ...stelleUm(baum, nach), typ: 'formel', merk: 'formel', variable: nach };
@@ -45,7 +47,7 @@ export function standardZiel(baum) {
 }
 
 // ---------- Polynomgleichungen ----------
-function polynomGleichung(baum, { grund = 'R', methode = 'passend', ohneKopf = false } = {}) {
+export function polynomGleichung(baum, { grund = 'R', methode = 'passend', ohneKopf = false } = {}) {
   const schritte = [];
   let L = baum.l, R = baum.r;
   if (!ohneKopf) schritte.push({ titel: 'Gleichung', tex: gl(L, R) });
@@ -119,13 +121,22 @@ function polynomGleichung(baum, { grund = 'R', methode = 'passend', ohneKopf = f
     schritte.push(...r.schritte);
     return abschluss(schritte, r.loesungen, v, baum, grund, { typ: 'quadratisch', merk: 'wurzel' });
   }
+  let P2 = P;
   if (!PR.null) {
-    const rTex = polyTex(PR);
-    schritte.push({ titel: 'Alles auf eine Seite bringen', op: PR.terme.length > 1 ? `- \\left(${rTex}\\right)` : rTex.startsWith('-') ? `+ ${rTex.slice(1)}` : `- ${rTex}`, zeilen: ['Auf beiden Seiten die rechte Seite abziehen und zusammenfassen. Rechts steht dann 0.'], tex: `${polyTex(D)} = 0` });
+    const lead = D.koef(v, D.grad(v));
+    if (lead.vz < 0 && !PL.null) {
+      // nach rechts bringen, damit vor der höchsten Potenz ein Plus steht
+      const lTex = polyTex(PL);
+      P2 = ausMPoly(D.neg(), v);
+      schritte.push({ titel: 'Alles auf eine Seite bringen', op: PL.terme.length > 1 ? `- \\left(${lTex}\\right)` : lTex.startsWith('-') ? `+ ${lTex.slice(1)}` : `- ${lTex}`, zeilen: ['Auf beiden Seiten die linke Seite abziehen – so bleibt vor der höchsten Potenz ein Plus. Links steht dann 0.'], tex: `0 = ${polyTex(D.neg())}` });
+    } else {
+      const rTex = polyTex(PR);
+      schritte.push({ titel: 'Alles auf eine Seite bringen', op: PR.terme.length > 1 ? `- \\left(${rTex}\\right)` : rTex.startsWith('-') ? `+ ${rTex.slice(1)}` : `- ${rTex}`, zeilen: ['Auf beiden Seiten die rechte Seite abziehen und zusammenfassen. Rechts steht dann 0.'], tex: `${polyTex(D)} = 0` });
+    }
   }
-  const r = loesePoly(P, methode);
+  const r = loesePoly(P2, methode);
   schritte.push(...r.schritte);
-  return abschluss(schritte, r.loesungen, v, baum, grund, { typ: P.grad === 2 ? 'quadratisch' : 'hoeher', merk: r.merk || 'hoeher' });
+  return abschluss(schritte, r.loesungen, v, baum, grund, { typ: P2.grad === 2 ? 'quadratisch' : 'hoeher', merk: r.merk || 'hoeher' });
 }
 
 // ---------- Satz vom Nullprodukt ----------

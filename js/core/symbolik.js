@@ -22,18 +22,19 @@ export function normalisieren(s) {
   return String(s)
     .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/[:÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
-    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '').replace(/pi/g, 'π');
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '').replace(/pi/g, 'π').replace(/√/g, 'sqrt').replace(/wurzel/g, 'sqrt').replace(/betrag/g, 'abs');
 }
 
 function zerlegen(s) {
   const tok = [];
-  const re = /(\d+\.?\d*|\.\d+)|([a-zA-Zπ])|([-+*/^()=])|(.)/g;
+  const re = /(\d+\.?\d*|\.\d+)|(sqrt|abs|ln|lg|log|exp)|([a-zA-Zπ])|([-+*/^()=|_;])|(.)/g;
   let m;
   while ((m = re.exec(s))) {
     if (m[1] !== undefined) tok.push({ t: 'zahl', z: m[1] });
-    else if (m[2] !== undefined) tok.push({ t: 'var', n: m[2] });
-    else if (m[3] !== undefined) tok.push({ t: 'op', o: m[3] });
-    else throw F(`Unbekanntes Zeichen „${m[4]}“`);
+    else if (m[2] !== undefined) tok.push({ t: 'fn', n: m[2] });
+    else if (m[3] !== undefined) tok.push({ t: 'var', n: m[3] });
+    else if (m[4] !== undefined) tok.push({ t: 'op', o: m[4] });
+    else throw F(`Unbekanntes Zeichen „${m[5]}“`);
   }
   return tok;
 }
@@ -63,7 +64,8 @@ export function einlesen(text) {
     while (ist('+') || ist('-')) { s = tok[p++].o === '-' ? -1 : 1; a.push({ s, k: produkt() }); }
     return a.length === 1 && a[0].s === 1 ? a[0].k : { t: 'add', a };
   }
-  const beginnt = () => { const t = tok[p]; return t && (t.t === 'zahl' || t.t === 'var' || (t.t === 'op' && t.o === '(')); };
+  let betrag = 0;
+  const beginnt = () => { const t = tok[p]; return t && (t.t === 'zahl' || t.t === 'var' || t.t === 'fn' || (t.t === 'op' && (t.o === '(' || (t.o === '|' && !betrag)))); };
   function produkt() {
     let cur = faktor();
     for (;;) {
@@ -96,6 +98,25 @@ export function einlesen(text) {
       return { t: 'z', b: Bruch.ausDezimal(parseFloat(t.z)), roh: t.z };
     }
     if (t.t === 'var') { p++; return { t: 'v', n: t.n }; }
+    if (t.t === 'fn') {
+      p++;
+      let basis = null;
+      if (t.n === 'log' && ist('_')) { p++; basis = einfach(); }
+      let a;
+      if (ist('(')) { p++; a = summe(); if (!ist(')')) throw F('Eine schließende Klammer fehlt.'); p++; }
+      else if (t.n === 'sqrt') a = einfach();
+      else throw F(`Nach „${t.n}“ fehlt die Klammer, z. B. ${t.n}(x).`);
+      if (t.n === 'exp') return { t: 'pow', a: { t: 'v', n: 'e' }, b: a.t === 'add' ? { t: 'kl', a } : a };
+      return { t: 'fn', n: t.n, a, basis };
+    }
+    if (ist('|')) {
+      p++; betrag++;
+      const a = summe();
+      betrag--;
+      if (!ist('|')) throw F('Der Betragsstrich wird nicht geschlossen.');
+      p++;
+      return { t: 'fn', n: 'abs', a };
+    }
     if (ist('(')) {
       p++;
       if (ist(')')) throw F('Leere Klammer.');
@@ -220,6 +241,7 @@ export function kinder(k) {
     case 'div': return [k.z, k.n];
     case 'pow': return [k.a, k.b];
     case 'neg': case 'kl': return [k.a];
+    case 'fn': return k.basis ? [k.a, k.basis] : [k.a];
     case 'gl': return [k.l, k.r];
   }
   return [];
@@ -248,7 +270,7 @@ export const setzeDezimal = (an) => { DEZ = an; };
 const bt = (b) => b.tex({ dezimal: DEZ });
 function monoTex(c, e) {
   const vs = Object.keys(e).filter((v) => e[v]).sort((a, b) => (a === 'π' ? -1 : b === 'π' ? 1 : a < b ? -1 : 1));
-  const teil = vs.map((v) => { const n = v === 'π' ? '\\pi ' : v; return e[v] === 1 ? n : `${n.trim()}^{${e[v]}}`; }).join('').trim();
+  const teil = vs.map((v) => { const n = v === 'π' ? '\\pi ' : v === 'e' ? '\\mathrm{e}' : v; return e[v] === 1 ? n : `${n.trim()}^{${e[v]}}`; }).join('').trim();
   if (!vs.length) return bt(c);
   if (c.eq(1)) return teil;
   return `${bt(c)}${teil}`;
@@ -259,7 +281,7 @@ const brauchtKlammer = (k) => k.t === 'add' || (k.t === 'z' && (k.b.vz < 0)) || 
 export function tex(k) {
   switch (k.t) {
     case 'z': return k.b.vz < 0 ? `-${bt(k.b.abs())}` : bt(k.b);
-    case 'v': return k.n === 'π' ? '\\pi ' : k.n;
+    case 'v': return k.n === 'π' ? '\\pi ' : k.n === 'e' ? '\\mathrm{e}' : k.n;
     case 'mono': return monoTex(k.c, k.e);
     case 'kl': return `\\left(${tex(k.a)}\\right)`;
     case 'neg': return `-${brauchtKlammer(k.a) ? `\\left(${tex(k.a)}\\right)` : tex(k.a)}`;
@@ -282,8 +304,15 @@ export function tex(k) {
     }
     case 'div': return `\\frac{${tex(entklammert(k.z))}}{${tex(entklammert(k.n))}}`;
     case 'pow': {
-      const b = k.a.t === 'kl' || k.a.t === 'v' || (k.a.t === 'z' && k.a.b.vz >= 0 && k.a.b.ganz) ? tex(k.a) : `\\left(${tex(k.a)}\\right)`;
+      const b = k.a.t === 'kl' || k.a.t === 'v' || k.a.t === 'fn' || (k.a.t === 'z' && k.a.b.vz >= 0 && k.a.b.ganz) ? tex(k.a) : `\\left(${tex(k.a)}\\right)`;
       return `${b}^{${tex(entklammert(k.b))}}`;
+    }
+    case 'fn': {
+      const inn = tex(entklammert(k.a));
+      if (k.n === 'sqrt') return `\\sqrt{${inn}}`;
+      if (k.n === 'abs') return `\\left|${inn}\\right|`;
+      if (k.n === 'log' && k.basis) return `\\log_{${tex(k.basis)}}\\left(${inn}\\right)`;
+      return `\\${k.n === 'log' ? 'lg' : k.n}\\left(${inn}\\right)`;
     }
     case 'gl': return `${tex(k.l)} ${k.rel || '='} ${tex(k.r)}`;
   }
@@ -317,6 +346,7 @@ export function einsetzen(k, v, wert) {
       case 'div': return { ...x, z: rek(x.z), n: rek(x.n) };
       case 'pow': return { ...x, a: x.a.t === 'v' && x.a.n === v ? wPot : rek(x.a), b: rek(x.b) };
       case 'neg': case 'kl': return { ...x, a: rek(x.a) };
+      case 'fn': return { ...x, a: rek(x.a) };
       case 'gl': return { ...x, l: rek(x.l), r: rek(x.r) };
     }
     return x;
@@ -396,5 +426,35 @@ export function nennerMitVariable(k, liste = []) {
   return liste;
 }
 
-export const KONSTANTEN = new Set(['π']);
+export const KONSTANTEN = new Set(['π', 'e']);
 export const echteVariablen = (k) => [...variablenVon(k)].filter((v) => !KONSTANTEN.has(v)).sort();
+
+// ---------- Kommazahl-Auswertung (auch Wurzel, Betrag, Logarithmus, e) ----------
+export function wertZahl(k, env = {}) {
+  const w = (x) => wertZahl(x, env);
+  switch (k.t) {
+    case 'z': return k.b.wert;
+    case 'v': if (k.n === 'π') return Math.PI; if (k.n === 'e' && !('e' in env)) return Math.E; if (!(k.n in env)) throw F(`${k.n} hat keinen Wert.`); return env[k.n];
+    case 'mono': return Object.keys(k.e).reduce((p, v) => p * wertZahl({ t: 'v', n: v }, env) ** k.e[v], k.c.wert);
+    case 'kl': return w(k.a);
+    case 'neg': return -w(k.a);
+    case 'add': return k.a.reduce((s, { s: vz, k: x }) => s + vz * w(x), 0);
+    case 'mul': return k.a.reduce((p, x) => p * w(x), 1);
+    case 'div': return w(k.z) / w(k.n);
+    case 'pow': return w(k.a) ** w(k.b);
+    case 'fn': {
+      const a = w(k.a);
+      if (k.n === 'sqrt') return a < 0 ? NaN : Math.sqrt(a);
+      if (k.n === 'abs') return Math.abs(a);
+      if (a <= 0) return NaN;
+      if (k.n === 'ln') return Math.log(a);
+      if (k.n === 'lg' || (k.n === 'log' && !k.basis)) return Math.log10(a);
+      return Math.log(a) / Math.log(w(k.basis));
+    }
+  }
+  return NaN;
+}
+
+// enthält der Baum einen Knoten, auf den pred zutrifft?
+export function enthaelt(k, pred) { return pred(k) || kinder(k).some((x) => enthaelt(x, pred)); }
+export const mitVariable = (k) => echteVariablen(k).length > 0;

@@ -151,4 +151,52 @@ export const MERK = {
     ],
     beispiel: 'A = \\pi r^2 \\;\\mid :\\pi \\;\\Rightarrow\\; r = \\sqrt{\\tfrac{A}{\\pi}}',
   },
+  wurzelgl: {
+    titel: 'Wurzelgleichungen',
+    punkte: [
+      'Die Wurzel allein auf eine Seite bringen.',
+      'Beide Seiten quadrieren – die Wurzel verschwindet. Steht noch eine Wurzel da, das Ganze wiederholen.',
+      'Quadrieren ist keine Äquivalenzumformung: Es können Scheinlösungen entstehen. Die Probe ist Pflicht!',
+    ],
+    beispiel: '\\sqrt{x+5} = x - 1 \\;\\Rightarrow\\; x + 5 = (x-1)^2 \\;\\Rightarrow\\; x = 4 \\text{ (}x = -1\\text{ fällt bei der Probe weg)}',
+  },
+  betrag: {
+    titel: 'Betragsgleichungen',
+    punkte: [
+      'Den Betrag allein auf eine Seite bringen. Steht rechts eine negative Zahl, gibt es keine Lösung.',
+      'Fallunterscheidung: Inhalt ≥ 0 (Betrag weglassen) und Inhalt < 0 (Vorzeichen umdrehen).',
+      'Jede Lösung muss die Bedingung ihres Falls erfüllen.',
+    ],
+    beispiel: '|x - 3| = 5 \\;\\Rightarrow\\; x - 3 = 5 \\text{ oder } -(x-3) = 5 \\;\\Rightarrow\\; x = 8 \\text{ oder } x = -2',
+  },
+  exponential: {
+    titel: 'Exponentialgleichungen',
+    punkte: [
+      'Die Potenz allein stellen: \\(b^{\\ldots} = r\\). Ist \\(r \\le 0\\), gibt es keine Lösung.',
+      'Lässt sich \\(r\\) als Potenz von \\(b\\) schreiben, die Exponenten vergleichen.',
+      'Sonst logarithmieren: \\(b^x = r \\Leftrightarrow x = \\log_b(r) = \\frac{\\ln(r)}{\\ln(b)}\\).',
+      'Bei \\(b^{2x}\\) und \\(b^x\\) zusammen hilft die Substitution \\(z = b^x\\).',
+      '\\(\\mathrm{e}^{\\ldots}\\) ist nie 0 – bei einem Produkt gleich 0 zählt nur der andere Faktor.',
+    ],
+    beispiel: '3 \\cdot 2^{x+1} = 48 \\;\\Rightarrow\\; 2^{x+1} = 16 = 2^4 \\;\\Rightarrow\\; x = 3',
+  },
+  logarithmus: {
+    titel: 'Logarithmusgleichungen',
+    punkte: [
+      'Definitionsmenge: Alle Argumente müssen größer als 0 sein.',
+      'Mit den Logarithmengesetzen zu einem einzigen Logarithmus zusammenfassen.',
+      'Entlogarithmieren: \\(\\log_b(a) = c \\Leftrightarrow a = b^c\\), bei \\(\\ln\\) ist die Basis \\(\\mathrm{e}\\).',
+      'Am Ende prüfen, ob die Lösungen in der Definitionsmenge liegen.',
+    ],
+    beispiel: '\\log_2(x - 1) = 3 \\;\\Rightarrow\\; x - 1 = 2^3 = 8 \\;\\Rightarrow\\; x = 9',
+  },
+  naeherung: {
+    titel: 'Näherungsverfahren',
+    punkte: [
+      'Manche Gleichungen lassen sich nicht nach der Variablen auflösen, z. B. \\(2^x = x + 2\\).',
+      'Halbierungsverfahren: Ein Intervall, in dem die Differenz beider Seiten das Vorzeichen wechselt, wird immer wieder halbiert.',
+      'Zur Kontrolle hilft ein Blick auf die Graphen beider Seiten: Die Lösungen sind die Schnittstellen.',
+    ],
+    beispiel: '2^x = x + 2:\\quad x_1 \\approx -1{,}69,\\; x_2 = 2',
+  },
 };

@@ -3,3 +3,4 @@ import './rechner4.js';
 import './rechenwerk.js';
 import './loeser.js';
 import './loeser2.js';
+import './loeser3.js';

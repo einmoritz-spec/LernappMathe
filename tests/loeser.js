@@ -97,10 +97,11 @@ for (const e of ['3(x', 'x)', '2 + * 3', '=', 'x = ', '1/0 + x', '$x']) {
   let geworfen = false; try { loese({ ...z, eingabe: e }); } catch { geworfen = true; }
   pruef(geworfen, `Fehleingabe nicht erkannt: ${e}`);
 }
-for (const e of ['2^x = 8']) {
+for (const e of []) {
   let msg = ''; try { loese({ ...z, eingabe: e }); } catch (er) { msg = er.message; }
   pruef(msg.length > 10, `verständliche Meldung fehlt: ${e}`);
 }
+pruef(Math.abs(loese({ ...z, eingabe: 'x^x = 8' }).loesungen[0].wert - 2.3884) < 1e-3, 'x^x genähert');
 pruef(loese({ ...z, eingabe: 'x/x = 1' }).art === 'unendlich' && loese({ ...z, eingabe: 'x + y = 3' }).typ === 'Formel umstellen', 'x/x und Formel');
 console.log(`Löser: ${n} Prüfungen – ${fehler ? fehler + ' Fehler' : 'alles richtig'}`);
 if (fehler) process.exitCode = 1;

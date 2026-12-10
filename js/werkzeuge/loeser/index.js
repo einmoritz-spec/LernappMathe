@@ -6,6 +6,7 @@ import { vereinfache } from './vereinfachen.js';
 import { loeseGleichung, GRUNDMENGEN, standardZiel } from './gleichung.js';
 import { vereinfacheBruchterm } from './bruchterm.js';
 import { QUAD } from './polygleichung.js';
+import { istTranszendent } from './transzendent.js';
 import { faktorisiere, polynomdivision, horner } from '../terme/index.js';
 import { MERK } from './merk.js';
 import { BEISPIELE } from './beispiele.js';
@@ -13,7 +14,7 @@ import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
 
 const TERM_METHODEN = [['vereinfachen', 'Vereinfachen'], ['faktorisieren', 'Faktorisieren'], ['division', 'Division'], ['horner', 'Horner']];
-const TYPEN = { linear: 'Lineare Gleichung', quadratisch: 'Quadratische Gleichung', nullprodukt: 'Produkt gleich null', bruchgleichung: 'Bruchgleichung', formel: 'Formel umstellen', aussage: 'Aussage' };
+const TYPEN = { linear: 'Lineare Gleichung', quadratisch: 'Quadratische Gleichung', nullprodukt: 'Produkt gleich null', bruchgleichung: 'Bruchgleichung', formel: 'Formel umstellen', aussage: 'Aussage', wurzelgleichung: 'Wurzelgleichung', betragsgleichung: 'Betragsgleichung', exponentialgleichung: 'Exponentialgleichung', logarithmusgleichung: 'Logarithmusgleichung', naeherung: 'Näherungslösung' };
 
 // ---------- Analyse ----------
 export function analysiere(text) {
@@ -21,6 +22,7 @@ export function analysiere(text) {
   const vars = echteVariablen(baum);
   const bruch = nennerMitVariable(baum).length > 0;
   if (baum.t === 'gl') {
+    if (istTranszendent(baum)) return { art: 'gleichung', baum, transzendent: true, vars, grad: null };
     if (vars.length >= 2 || (variablenVon(baum).has('π') && vars.length)) return { art: 'gleichung', baum, formel: true, vars, nach: standardZiel(baum) };
     if (bruch) return { art: 'gleichung', baum, bruch: true, vars, grad: null };
     const pl = alsPoly(baum.l), pr = alsPoly(baum.r);
@@ -100,7 +102,7 @@ function merkHtml(key) {
 function probeHtml(probe, v) {
   if (!probe?.length) return '';
   return `<h2 class="rw-h2">Probe</h2><div class="lo-probe">${probe.map((p) => `<div class="lo-probe-k ${p.ok ? 'ok' : 'falsch'}">
-    <span>${formel(`${v} = ${p.wert.tex()}`)}</span>
+    <span>${formel(`${v} = ${p.wertTex || p.wert.tex()}`)}</span>
     <div>${formel(`\\displaystyle \\text{links: }\\ ${p.links}`)}</div><div>${formel(`\\displaystyle \\text{rechts: }\\ ${p.rechts}`)}</div>
     <b>${p.ok ? '✓ Beide Seiten stimmen überein.' : '✗ Die Seiten sind verschieden.'}</b></div>`).join('')}</div>`;
 }
@@ -161,7 +163,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       o += `<div class="lo-grund"><span>Umstellen nach</span>${segment('loNach', a.vars.map((v) => [v, formel(v)]), nach)}</div>`;
     } else {
       if (a.grad >= 2) o += segment('loMG', QUAD, QUAD.some(([k]) => k === z.methodeG) ? z.methodeG : 'passend');
-      if (a.vars?.length || a.grad === null) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund)}</div>`;
+      if (!a.transzendent && (a.vars?.length || a.grad === null)) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund)}</div>`;
     }
     opt.innerHTML = o;
     const zw = a.art === 'term' && !a.bruch && (z.methodeT === 'division' || z.methodeT === 'horner');
