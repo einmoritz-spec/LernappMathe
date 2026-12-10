@@ -28,6 +28,8 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 **Ergebnis:** Analysis der Oberstufe vollständig übbar.
 
 ## Phase 4 – Funktionen und Algebra Klasse 7–10
+- ✅ Gleichungen lösen – Umformung für Umformung (freie Eingabe jeder Zeile)
+- ✅ Potenzgesetze, Logarithmen, Exponentialgleichungen
 - ✅ Funktionsklassen: Parameter am Graphen erkennen (quadratisch, kubisch, Wurzel, exponentiell, Sinus, Logarithmus)
 - ✅ Exponentielles Wachstum und Zerfall (Sachaufgaben)
 - Gleichungen lösen (Umformung für Umformung), Gleichungssysteme
@@ -36,7 +38,8 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 
 ## Phase 5 – Geometrie
 - Werkzeug Geometrie (Konstruktionen, Abbildungen, Messen)
-- Trainer: Winkel, Dreiecke und Vierecke, Kreis, Körper, Pythagoras, Strahlensätze, Trigonometrie
+- ✅ Trainer Trigonometrie (rechtwinklig, Sinus- und Kosinussatz) mit Dreiecksskizze
+- offen: Winkel, Dreiecke und Vierecke, Kreis, Körper, Pythagoras, Strahlensätze
 
 ## Phase 6 – Daten und Zufall
 - Werkzeuge Statistik und Wahrscheinlichkeit (Simulationen, Verteilungen)

@@ -114,7 +114,8 @@
    "module": [
     {
      "titel": "Gleichungen lösen – Schritt für Schritt",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "gleichungen"
     }
    ]
   },
@@ -146,15 +147,18 @@
    "module": [
     {
      "titel": "Potenzgesetze",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "potenzen"
     },
     {
      "titel": "Logarithmen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "logarithmen"
     },
     {
      "titel": "Exponentialgleichungen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "expgleichungen"
     }
    ]
   },

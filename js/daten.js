@@ -38,6 +38,11 @@ export const TRAINER = {
   ebenenformen: () => import('./trainer/ebenenformen/index.js'),
   vierfeldertafel: () => import('./trainer/vierfeldertafel/index.js'),
   binomial: () => import('./trainer/binomial/index.js'),
+  gleichungen: () => import('./trainer/gleichungen/index.js'),
+  trigonometrie: () => import('./trainer/trigonometrie/index.js'),
+  potenzen: () => import('./trainer/potenzen/index.js'),
+  logarithmen: () => import('./trainer/logarithmen/index.js'),
+  expgleichungen: () => import('./trainer/expgleichungen/index.js'),
 };
 
 const daten = {};

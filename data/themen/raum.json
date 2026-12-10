@@ -122,7 +122,8 @@
    "module": [
     {
      "titel": "Dreiecksberechnung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "trigonometrie"
     }
    ]
   },

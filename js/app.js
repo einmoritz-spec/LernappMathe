@@ -221,7 +221,7 @@ async function uebenSeite(id, stufe = 'mittel') {
       grafik.einheiten = gr.einheiten || { x: 12, y: 10 };
       grafik.kam.zoom = 1;
       grafik.zentriere(gr.mitte?.x || 0, gr.mitte?.y || 0);
-      grafik.setze({ funktionen: gr.funktionen || [{ f: gr.f, farbe: FARBEN[0] }], kreuze: [], punkte: gr.punkte || [], flaechen: gr.flaechen || [] });
+      grafik.setze({ funktionen: gr.funktionen || (gr.f ? [{ f: gr.f, farbe: FARBEN[0] }] : []), kreuze: [], punkte: gr.punkte || [], flaechen: gr.flaechen || [], polygone: gr.polygone || [], texte: gr.texte || [], boegen: gr.boegen || [], raster: gr.raster !== false });
     }
     $('.ueben-schritte').scrollTop = 0;
   };

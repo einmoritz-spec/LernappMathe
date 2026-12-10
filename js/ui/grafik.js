@@ -23,7 +23,7 @@ export class Grafik {
     this.start = { ...mitte };
     this.einheiten = einheiten;
     this.kam = { cx: mitte.x, cy: mitte.y, zoom: 1 };
-    this.inhalt = { funktionen: [], punkte: [], kreuze: [], flaechen: [] };
+    this.inhalt = { funktionen: [], punkte: [], kreuze: [], flaechen: [], polygone: [], texte: [], boegen: [], raster: true };
     this._frame = 0;
 
     huelle.querySelector('[data-z="rein"]').onclick = () => this.zoomUm(0.8);
@@ -135,12 +135,38 @@ export class Grafik {
     ctx.closePath(); ctx.fillStyle = farbe; ctx.globalAlpha = 0.18; ctx.fill(); ctx.restore();
   }
 
+  _polygon(p, { punkte, farbe = FARBEN[0], fuellen = true, breite = 2.4 }) {
+    const { ctx } = p;
+    ctx.save(); ctx.beginPath();
+    punkte.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](p.px(x), p.py(y)));
+    ctx.closePath();
+    if (fuellen) { ctx.globalAlpha = 0.1; ctx.fillStyle = farbe; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = farbe; ctx.lineWidth = breite; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+  }
+
+  // Winkelbogen an (x, y) von Richtung a nach b (Bogenmaß, mathematisch positiv)
+  _bogen(p, { x, y, a, b, r = 26, farbe = '#e11d48', recht = false }) {
+    const { ctx } = p, X = p.px(x), Y = p.py(y);
+    ctx.save(); ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = 1.8;
+    if (recht) {
+      const s = r * 0.6, u = [Math.cos(a), -Math.sin(a)], v = [Math.cos(b), -Math.sin(b)];
+      ctx.beginPath(); ctx.moveTo(X + u[0] * s, Y + u[1] * s); ctx.lineTo(X + (u[0] + v[0]) * s, Y + (u[1] + v[1]) * s); ctx.lineTo(X + v[0] * s, Y + v[1] * s); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X + (u[0] + v[0]) * s * 0.5, Y + (u[1] + v[1]) * s * 0.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.globalAlpha = 0.15; ctx.beginPath(); ctx.moveTo(X, Y); ctx.arc(X, Y, r, -a, -b, true); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(X, Y, r, -a, -b, true); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   zeichne() {
     this._ansicht();
     const p = this.ebene;
     p.begin();
-    p.grid();
+    if (this.inhalt.raster !== false) p.grid();
     this.extra?.vorher?.(p);
+    for (const pg of this.inhalt.polygone || []) this._polygon(p, pg);
+    for (const b of this.inhalt.boegen || []) this._bogen(p, b);
     for (const fl of this.inhalt.flaechen || []) this._flaeche(p, fl);
     for (const f of this.inhalt.funktionen) {
       if (f.sichtbar === false) continue;
@@ -154,6 +180,7 @@ export class Grafik {
       p.point(q.x, q.y, q.farbe || FARBEN[0], q.r || 5.5);
       if (q.label) p.label(q.label, q.x, q.y, q.farbe || FARBEN[0], { align: 'left', base: 'bottom', dx: 8, dy: -6 });
     }
+    for (const t of this.inhalt.texte || []) p.label(t.text, t.x, t.y, t.farbe || '#0f172a', { base: 'middle', size: t.size || 14 });
     this.extra?.oben?.(p);
   }
 }
