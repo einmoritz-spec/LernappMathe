@@ -1,0 +1,38 @@
+// Lehrplan-Daten laden und durchsuchen
+
+export const BEREICHE = [
+  { id: 'zahlen', kurz: 'Zahlen', farbe: '#d97706' },
+  { id: 'raum', kurz: 'Geometrie', farbe: '#0d9488' },
+  { id: 'funktionen', kurz: 'Funktionen', farbe: '#2563eb' },
+  { id: 'daten', kurz: 'Daten und Zufall', farbe: '#7c3aed' },
+];
+
+export const JAHRGAENGE = [
+  { id: '5-6', titel: '5/6', klassen: [5, 6] },
+  { id: '7-8', titel: '7/8', klassen: [7, 8] },
+  { id: '9', titel: '9', klassen: [9] },
+  { id: '10', titel: '10', klassen: [10] },
+  { id: '11-12', titel: '11/12', klassen: [11, 12] },
+];
+
+export const jahrgangVon = (klasse) => JAHRGAENGE.find((j) => j.klassen.includes(klasse))?.id || '10';
+
+// Welche Trainer schon fertig sind
+export const TRAINER = {
+  'quadratische-gleichungen': () => import('./trainer/quadratische-gleichungen/index.js'),
+};
+
+const daten = {};
+export async function laden() {
+  await Promise.all(BEREICHE.map(async (b) => {
+    const r = await fetch(`data/themen/${b.id}.json`);
+    daten[b.id] = await r.json();
+    Object.assign(b, { titel: daten[b.id].titel });
+  }));
+  return daten;
+}
+
+export const bereich = (id) => daten[id];
+export const alleThemen = () => BEREICHE.flatMap((b) => daten[b.id].themen.map((t) => ({ ...t, bereich: b.id })));
+export const thema = (id) => alleThemen().find((t) => t.id === id);
+export const istFertig = (m) => !!(m.id && TRAINER[m.id]);

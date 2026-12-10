@@ -1,0 +1,132 @@
+// Koordinatensystem als Baustein: gleiche Einheiten, Zoom (Rad, Knöpfe, zwei Finger), Verschieben.
+
+import { Plane } from './ebene.js';
+import { icon } from './icons.js';
+
+export const FARBEN = ['#2563eb', '#e11d48', '#0d9488', '#7c3aed', '#d97706', '#0f172a'];
+
+export class Grafik {
+  constructor(huelle, { mitte = { x: 0, y: 0 }, einheiten = { x: 10, y: 8 } } = {}) {
+    this.huelle = huelle;
+    huelle.classList.add('grafik');
+    huelle.innerHTML = `<canvas></canvas>
+      <div class="grafik-zoom">
+        <button data-z="rein" aria-label="Hineinzoomen">${icon('plus')}</button>
+        <button data-z="raus" aria-label="Herauszoomen">${icon('minus')}</button>
+        <button data-z="null" aria-label="Ausschnitt zurücksetzen">${icon('reset')}</button>
+      </div>`;
+    this.canvas = huelle.querySelector('canvas');
+    this.view = { xMin: -5, xMax: 5, yMin: -4, yMax: 4 };
+    this.ebene = new Plane(this.canvas, this.view);
+    this.start = { ...mitte };
+    this.einheiten = einheiten;
+    this.kam = { cx: mitte.x, cy: mitte.y, zoom: 1 };
+    this.inhalt = { funktionen: [], punkte: [], kreuze: [] };
+    this._frame = 0;
+
+    huelle.querySelector('[data-z="rein"]').onclick = () => this.zoomUm(0.8);
+    huelle.querySelector('[data-z="raus"]').onclick = () => this.zoomUm(1.25);
+    huelle.querySelector('[data-z="null"]').onclick = () => { this.kam = { cx: this.start.x, cy: this.start.y, zoom: 1 }; this.neu(); };
+    this._gesten();
+    new ResizeObserver(() => this.neu()).observe(huelle);
+  }
+
+  setze(inhalt) { Object.assign(this.inhalt, inhalt); this.neu(); }
+  zentriere(x, y) { this.start = { x, y }; this.kam.cx = x; this.kam.cy = y; this.neu(); }
+
+  groesse() { const r = this.canvas.getBoundingClientRect(); return { w: Math.max(1, r.width), h: Math.max(1, r.height) }; }
+  basis(w, h) { return Math.min(w / this.einheiten.x, h / this.einheiten.y); }
+
+  _ansicht() {
+    const { w, h } = this.groesse();
+    const u = this.basis(w, h) * this.kam.zoom;
+    Object.assign(this.view, {
+      xMin: this.kam.cx - w / 2 / u, xMax: this.kam.cx + w / 2 / u,
+      yMin: this.kam.cy - h / 2 / u, yMax: this.kam.cy + h / 2 / u,
+    });
+  }
+
+  zoomUm(f, q) {
+    const { w, h } = this.groesse();
+    q ??= { x: w / 2, y: h / 2 };
+    this._ansicht();
+    const a = this.ebene.toMath(q.x, q.y);
+    const zoom = Math.max(0.15, Math.min(10, this.kam.zoom / f));
+    const u = this.basis(w, h) * zoom;
+    this.kam = { zoom, cx: a.x - (q.x - w / 2) / u, cy: a.y + (q.y - h / 2) / u };
+    this.neu();
+  }
+
+  verschiebe(dx, dy) {
+    const { w, h } = this.groesse();
+    const u = this.basis(w, h) * this.kam.zoom;
+    this.kam.cx -= dx / u; this.kam.cy += dy / u;
+    this.neu();
+  }
+
+  _gesten() {
+    const c = this.canvas;
+    const finger = new Map();
+    let geste = null, zug = null;
+    const lokal = (e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+    c.addEventListener('pointerdown', (e) => {
+      c.setPointerCapture(e.pointerId);
+      finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (finger.size === 2) {
+        const [a, b] = [...finger.values()];
+        this._ansicht();
+        const r = c.getBoundingClientRect();
+        const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+        geste = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.kam.zoom, anker: this.ebene.toMath(m.x, m.y) };
+        zug = null;
+      } else if (finger.size === 1) zug = { x: e.clientX, y: e.clientY };
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (!finger.has(e.pointerId)) return;
+      finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (geste && finger.size >= 2) {
+        const [a, b] = [...finger.values()];
+        const r = c.getBoundingClientRect();
+        const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+        const { w, h } = this.groesse();
+        const zoom = Math.max(0.15, Math.min(10, geste.z0 * Math.hypot(a.x - b.x, a.y - b.y) / geste.d0));
+        const u = this.basis(w, h) * zoom;
+        this.kam = { zoom, cx: geste.anker.x - (m.x - w / 2) / u, cy: geste.anker.y + (m.y - h / 2) / u };
+        this.neu();
+      } else if (zug) {
+        this.verschiebe(e.clientX - zug.x, e.clientY - zug.y);
+        zug = { x: e.clientX, y: e.clientY };
+      }
+    });
+    const ende = (e) => {
+      finger.delete(e.pointerId);
+      if (finger.size < 2) geste = null;
+      if (!finger.size) zug = null;
+    };
+    c.addEventListener('pointerup', ende);
+    c.addEventListener('pointercancel', ende);
+    c.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const k = e.ctrlKey ? Math.exp(e.deltaY * 0.01) : e.deltaY > 0 ? 1.12 : 1 / 1.12;
+      this.zoomUm(k, lokal(e));
+    }, { passive: false });
+  }
+
+  neu() {
+    if (!this._frame) this._frame = requestAnimationFrame(() => { this._frame = 0; this.zeichne(); });
+  }
+
+  zeichne() {
+    this._ansicht();
+    const p = this.ebene;
+    p.begin();
+    p.grid();
+    for (const f of this.inhalt.funktionen) if (f.sichtbar !== false) p.curve(f.f, f.farbe || FARBEN[0], f.breite || 2.8);
+    for (const k of this.inhalt.kreuze) p.cross(k.x, k.y ?? 0, k.farbe);
+    for (const q of this.inhalt.punkte) {
+      p.point(q.x, q.y, q.farbe || FARBEN[0], q.r || 5.5);
+      if (q.label) p.label(q.label, q.x, q.y, q.farbe || FARBEN[0], { align: 'left', base: 'bottom', dx: 8, dy: -6 });
+    }
+  }
+}

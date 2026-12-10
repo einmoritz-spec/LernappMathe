@@ -2,12 +2,12 @@
 
 Jede Phase endet mit etwas, das sofort nutzbar ist.
 
-## Phase 1 – Fundament
+## Phase 1 – Fundament ✅
 - Mathe-Kern: Parser, CAS-Bibliothek eingebunden und getestet, exakte Lösungen für Schulfälle, Gleichwertigkeitsprüfung
 - Grundgerüst der App: Startseite mit vier Bereichen, Themenliste nach Schuljahrgang (aus `data/themen.json`), Navigation, Handy-/Tablet-/Desktop-Ansicht, offline
 - Gemeinsame Bausteine: Koordinatensystem mit Zoom/Gesten, Formel-Anzeige, Term-Eingabe, Schritt-Aufgaben-Ansicht
 
-**Ergebnis:** leere, aber fertige Plattform; erster Trainer als Probe (z. B. Ableiten Regel für Regel).
+**Ergebnis:** Plattform mit allen Themen nach Lehrplan, einfache Grafik, erster Trainer „Quadratische Gleichungen“ (Klasse 9, Grundlage für Nullstellen).
 
 ## Phase 2 – Werkzeug Grafik
 - Mehrere Funktionen, Punkte, Schieberegler, Wertetabelle
@@ -46,4 +46,4 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten
 - Fortschritt, Wiederholung, Prüfungsmodus, Arbeitsblätter als PDF
 
-> Die Reihenfolge der Phasen 4–8 richtet sich danach, was die Schülerin gerade im Unterricht hat.
+> Die Schülerin ist in Klasse 10. Nach Phase 3 kommen deshalb zuerst die Klasse-10-Themen: **Funktionsklassen** (Phase 4), **Vektoren und LGS** (aus Phase 7) und **Zufallsgrößen** (aus Phase 6).

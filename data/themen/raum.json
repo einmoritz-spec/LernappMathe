@@ -1,0 +1,178 @@
+{
+ "id": "raum",
+ "titel": "Raum und Form",
+ "themen": [
+  {
+   "id": "grundbegriffe-und-abbildungen",
+   "jahrgang": "5-6",
+   "titel": "Grundbegriffe und Abbildungen",
+   "inhalte": "Lagebeziehungen, Winkel, Symmetrie, Verschiebung, Drehung",
+   "module": [
+    {
+     "titel": "Geometrie",
+     "art": "werkzeug"
+    },
+    {
+     "titel": "Winkel messen und zeichnen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Abbildungen",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "umfang-flaeche-volumen",
+   "jahrgang": "5-6",
+   "titel": "Umfang, Fläche, Volumen",
+   "inhalte": "Rechteck, Quader, Netze, Schrägbilder",
+   "module": [
+    {
+     "titel": "Flächen und Volumen",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "winkelbeziehungen",
+   "jahrgang": "5-6",
+   "titel": "Winkelbeziehungen",
+   "inhalte": "Neben-, Scheitel-, Stufen-, Wechselwinkel",
+   "module": [
+    {
+     "titel": "Winkelbeziehungen",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "dreiecke-und-vierecke",
+   "jahrgang": "5-6",
+   "titel": "Dreiecke und Vierecke",
+   "inhalte": "Arten, Kongruenz, Konstruktion, Winkelsummen",
+   "module": [
+    {
+     "titel": "Dreieckskonstruktion",
+     "art": "trainer"
+    },
+    {
+     "titel": "Vierecke",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "kreise",
+   "jahrgang": "7-8",
+   "titel": "Kreise",
+   "inhalte": "Thales, Peripherie- und Zentriwinkel, Tangenten, Umfang und Fläche",
+   "module": [
+    {
+     "titel": "Kreis",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "koerper",
+   "jahrgang": "7-8",
+   "titel": "Körper",
+   "inhalte": "Netze, Schrägbild, Zweitafelbild; Prisma, Zylinder, Kegel, Pyramide, Kugel",
+   "module": [
+    {
+     "titel": "Körperberechnung",
+     "art": "trainer"
+    },
+    {
+     "titel": "3D",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "aehnlichkeit",
+   "jahrgang": "7-8",
+   "titel": "Ähnlichkeit",
+   "inhalte": "Streckenverhältnisse, zentrische Streckung, Strahlensätze",
+   "module": [
+    {
+     "titel": "Strahlensätze",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "satzgruppe-des-pythagoras",
+   "jahrgang": "7-8",
+   "titel": "Satzgruppe des Pythagoras",
+   "inhalte": "Pythagoras, Höhen- und Kathetensatz",
+   "module": [
+    {
+     "titel": "Pythagoras",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "trigonometrie",
+   "jahrgang": "9",
+   "titel": "Trigonometrie",
+   "inhalte": "sin, cos, tan im rechtwinkligen Dreieck, Sinus- und Kosinussatz",
+   "module": [
+    {
+     "titel": "Dreiecksberechnung",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "vektoren",
+   "jahrgang": "10",
+   "titel": "Vektoren",
+   "inhalte": "Koordinaten, Vektoroperationen, lineare Abhängigkeit, Skalar- und Vektorprodukt, Winkel",
+   "module": [
+    {
+     "titel": "Vektorrechnung",
+     "art": "trainer"
+    },
+    {
+     "titel": "3D",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "geraden-und-ebenen",
+   "jahrgang": "11-12",
+   "titel": "Geraden und Ebenen",
+   "inhalte": "Parameter-, Normalen-, Koordinatenform, Lagebeziehungen, Abstände, Winkel",
+   "module": [
+    {
+     "titel": "Lagebeziehungen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Abstände",
+     "art": "trainer"
+    },
+    {
+     "titel": "Ebenenformen umwandeln",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "kreise-in-koordinaten",
+   "jahrgang": "11-12",
+   "titel": "Kreise in Koordinaten",
+   "inhalte": "Kreisgleichung, Lage Punkt–Kreis und Gerade–Kreis",
+   "module": [
+    {
+     "titel": "Kreisgleichung",
+     "art": "trainer"
+    }
+   ]
+  }
+ ]
+}

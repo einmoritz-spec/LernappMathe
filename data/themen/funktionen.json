@@ -1,0 +1,155 @@
+{
+ "id": "funktionen",
+ "titel": "Zuordnungen und Funktionen",
+ "themen": [
+  {
+   "id": "proportionalitaet",
+   "jahrgang": "5-6",
+   "titel": "Proportionalität",
+   "inhalte": "direkte und indirekte Proportionalität, Dreisatz",
+   "module": [
+    {
+     "titel": "Dreisatz",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "lineare-funktionen",
+   "jahrgang": "7-8",
+   "titel": "Lineare Funktionen",
+   "inhalte": "Steigung, y-Achsenabschnitt, Nullstellen, Schnittpunkte",
+   "module": [
+    {
+     "titel": "Steigung ablesen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Geradengleichung",
+     "art": "trainer"
+    },
+    {
+     "titel": "Schnittpunkt zweier Geraden",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "quadratische-gleichungen-und-funktionen",
+   "jahrgang": "9",
+   "titel": "Quadratische Gleichungen und Funktionen",
+   "inhalte": "Lösungsformel, Diskriminante, Scheitelpunkt, Parametereinfluss, Gleichungen höheren Grades",
+   "module": [
+    {
+     "titel": "Quadratische Gleichungen",
+     "art": "trainer",
+     "id": "quadratische-gleichungen"
+    },
+    {
+     "titel": "Parabeln",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "funktionsklassen",
+   "jahrgang": "10",
+   "titel": "Funktionsklassen",
+   "inhalte": "Potenz-, Exponential-, Sinus-, Wurzel-, Logarithmusfunktionen, Parameter, Umkehrfunktion, Wachstum",
+   "module": [
+    {
+     "titel": "Parameter erkennen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Wachstum",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "grenzwerte-und-aenderungsraten",
+   "jahrgang": "11-12",
+   "titel": "Grenzwerte und Änderungsraten",
+   "inhalte": "Verhalten im Unendlichen, Stetigkeit, mittlere und lokale Änderungsrate",
+   "module": [
+    {
+     "titel": "Änderungsraten",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "differentialrechnung",
+   "jahrgang": "11-12",
+   "titel": "Differentialrechnung",
+   "inhalte": "Ableitungsregeln, Monotonie, Krümmung, Extrema, Wendepunkte, Tangenten",
+   "module": [
+    {
+     "titel": "Ableiten – Regel für Regel",
+     "art": "trainer"
+    },
+    {
+     "titel": "Nullstellen bestimmen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Kurvendiskussion",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafisches Ableiten",
+     "art": "trainer"
+    },
+    {
+     "titel": "Tangente und Normale",
+     "art": "trainer"
+    },
+    {
+     "titel": "Extremwertaufgaben",
+     "art": "trainer"
+    },
+    {
+     "titel": "Steckbriefaufgaben",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "integralrechnung",
+   "jahrgang": "11-12",
+   "titel": "Integralrechnung",
+   "inhalte": "Stammfunktionen, Hauptsatz, Flächeninhalte",
+   "module": [
+    {
+     "titel": "Stammfunktionen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Flächen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Grafisches Aufleiten",
+     "art": "trainer"
+    }
+   ]
+  }
+ ]
+}

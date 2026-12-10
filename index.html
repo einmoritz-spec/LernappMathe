@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mathe</title>
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/basis.css" />
+  <link rel="stylesheet" href="css/seiten.css" />
+  <link rel="stylesheet" href="css/trainer.css" />
+  <script src="vendor/katex/katex.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="kopf" id="kopf">
+    <div class="kopf-zeile">
+      <a href="#/" class="logo" aria-label="Startseite">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f172a"/><path d="M7 22c3-10 6.5-12 9-5.5S21 22 25 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16.5" r="2.2" fill="#38bdf8"/></svg>
+        <span>Mathe</span>
+      </a>
+      <nav class="reiter" id="reiter"></nav>
+      <div class="kopf-knoepfe">
+        <a href="#/werkzeug/grafik" class="symbol" data-tip="Grafik" aria-label="Grafik" data-icon="grafik"></a>
+        <button class="symbol" id="knopfSuche" data-tip="Suchen (F)" aria-label="Suchen" data-icon="suche"></button>
+        <button class="symbol klasse-knopf" id="knopfKlasse" data-tip="Meine Klasse" aria-label="Meine Klasse"><span data-icon="klasse"></span><b id="klasseNr"></b></button>
+      </div>
+    </div>
+    <nav class="unterleiste" id="unterleiste"></nav>
+  </header>
+
+  <main id="ansicht" class="ansicht"></main>
+
+  <div id="suche" class="overlay" hidden>
+    <div class="suche-box">
+      <div class="suche-feld"><span data-icon="suche"></span><input id="sucheEingabe" type="search" placeholder="Thema suchen …" autocomplete="off" /></div>
+      <div id="sucheErgebnis" class="suche-ergebnis"></div>
+    </div>
+  </div>
+
+  <div id="klasseWahl" class="klasse-wahl" hidden></div>
+</body>
+</html>

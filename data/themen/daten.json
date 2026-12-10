@@ -1,0 +1,122 @@
+{
+ "id": "daten",
+ "titel": "Daten und Zufall",
+ "themen": [
+  {
+   "id": "daten-darstellen",
+   "jahrgang": "5-6",
+   "titel": "Daten darstellen",
+   "inhalte": "Strichliste, Häufigkeitstabelle, Diagramme, Mittelwert, Median",
+   "module": [
+    {
+     "titel": "Diagramme lesen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Kenngrößen",
+     "art": "trainer"
+    },
+    {
+     "titel": "Statistik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "wahrscheinlichkeit",
+   "jahrgang": "7-8",
+   "titel": "Wahrscheinlichkeit",
+   "inhalte": "relative Häufigkeit, Laplace-Versuche, Gegenereignis, Simulation",
+   "module": [
+    {
+     "titel": "Laplace",
+     "art": "trainer"
+    },
+    {
+     "titel": "Wahrscheinlichkeit",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "mehrstufige-zufallsversuche",
+   "jahrgang": "7-8",
+   "titel": "Mehrstufige Zufallsversuche",
+   "inhalte": "Baumdiagramm, Pfadregeln, Urne mit und ohne Zurücklegen",
+   "module": [
+    {
+     "titel": "Baumdiagramm",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "haeufigkeitsverteilungen",
+   "jahrgang": "9",
+   "titel": "Häufigkeitsverteilungen",
+   "inhalte": "Histogramm, Boxplot, Lage- und Streumaße, Standardabweichung",
+   "module": [
+    {
+     "titel": "Boxplot",
+     "art": "trainer"
+    },
+    {
+     "titel": "Statistik",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "zufallsgroessen",
+   "jahrgang": "10",
+   "titel": "Zufallsgrößen",
+   "inhalte": "Wahrscheinlichkeitsverteilung, Erwartungswert, Varianz, Standardabweichung",
+   "module": [
+    {
+     "titel": "Erwartungswert",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "bedingte-wahrscheinlichkeit",
+   "jahrgang": "11-12",
+   "titel": "Bedingte Wahrscheinlichkeit",
+   "inhalte": "Vierfeldertafel, Unabhängigkeit",
+   "module": [
+    {
+     "titel": "Vierfeldertafel und Baumdiagramm",
+     "art": "trainer"
+    }
+   ]
+  },
+  {
+   "id": "binomialverteilung",
+   "jahrgang": "11-12",
+   "titel": "Binomialverteilung",
+   "inhalte": "Bernoulli-Ketten, Kenngrößen, Vertrauensintervalle",
+   "module": [
+    {
+     "titel": "Binomialverteilung",
+     "art": "trainer"
+    },
+    {
+     "titel": "Wahrscheinlichkeit",
+     "art": "werkzeug"
+    }
+   ]
+  },
+  {
+   "id": "normalverteilung-und-intervalle",
+   "jahrgang": "11-12",
+   "titel": "Normalverteilung und Intervalle",
+   "inhalte": "stetige Zufallsgrößen, Konfidenz- und Prognoseintervalle",
+   "module": [
+    {
+     "titel": "Normalverteilung",
+     "art": "trainer"
+    }
+   ]
+  }
+ ]
+}
