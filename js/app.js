@@ -457,7 +457,7 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
     $('#grafik').hidden = !!(aufgabe.raum || aufgabe.balken); $('#raum').hidden = !aufgabe.raum; $('#balken').hidden = !aufgabe.balken;
     if (aufgabe.balken) {
       if (!balken) balken = new (await import('./ui/balken.js')).Balken($('#balken'));
-      balken.setze({ erwartung: null, ...aufgabe.balken });
+      balken.setze({ erwartung: null, labels: null, alleFarbig: false, markiert: [], ...aufgabe.balken });
     }
     if (aufgabe.raum) {
       if (!raum) raum = new RaumKlasse($('#raum'));

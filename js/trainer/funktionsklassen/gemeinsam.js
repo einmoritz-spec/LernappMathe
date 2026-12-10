@@ -89,10 +89,10 @@ export function termSchritt({ id, titel, frage, label = 'f(x) =', f, xs, tipps =
 }
 
 // Aufgabe aus einer festen Folge von Schritten; grafikNach(id) liefert optional ein Grafik-Update
-export function folge({ text, tex = null, grafik = null, schritte, grafikNach }) {
+export function folge({ text, tex = null, grafik = null, schritte, grafikNach, balken }) {
   const fertig = [];
   return {
-    text, tex, grafik, werte: { schritte },
+    text, tex, grafik, werte: { schritte }, ...(balken ? { balken } : {}),
     nachSchritt: grafikNach ? (sid) => grafikNach(sid) : undefined,
     naechster() {
       const s = schritte.find((x) => !fertig.includes(x.id));

@@ -19,6 +19,13 @@ export const jahrgangVon = (klasse) => JAHRGAENGE.find((j) => j.klassen.includes
 
 // Welche Trainer schon fertig sind
 export const TRAINER = {
+  'diagramme': () => import('./trainer/diagramme/index.js'),
+  'haeufigkeiten': () => import('./trainer/haeufigkeiten/index.js'),
+  'kombinatorik': () => import('./trainer/kombinatorik/index.js'),
+  'streuung': () => import('./trainer/streuung/index.js'),
+  'beurteilende-statistik': () => import('./trainer/beurteilende-statistik/index.js'),
+  'text-stochastik': () => import('./trainer/text-stochastik/index.js'),
+  'text-binomial': () => import('./trainer/text-binomial/index.js'),
   'text-funktionsklassen': () => import('./trainer/text-funktionsklassen/index.js'),
   'text-lineare-funktionen': () => import('./trainer/text-lineare-funktionen/index.js'),
   'text-quadratisch': () => import('./trainer/text-quadratisch/index.js'),

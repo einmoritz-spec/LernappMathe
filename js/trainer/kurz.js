@@ -1,5 +1,12 @@
 // Ein Satz je Übung: was wird trainiert (für Bereichs- und Themenseiten)
 export const KURZ = {
+  'diagramme': 'Strichliste, Säulendiagramm, Anteile ablesen',
+  'haeufigkeiten': 'absolute und relative Häufigkeit, Gegenereignis, Schätzen',
+  'kombinatorik': 'mit/ohne Zurücklegen, geordnet/ungeordnet',
+  'streuung': 'Mittelwert, Spannweite, Varianz, Standardabweichung',
+  'beurteilende-statistik': 'σ-Umgebung, Prognose- und Vertrauensintervall',
+  'text-stochastik': 'Tombola, Prüfungen, Glücksrad, medizinischer Test',
+  'text-binomial': 'Multiple Choice, Qualitätskontrolle, Strafstöße',
   'text-funktionsklassen': 'Sachaufgaben zu Wachstum, Zerfall, Schwingungen, Fallweg',
   'text-lineare-funktionen': 'Tarife, Taxi, Kerze, Wassertank',
   'text-quadratisch': 'Wurf, Brückenbogen, größte Fläche, Gewinn',
