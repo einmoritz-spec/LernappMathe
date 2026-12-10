@@ -294,6 +294,9 @@ const RECHNER = {
   bruch: () => import('./werkzeuge/bruch/index.js').then((m) => m.bruchWerkzeug),
   prozent: () => import('./werkzeuge/prozent/index.js').then((m) => m.prozentWerkzeug),
   zahlen: () => import('./werkzeuge/zahlen/index.js').then((m) => m.zahlenWerkzeug),
+  vektor: () => import('./werkzeuge/vektor/index.js').then((m) => m.vektorWerkzeug),
+  statistik: () => import('./werkzeuge/statistik/index.js').then((m) => m.statistikWerkzeug),
+  baum: () => import('./werkzeuge/baum/index.js').then((m) => m.baumWerkzeug),
 };
 const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
@@ -306,6 +309,9 @@ const WERKZEUGE = {
   Bruchrechner: { href: '#/werkzeug/bruch', icon: 'rechner', text: 'Bruchrechner' },
   Prozentrechner: { href: '#/werkzeug/prozent', icon: 'rechner', text: 'Prozentrechner' },
   Zahlenrechner: { href: '#/werkzeug/zahlen', icon: 'rechner', text: 'Zahlenrechner' },
+  Vektorrechner: { href: '#/werkzeug/vektor', icon: 'rechner', text: 'Vektorrechner' },
+  Statistik: { href: '#/werkzeug/statistik', icon: 'rechner', text: 'Statistik-Rechner' },
+  'Baumdiagramm-Rechner': { href: '#/werkzeug/baum', icon: 'rechner', text: 'Baumdiagramm' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
 const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);

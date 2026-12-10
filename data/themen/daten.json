@@ -61,6 +61,10 @@
           "titel": "Baumdiagramm",
           "art": "trainer",
           "id": "baumdiagramm"
+        },
+        {
+          "titel": "Baumdiagramm-Rechner",
+          "art": "werkzeug"
         }
       ]
     },
@@ -101,6 +105,10 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-stochastik"
+        },
+        {
+          "titel": "Statistik",
+          "art": "werkzeug"
         }
       ]
     },
@@ -114,6 +122,10 @@
           "titel": "Vierfeldertafel und Baumdiagramm",
           "art": "trainer",
           "id": "vierfeldertafel"
+        },
+        {
+          "titel": "Baumdiagramm-Rechner",
+          "art": "werkzeug"
         }
       ]
     },
