@@ -22,12 +22,12 @@ export function normalisieren(s) {
   return String(s)
     .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/[:÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
-    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '').replace(/pi/g, 'π').replace(/√/g, 'sqrt').replace(/wurzel/g, 'sqrt').replace(/betrag/g, 'abs');
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '').replace(/pi/g, 'π').replace(/√/g, 'sqrt').replace(/wurzel/g, 'sqrt').replace(/betrag/g, 'abs').replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥');
 }
 
 function zerlegen(s) {
   const tok = [];
-  const re = /(\d+\.?\d*|\.\d+)|(sqrt|abs|ln|lg|log|exp)|([a-zA-Zπ])|([-+*/^()=|_;])|(.)/g;
+  const re = /(\d+\.?\d*|\.\d+)|(sqrt|abs|ln|lg|log|exp|sin|cos|tan)|([a-zA-Zπ])|([-+*/^()=|_;<>≤≥])|(.)/g;
   let m;
   while ((m = re.exec(s))) {
     if (m[1] !== undefined) tok.push({ t: 'zahl', z: m[1] });
@@ -47,12 +47,13 @@ export function einlesen(text) {
 
   function gleichung() {
     const l = summe();
-    if (ist('=')) {
-      p++;
-      if (p >= tok.length) throw F('Rechts vom Gleichheitszeichen fehlt etwas.');
+    const REL = ['=', '<', '>', '≤', '≥'];
+    if (REL.some(ist)) {
+      const rel = tok[p++].o;
+      if (p >= tok.length) throw F('Rechts vom Zeichen fehlt etwas.');
       const r = summe();
-      if (ist('=')) throw F('Bitte nur ein Gleichheitszeichen.');
-      return { t: 'gl', l, r };
+      if (REL.some(ist)) throw F('Bitte nur ein Gleichheits- oder Ungleichheitszeichen.');
+      return rel === '=' ? { t: 'gl', l, r } : { t: 'gl', l, r, rel };
     }
     return l;
   }
@@ -304,6 +305,7 @@ export function tex(k) {
     }
     case 'div': return `\\frac{${tex(entklammert(k.z))}}{${tex(entklammert(k.n))}}`;
     case 'pow': {
+      if (k.a.t === 'fn' && ['sin', 'cos', 'tan'].includes(k.a.n)) return `\\${k.a.n}^{${tex(entklammert(k.b))}}\\left(${tex(entklammert(k.a.a))}\\right)`;
       const b = k.a.t === 'kl' || k.a.t === 'v' || k.a.t === 'fn' || (k.a.t === 'z' && k.a.b.vz >= 0 && k.a.b.ganz) ? tex(k.a) : `\\left(${tex(k.a)}\\right)`;
       return `${b}^{${tex(entklammert(k.b))}}`;
     }
@@ -314,10 +316,11 @@ export function tex(k) {
       if (k.n === 'log' && k.basis) return `\\log_{${tex(k.basis)}}\\left(${inn}\\right)`;
       return `\\${k.n === 'log' ? 'lg' : k.n}\\left(${inn}\\right)`;
     }
-    case 'gl': return `${tex(k.l)} ${k.rel || '='} ${tex(k.r)}`;
+    case 'gl': return `${tex(k.l)} ${REL_TEX[k.rel || '=']} ${tex(k.r)}`;
   }
   return '?';
 }
+export const REL_TEX = { '=': '=', '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge' };
 const entklammert = (k) => (k.t === 'kl' ? k.a : k);
 
 // Polynom direkt als TeX (Schulreihenfolge)
@@ -446,6 +449,7 @@ export function wertZahl(k, env = {}) {
       const a = w(k.a);
       if (k.n === 'sqrt') return a < 0 ? NaN : Math.sqrt(a);
       if (k.n === 'abs') return Math.abs(a);
+      if (['sin', 'cos', 'tan'].includes(k.n)) { const r = env.__grad ? (a * Math.PI) / 180 : a; return Math[k.n](r); }
       if (a <= 0) return NaN;
       if (k.n === 'ln') return Math.log(a);
       if (k.n === 'lg' || (k.n === 'log' && !k.basis)) return Math.log10(a);

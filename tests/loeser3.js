@@ -17,7 +17,7 @@ function referenz(b) {
   for (let i = 1; i <= N; i++) {
     const x = a + ((e - a) * i) / N, y = f(x);
     if (Number.isFinite(py) && Number.isFinite(y)) {
-      if (y === 0) nst.push(x);
+      if (y === 0 && py !== 0 && f(x + (e - a) / N) !== 0) nst.push(x);
       else if (py * y < 0) {
         let lo = px, hi = x, fl = py;
         for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2, fm = f(m); if (!Number.isFinite(fm)) break; if (fl * fm <= 0) hi = m; else { lo = m; fl = fm; } }

@@ -9,6 +9,7 @@ import { schritt as termSchritt } from './vereinfachen.js';
 import { loesePoly, exakt, ordinal } from './polygleichung.js';
 import { stelleUm } from './formel.js';
 import { istTranszendent, loeseTranszendent } from './transzendent.js';
+import { loeseUngleichung } from './ungleichung.js';
 
 export const GRUNDMENGEN = { N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}' };
 const liegtIn = (l, g) => {
@@ -29,6 +30,7 @@ const ohneKl = (k) => (k.t === 'kl' ? ohneKl(k.a) : k);
 // ---------- Einstieg ----------
 export function loeseGleichung(baum, opt = {}) {
   const vars = echteVariablen(baum);
+  if (baum.rel) return loeseUngleichung(baum, opt);
   if (istTranszendent(baum)) return loeseTranszendent(baum, opt);
   const mitPi = [...variablenVon(baum)].some((v) => v === 'π' || v === 'e');
   if (vars.length >= 2 || (mitPi && vars.length)) {
@@ -43,6 +45,7 @@ export function standardZiel(baum) {
   const vars = echteVariablen(baum);
   const lAllein = ohneKl(baum.l).t === 'v' ? ohneKl(baum.l).n : null;
   const rechts = echteVariablen({ t: 'gl', l: zahl(0), r: baum.r });
+  if (vars.includes('x') && lAllein !== 'x') return 'x';
   return rechts.find((v) => v !== lAllein) || vars.find((v) => v !== lAllein) || vars[0];
 }
 

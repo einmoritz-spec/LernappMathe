@@ -6,6 +6,7 @@ import { nullstellenNumerisch } from '../../core/loesen.js';
 import { dezTex } from '../gemeinsam.js';
 import { polynomGleichung, loeseGleichung, GRUNDMENGEN } from './gleichung.js';
 import { ordinal } from './polygleichung.js';
+import { trigGl, IST_TRIG } from './trig.js';
 
 // ---------- Erkennen ----------
 const istFn = (n) => (k) => k.t === 'fn' && n.includes(k.n) && mitVariable(k.a);
@@ -14,6 +15,7 @@ const IST = {
   betrag: istFn(['abs']),
   log: istFn(['ln', 'lg', 'log']),
   exp: (k) => k.t === 'pow' && !mitVariable(k.a) && mitVariable(k.b),
+  trig: (k) => IST_TRIG(k),
 };
 export const istTranszendent = (baum) => Object.values(IST).some((p) => enthaelt(baum, p)) || enthaelt(baum, (k) => k.t === 'pow' && mitVariable(k.b));
 
@@ -153,6 +155,7 @@ export function loeseTranszendent(baum, opt = {}) {
       if (arten[0] === 'betrag') return betragGl(baum, v, schritte, opt);
       if (arten[0] === 'exp') return expGl(baum, v, schritte, opt);
       if (arten[0] === 'log') return logGl(baum, v, schritte, opt);
+      if (arten[0] === 'trig') return trigGl(baum, v, schritte, opt);
     }
     throw new NichtUmformbar();
   } catch (e) {
@@ -507,7 +510,7 @@ function logGl(baum, v, schritte, opt) {
     let wert;
     if (b0 !== 'e' && c.ganz && Math.abs(c.z) <= 12) { const p = b0.pow(Math.abs(c.z)); wert = { b: c.z < 0 ? new Bruch(1).div(p) : p }; }
     else if (b0 === 'e' && c.null) wert = { b: new Bruch(1) };
-    else wert = { b: null, w: basisWert(b0) ** c.wert, t: `${basisTex(b0)}^{${c.tex()}}` };
+    else wert = { b: null, w: basisWert(b0) ** c.wert, t: c.eq(1) ? basisTex(b0) : `${basisTex(b0)}^{${c.tex()}}` };
     schritte.push({ titel: 'Entlogarithmieren', zeilen: [`\\(${lt('a')} = c\\) bedeutet \\(a = ${basisTex(b0)}^{c}\\).`], tex: `${tex(Q)} = ${basisTex(b0)}^{${c.tex()}}${wert.b ? ` = ${wert.b.tex()}` : ` \\approx ${dezTex(wert.w, 4)}`}` });
     kand = loeseQ(Q, wert);
   }

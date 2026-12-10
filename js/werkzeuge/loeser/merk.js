@@ -199,4 +199,34 @@ export const MERK = {
     ],
     beispiel: '2^x = x + 2:\\quad x_1 \\approx -1{,}69,\\; x_2 = 2',
   },
+  trig: {
+    titel: 'Trigonometrische Gleichungen',
+    punkte: [
+      'Die Winkelfunktion allein stellen, z. B. \\(\\sin(x) = \\tfrac12\\). Sinus und Kosinus liegen immer zwischen \\(-1\\) und \\(1\\).',
+      'Grundwinkel mit der Umkehrfunktion oder den Standardwerten am Einheitskreis bestimmen.',
+      'Zweiter Winkel: beim Sinus \\(\\pi - x_1\\), beim Kosinus \\(2\\pi - x_1\\). Der Tangens hat die Periode \\(\\pi\\).',
+      'Periode addieren (\\(+\\,k \\cdot 2\\pi\\)) und alle Lösungen im gesuchten Intervall heraussuchen.',
+    ],
+    beispiel: '2\\sin(x) - 1 = 0 \\;\\Rightarrow\\; \\sin(x) = \\tfrac12 \\;\\Rightarrow\\; x = \\tfrac{\\pi}{6} \\text{ oder } x = \\tfrac{5\\pi}{6}',
+  },
+  ungleichung: {
+    titel: 'Ungleichungen',
+    punkte: [
+      'Umformen wie bei Gleichungen – aber beim Multiplizieren oder Teilen mit einer negativen Zahl dreht sich das Zeichen um.',
+      'Bei quadratischen und anderen Ungleichungen: zuerst die zugehörige Gleichung lösen.',
+      'Die Lösungen teilen die Zahlengerade in Bereiche. In jedem Bereich einen Testwert einsetzen.',
+      'Die Lösungsmenge als Intervall angeben: eckige Klammer nach außen = Grenze gehört nicht dazu.',
+    ],
+    beispiel: 'x^2 - 4 < 0 \\;\\Rightarrow\\; \\text{Nullstellen } \\pm 2 \\;\\Rightarrow\\; \\mathbb{L} = \\left]-2;\\,2\\right[',
+  },
+  parameter: {
+    titel: 'Gleichungen mit Parameter',
+    punkte: [
+      'Der Parameter wird wie eine feste Zahl behandelt.',
+      'Bei quadratischen Gleichungen entscheidet die Diskriminante \\(D = b^2 - 4ac\\) über die Anzahl der Lösungen.',
+      'Fallunterscheidung: \\(D > 0\\) zwei, \\(D = 0\\) eine, \\(D < 0\\) keine Lösung – dafür \\(D = 0\\) nach dem Parameter lösen.',
+      'Steht der Parameter vor \\(x^2\\), muss der Fall „Faktor = 0“ extra betrachtet werden.',
+    ],
+    beispiel: 'x^2 + 2x + a = 0:\\; D = 4 - 4a \\;\\Rightarrow\\; a < 1: \\text{zwei Lösungen}',
+  },
 };

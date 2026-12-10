@@ -23,6 +23,9 @@ export const BEISPIELE = [
   { titel: 'Betragsgleichungen', liste: ['|x - 3| = 5', '2|x + 1| = 4', '|2x - 1| = x + 2', '|x - 1| = |2x + 3|', '|x| + 3 = 1', '|x^2 - 4| = 5'].map((t) => ({ t })) },
   { titel: 'Exponentialgleichungen', liste: ['2^x = 8', '3 * 2^(x + 1) = 48', 'e^x = 5', '5^x = 3', '2^x = 8^(x - 1)', '2^(x + 1) = 3^x', 'e^(2x) - 3e^x + 2 = 0', '4^x - 3 * 2^x - 4 = 0', '(x^2 - 4)e^(2x) = 0', '10^(2x - 1) = 1000'].map((t) => ({ t })) },
   { titel: 'Logarithmusgleichungen', liste: ['log_2(x - 1) = 3', 'ln(x) = 2', 'lg(x) = 2', 'ln(x) + ln(x + 1) = ln(6)', 'log_3(x) + log_3(x - 8) = 2', '2ln(x) = ln(9)', 'lg(x + 1) - lg(x) = 1'].map((t) => ({ t })) },
+  { titel: 'Trigonometrische Gleichungen', liste: ['2sin(x) - 1 = 0', 'cos(x) = -1/2', 'tan(x) = 1', 'sin(2x) = sqrt(3)/2', '2cos(x) + sqrt(2) = 0', 'sin(x) = 0,3', '2sin(x)^2 - sin(x) - 1 = 0', 'sin(x - pi/4) = 1'].map((t) => ({ t })) },
+  { titel: 'Ungleichungen', liste: ['2x + 1 < 5', '3 - 2x >= x + 9', 'x^2 - 4 >= 0', 'x^2 - 4 < 0', '(x - 1)/(x + 2) <= 0', 'x^3 - x > 0', '|x - 3| < 5', '2^x > 8'].map((t) => ({ t })) },
+  { titel: 'Gleichungen mit Parameter', liste: ['x^2 + 2x + a = 0', 'a x^2 - 4x + 1 = 0', 'x^2 + k x + 4 = 0', 'x^2 - 2t x + 1 = 0'].map((t) => ({ t })) },
   { titel: 'Näherungsweise lösen', liste: ['2^x = x + 2', 'e^x = 3 - x', 'ln(x) = x - 2', 'sqrt(x) + ln(x) = 2'].map((t) => ({ t })) },
   { titel: 'Formeln umstellen', liste: ['A = pi r^2', 'u = 2a + 2b', 'v = s/t', 'A = 1/2 g h', 'E = 1/2 m v^2', 'V = a b c', 'y = m x + n', 'R = U/I', 'A = (a + c)/2 h'].map((t) => ({ t })) },
 ];

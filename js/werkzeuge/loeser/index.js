@@ -1,7 +1,7 @@
 // Werkzeug: Gleichungen & Terme – ein Löser für alles, Schritt für Schritt
 
 import { Polynom } from '../../core/polynom.js';
-import { einlesen, normalisieren, tex, alsPoly, variablenVon, echteVariablen, nennerMitVariable, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { einlesen, normalisieren, tex, alsPoly, variablenVon, echteVariablen, nennerMitVariable, setzeDezimal, enthaelt, EingabeFehler } from '../../core/symbolik.js';
 import { vereinfache } from './vereinfachen.js';
 import { loeseGleichung, GRUNDMENGEN, standardZiel } from './gleichung.js';
 import { vereinfacheBruchterm } from './bruchterm.js';
@@ -14,7 +14,7 @@ import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
 
 const TERM_METHODEN = [['vereinfachen', 'Vereinfachen'], ['faktorisieren', 'Faktorisieren'], ['division', 'Division'], ['horner', 'Horner']];
-const TYPEN = { linear: 'Lineare Gleichung', quadratisch: 'Quadratische Gleichung', nullprodukt: 'Produkt gleich null', bruchgleichung: 'Bruchgleichung', formel: 'Formel umstellen', aussage: 'Aussage', wurzelgleichung: 'Wurzelgleichung', betragsgleichung: 'Betragsgleichung', exponentialgleichung: 'Exponentialgleichung', logarithmusgleichung: 'Logarithmusgleichung', naeherung: 'Näherungslösung' };
+const TYPEN = { linear: 'Lineare Gleichung', quadratisch: 'Quadratische Gleichung', nullprodukt: 'Produkt gleich null', bruchgleichung: 'Bruchgleichung', formel: 'Formel umstellen', aussage: 'Aussage', wurzelgleichung: 'Wurzelgleichung', betragsgleichung: 'Betragsgleichung', exponentialgleichung: 'Exponentialgleichung', logarithmusgleichung: 'Logarithmusgleichung', naeherung: 'Näherungslösung', trigonometrisch: 'Trigonometrische Gleichung', ungleichung: 'Ungleichung' };
 
 // ---------- Analyse ----------
 export function analysiere(text) {
@@ -22,7 +22,8 @@ export function analysiere(text) {
   const vars = echteVariablen(baum);
   const bruch = nennerMitVariable(baum).length > 0;
   if (baum.t === 'gl') {
-    if (istTranszendent(baum)) return { art: 'gleichung', baum, transzendent: true, vars, grad: null };
+    if (baum.rel) return { art: 'gleichung', baum, ungleichung: true, transzendent: true, trig: enthaelt(baum, (k) => k.t === 'fn' && ['sin', 'cos', 'tan'].includes(k.n)), vars, grad: null };
+    if (istTranszendent(baum)) return { art: 'gleichung', baum, transzendent: true, trig: enthaelt(baum, (k) => k.t === 'fn' && ['sin', 'cos', 'tan'].includes(k.n)), vars, grad: null };
     if (vars.length >= 2 || (variablenVon(baum).has('π') && vars.length)) return { art: 'gleichung', baum, formel: true, vars, nach: standardZiel(baum) };
     if (bruch) return { art: 'gleichung', baum, bruch: true, vars, grad: null };
     const pl = alsPoly(baum.l), pr = alsPoly(baum.r);
@@ -52,8 +53,9 @@ export function loese(z) {
   setzeDezimal(/\d[.,]\d/.test(z.eingabe));
   const a = analysiere(z.eingabe);
   if (a.art === 'gleichung') {
-    const r = loeseGleichung(a.baum, { grund: z.grund, methode: z.methodeG, nach: z.nach });
-    const typ = r.typ === 'hoeher' ? `Gleichung ${a.grad}. Grades` : TYPEN[r.typ] || 'Gleichung';
+    const r = loeseGleichung(a.baum, { grund: z.grund, methode: z.methodeG, nach: z.nach, winkel: z.winkel, bereich: z.bereich });
+    const typ = r.parameter ? 'Gleichung mit Parameter' : r.typ === 'hoeher' ? `Gleichung ${a.grad}. Grades` : TYPEN[r.typ] || 'Gleichung';
+    if (r.parameter) r.merk = 'parameter';
     return { ...r, typ, merk: r.merk, analyse: a };
   }
   const m = a.bruch ? 'vereinfachen' : z.methodeT;
@@ -110,7 +112,7 @@ function probeHtml(probe, v) {
 // ---------- Werkzeug ----------
 export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const z = speicher.loeserZustand || (speicher.loeserZustand = {});
-  Object.assign(z, { eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'passend', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
+  Object.assign(z, { eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'passend', winkel: 'bogen', bereich: 'intervall', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
 
   huelle.innerHTML = `<section class="rw lo">
     <div class="rw-eingabe">
@@ -163,6 +165,10 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       o += `<div class="lo-grund"><span>Umstellen nach</span>${segment('loNach', a.vars.map((v) => [v, formel(v)]), nach)}</div>`;
     } else {
       if (a.grad >= 2) o += segment('loMG', QUAD, QUAD.some(([k]) => k === z.methodeG) ? z.methodeG : 'passend');
+      if (a.trig) {
+        o += `<div class="lo-grund"><span>Winkel</span>${segment('loW', [['bogen', 'Bogenmaß'], ['grad', 'Gradmaß']], z.winkel)}</div>`;
+        if (!a.ungleichung) o += `<div class="lo-grund"><span>Lösungen</span>${segment('loB', [['intervall', z.winkel === 'grad' ? '0° bis 360°' : formel('[0;\\,2\\pi[')], ['alle', 'alle (mit k)']], z.bereich)}</div>`;
+      }
       if (!a.transzendent && (a.vars?.length || a.grad === null)) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund)}</div>`;
     }
     opt.innerHTML = o;
@@ -229,6 +235,8 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     if (seg === 'loMG') z.methodeG = b.dataset.k;
     if (seg === 'loG') z.grund = b.dataset.k;
     if (seg === 'loNach') z.nach = b.dataset.k;
+    if (seg === 'loW') z.winkel = b.dataset.k;
+    if (seg === 'loB') z.bereich = b.dataset.k;
     rechne();
   });
   q('#loTiefe').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { z.tiefe = b.dataset.t; rechne(); } });
