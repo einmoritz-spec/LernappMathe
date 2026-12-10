@@ -20,7 +20,7 @@ export class SchrittAnsicht {
     this.huelle.innerHTML = `
       <div class="aufgabe">
         <div class="aufgabe-text">${mitFormeln(aufgabe.text)}</div>
-        ${aufgabe.tex ? `<div class="aufgabe-formel">${formel(aufgabe.tex, { block: true })}</div>` : ''}
+        ${Array.isArray(aufgabe.tex) ? `<div class="aufgabe-formel mehrere">${aufgabe.tex.map((t) => `<span>${formel(t, { block: true })}</span>`).join('')}</div>` : aufgabe.tex ? `<div class="aufgabe-formel">${formel(aufgabe.tex, { block: true })}</div>` : ''}
       </div>
       <ol class="schritte"></ol>`;
     this.liste = this.huelle.querySelector('.schritte');
@@ -110,7 +110,7 @@ export class SchrittAnsicht {
     }
     if (e.art === 'felder') {
       const zeile = document.createElement('div');
-      zeile.className = 'felder';
+      zeile.className = 'felder' + (e.kompakt ? ' kompakt' : '');
       e.felder.forEach((f) => zeile.append(feld(f)));
       ein.append(zeile);
       return () => {

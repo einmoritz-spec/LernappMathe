@@ -134,7 +134,8 @@
    "module": [
     {
      "titel": "Vektorrechnung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "vektoren"
     },
     {
      "titel": "3D",

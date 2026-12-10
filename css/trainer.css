@@ -57,6 +57,10 @@
 .schritt-ergebnis .nebenbei { display: block; color: var(--grau); font-size: 13px; }
 .schritt-eingabe { margin-bottom: 10px; }
 .felder { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.felder.kompakt { flex-wrap: nowrap; gap: 6px; }
+.felder.kompakt .feld { gap: 6px; flex-wrap: nowrap; }
+.felder.kompakt .feld input { width: 62px; text-align: center; padding-left: 4px; padding-right: 4px; }
+.felder.kompakt .feld-vorschau { display: none; }
 .schritt-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .auswahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
@@ -111,7 +115,7 @@
 
 @media (max-width: 860px) {
   .ueben { height: auto; min-height: calc(100dvh - var(--kh, 92px)); }
-  .ueben-flaeche { display: flex; flex-direction: column-reverse; }
+  .ueben-flaeche { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   .ueben-grafik { position: relative; height: 30vh; border-left: 0; border-bottom: 1px solid var(--linie); }
   .ueben-schritte { overflow: visible; padding-top: 0; padding-bottom: 90px; }
   /* Gleichung bleibt beim Scrollen sichtbar */
@@ -123,5 +127,9 @@
   #neueAufgabe span { display: none; }
   #neueAufgabe { width: 42px; padding: 0; }
   .feld input { width: 110px; }
+  .felder.kompakt .feld input { width: 50px; }
   .auswahl { grid-template-columns: 1fr 1fr; }
 }
+
+.aufgabe-formel.mehrere { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.aufgabe-formel.mehrere .katex-display { margin: .2em 0; }

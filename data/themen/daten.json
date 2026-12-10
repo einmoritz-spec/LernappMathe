@@ -74,7 +74,8 @@
    "module": [
     {
      "titel": "Erwartungswert",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "erwartungswert"
     }
    ]
   },

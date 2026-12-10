@@ -166,7 +166,8 @@
    "module": [
     {
      "titel": "Gauß-Verfahren",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "lgs"
     },
     {
      "titel": "Rechner",

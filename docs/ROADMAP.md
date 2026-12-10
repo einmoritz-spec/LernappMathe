@@ -50,4 +50,4 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten
 - Fortschritt, Wiederholung, Prüfungsmodus, Arbeitsblätter als PDF
 
-> Die Schülerin ist in Klasse 10. Nach Phase 3 kommen deshalb zuerst die Klasse-10-Themen: **Funktionsklassen** (Phase 4), **Vektoren und LGS** (aus Phase 7) und **Zufallsgrößen** (aus Phase 6).
+> Die Schülerin ist in Klasse 10. Die Klasse-10-Trainer sind fertig: ✅ Funktionsklassen (Parameter erkennen, Wachstum), ✅ Gauß-Verfahren, ✅ Vektorrechnung, ✅ Erwartungswert. Offen für Klasse 10: Werkzeug 3D.

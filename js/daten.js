@@ -30,6 +30,9 @@ export const TRAINER = {
   steckbrief: () => import('./trainer/steckbrief/index.js'),
   stammfunktionen: () => import('./trainer/stammfunktionen/index.js'),
   flaechen: () => import('./trainer/flaechen/index.js'),
+  lgs: () => import('./trainer/lgs/index.js'),
+  vektoren: () => import('./trainer/vektoren/index.js'),
+  erwartungswert: () => import('./trainer/erwartungswert/index.js'),
 };
 
 const daten = {};
