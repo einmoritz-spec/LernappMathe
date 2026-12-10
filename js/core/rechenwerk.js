@@ -29,12 +29,13 @@ export function normalisieren(s) {
 
 function zerlegen(s) {
   const tok = [];
-  const re = /(\d+\.?\d*|\.\d+)|([A-Za-z_]+)|([+\-*\/^!%(),;=°])|(.)/g;
+  const re = /(\d+\.?\d*|\.\d+)|([□‸])|([A-Za-z_]+)|([+\-*\/^!%(),;=°])|(.)/g;
   let m;
   while ((m = re.exec(s))) {
     if (m[1] !== undefined) tok.push({ t: 'zahl', z: m[1] });
     else if (m[2] !== undefined) tok.push({ t: 'name', n: m[2] });
-    else if (m[3] !== undefined) tok.push({ t: 'op', o: m[3] === ',' ? ';' : m[3] });
+    else if (m[3] !== undefined) tok.push({ t: 'name', n: m[3] });
+    else if (m[4] !== undefined) tok.push({ t: 'op', o: m[4] === ',' ? ';' : m[4] });
     else throw fehler('Syntaxfehler');
   }
   return tok;
@@ -45,7 +46,7 @@ const KONST = new Set(['pi', 'e']);
 export const FUNKTIONEN = new Set([
   'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh',
   'log', 'ln', 'lg', 'exp', 'sqrt', 'cbrt', 'wurzel', 'abs', 'floor', 'ceil', 'round', 'fact',
-  'ncr', 'npr', 'ggt', 'kgv', 'mod', 'zufall', 'ableit', 'integral', 'summe', 'produkt', 'solve', 'sign',
+  'ncr', 'npr', 'ggt', 'kgv', 'mod', 'bruch', 'zufall', 'ableit', 'integral', 'summe', 'produkt', 'solve', 'sign',
 ]);
 
 export function einlesen(text) {
@@ -72,7 +73,7 @@ export function einlesen(text) {
     let a = vorzeichen();
     for (;;) {
       if (ist('*') || ist('/')) { const o = tok[p++].o; a = { t: 'bin', o, a, b: vorzeichen() }; }
-      else if (beginntOperand()) a = { t: 'bin', o: '*', a, b: potenz() }; // 2π, 3(4+1), 2sin(30)
+      else if (beginntOperand()) a = { t: 'bin', o: '*', a, b: potenz(), still: true }; // 2π, 3(4+1), 2sin(30)
       else break;
     }
     return a;
@@ -106,12 +107,13 @@ export function einlesen(text) {
       let b = null;
       const stellen = (t.z.split('.')[1] || '').length;
       if (stellen <= 9 && t.z.replace('.', '').length <= 15) b = Bruch.ausDezimal(f);
-      return { t: 'zahl', f, b };
+      return { t: 'zahl', f, b, roh: t.z };
     }
     if (t.t === 'name') {
       p++;
       const n = t.n.toLowerCase();
       if (t.n === 'Ans') return { t: 'var', n: 'Ans' };
+      if (t.n === '□' || t.n === '‸') return { t: 'var', n: t.n };
       if (FUNKTIONEN.has(n) && n !== 'e') {
         if (ist('(')) {
           p++;
@@ -120,7 +122,7 @@ export function einlesen(text) {
             args.push(gleichung());
             while (ist(';')) { p++; args.push(gleichung()); }
           }
-          nimm(')');
+          if (ist(')')) p++; else if (p < tok.length) throw fehler('Syntaxfehler');
           return { t: 'fn', n, args };
         }
         if (n === 'sqrt' || n === 'cbrt') return { t: 'fn', n, args: [potenz()] };
@@ -347,6 +349,12 @@ function funktion(k, env, ctx) {
       if (n2.f === 0) throw fehler('Mathematischer Fehler');
       return hoch(x, wert(1 / n2.f, n2.b && n2.b.z !== 0 ? new Bruch(1).div(n2.b) : null));
     }
+    case 'bruch': {
+      nArgs(k, 2);
+      const a = arg(k, 0, env, ctx), b = arg(k, 1, env, ctx);
+      if (b.f === 0) throw fehler('Division durch 0');
+      return wert(a.f / b.f, exakt(a, b, (x, y) => x.div(y)));
+    }
     case 'abs': { nArgs(k, 1); const x = a0(); return wert(Math.abs(x.f), x.b ? x.b.abs() : null); }
     case 'sign': return f1(Math.sign);
     case 'floor': { nArgs(k, 1); const r = Math.floor(a0().f); return wert(r, new Bruch(r)); }
@@ -508,4 +516,84 @@ export function anzeige(res, { bruch = true, mitPi = false } = {}) {
     }
   }
   return { ...basis, tex: dezTex, text: dezText };
+}
+
+// ---------- Eingabe als Formel (LaTeX) ----------
+const RANG = { gl: 0, '+': 1, '-': 1, '*': 2, '/': 2, neg: 2, '^': 4 };
+const rangVon = (k) => (k.t === 'bin' ? RANG[k.o] : k.t === 'neg' ? RANG.neg : k.t === 'gl' ? 0 : 9);
+const kl = (k, min) => (rangVon(k) < min ? `\\left(${texVon(k)}\\right)` : texVon(k));
+const TRIG = { sin: '\\sin', cos: '\\cos', tan: '\\tan', sinh: '\\sinh', cosh: '\\cosh', tanh: '\\tanh', ln: '\\ln', lg: '\\lg', exp: '\\exp' };
+export const CURSOR = '\\htmlClass{tr-cursor}{\\vphantom{X}}';
+
+export function texVon(k) {
+  switch (k.t) {
+    case 'zahl': return (k.roh ?? String(k.f)).replace('.', '{,}');
+    case 'konst': return k.n === 'pi' ? '\\pi' : '\\mathrm{e}';
+    case 'var': return k.n === '□' ? '\\htmlClass{tr-platz}{\\square}' : k.n === '‸' ? CURSOR : k.n === 'Ans' ? '\\mathrm{Ans}' : k.n;
+    case 'neg': return `-${kl(k.a, 3)}`;
+    case 'grad': return `${kl(k.a, 9)}^{\\circ}`;
+    case 'fak': return `${kl(k.a, 9)}!`;
+    case 'gl': return `${texVon(k.a)} = ${texVon(k.b)}`;
+    case 'bin': {
+      const { o, a, b } = k;
+      if (o === '+') return `${texVon(a)} + ${kl(b, 1)}`;
+      if (o === '-') return `${texVon(a)} - ${kl(b, 2)}`;
+      if (o === '/') return `\\dfrac{${texVon(a)}}{${texVon(b)}}`;
+      if (o === '^') return `{${kl(a, 9)}}^{${texVon(b)}}`;
+      if (o === '*') {
+        const cursor = (x) => x.t === 'var' && x.n === '‸';
+        if (k.still || cursor(a) || cursor(b)) return `${kl(a, 2)}${cursor(a) || cursor(b) ? '' : '\\,'}${kl(b, 3)}`;
+        return `${kl(a, 2)} \\times ${kl(b, 3)}`;
+      }
+      break;
+    }
+    case 'fn': {
+      const A = k.args.map(texVon);
+      const p = (t) => `\\left(${t}\\right)`;
+      switch (k.n) {
+        case 'bruch': return `\\dfrac{${A[0]}}{${A[1] ?? ''}}`;
+        case 'sqrt': return `\\sqrt{${A[0]}}`;
+        case 'cbrt': return `\\sqrt[3]{${A[0]}}`;
+        case 'wurzel': return `\\sqrt[${A[0]}]{${A[1] ?? ''}}`;
+        case 'abs': return `\\left|${A[0]}\\right|`;
+        case 'log': return A.length === 2 ? `\\log_{${A[0]}}${p(A[1])}` : `\\log${p(A[0])}`;
+        case 'asin': case 'acos': case 'atan': return `\\${k.n.slice(1)}^{-1}${p(A[0])}`;
+        case 'asinh': case 'acosh': case 'atanh': return `\\${k.n.slice(1)}^{-1}${p(A[0])}`;
+        case 'fact': return `${A[0]}!`;
+        case 'ncr': return `{}_{${A[0]}}\\mathrm{C}_{${A[1] ?? ''}}`;
+        case 'npr': return `{}_{${A[0]}}\\mathrm{P}_{${A[1] ?? ''}}`;
+        case 'ggt': return `\\mathrm{ggT}${p(A.join(';\\,'))}`;
+        case 'kgv': return `\\mathrm{kgV}${p(A.join(';\\,'))}`;
+        case 'mod': return `${A[0]} \\bmod ${A[1] ?? ''}`;
+        case 'zufall': return '\\mathrm{Ran\\#}';
+        case 'ableit': return `\\left.\\dfrac{d}{dx}${p(A[0])}\\right|_{x=${A[1] ?? ''}}`;
+        case 'integral': return `\\displaystyle\\int_{${A[1] ?? ''}}^{${A[2] ?? ''}} ${A[0]}\\,dx`;
+        case 'summe': return `\\displaystyle\\sum_{${A[1] ?? 'k'}=${A[2] ?? ''}}^{${A[3] ?? ''}} ${A[0]}`;
+        case 'produkt': return `\\displaystyle\\prod_{${A[1] ?? 'k'}=${A[2] ?? ''}}^{${A[3] ?? ''}} ${A[0]}`;
+        case 'solve': return `\\mathrm{SOLVE}${p(A.join(';\\,'))}`;
+        case 'floor': return `\\lfloor ${A[0]} \\rfloor`;
+        case 'ceil': return `\\lceil ${A[0]} \\rceil`;
+        case 'round': return `\\mathrm{rnd}${p(A[0])}`;
+        case 'sign': return `\\mathrm{sgn}${p(A[0])}`;
+      }
+      return `${TRIG[k.n] || `\\mathrm{${k.n}}`}${p(A.join(';\\,'))}`;
+    }
+  }
+  return '';
+}
+
+// Eingabe mit Cursor als Formel; unvollständige Eingaben werden für die Anzeige ergänzt
+export function eingabeTex(text, pos = null) {
+  const ergaenzen = (s) => {
+    let t = s.replace(/\(\)/g, '(□)');
+    if (/[+\-×÷*\/^(;=−]$/.test(t)) t += '□';
+    const offen = (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
+    return t + ')'.repeat(Math.max(0, offen));
+  };
+  const versuche = (s) => { try { return texVon(einlesen(ergaenzen(s))); } catch { return null; } };
+  if (pos !== null) {
+    const mit = versuche(text.slice(0, pos) + '‸' + text.slice(pos));
+    if (mit) return mit;
+  }
+  return versuche(text);
 }
