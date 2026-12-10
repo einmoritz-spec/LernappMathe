@@ -1,0 +1,100 @@
+/* Taschenrechner-Pop-up */
+.symbol.aktiv { background: var(--hell); color: var(--blau); }
+
+.tr-fenster {
+  position: fixed; z-index: 80; width: 372px; padding: 10px 12px 14px;
+  background: #1e2330; color: #e5e9f0; border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .38), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+  font-family: Inter, system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.tr-fenster[hidden] { display: none; }
+.tr-fenster.zieht { box-shadow: 0 30px 70px rgba(15, 23, 42, .5); }
+
+.tr-kopf { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px; cursor: grab; touch-action: none; }
+.zieht .tr-kopf { cursor: grabbing; }
+.tr-kopf b { flex: 1; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+.tr-griff { width: 18px; height: 12px; margin: 0 6px 0 4px; background: radial-gradient(circle, #64748b 1.4px, transparent 1.6px) 0 0 / 6px 6px; opacity: .8; }
+.tr-ikon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #94a3b8; background: none; border: 0; cursor: pointer; }
+.tr-ikon:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.tr-ikon svg { width: 17px; height: 17px; }
+
+/* Anzeige */
+.tr-anzeige { background: #d9e0cf; color: #1b2018; border-radius: 12px; padding: 6px 12px 8px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .25); min-height: 112px; display: flex; flex-direction: column; }
+.tr-status { display: flex; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; min-height: 15px; color: #4a5642; }
+.tr-status b { padding: 0 4px; border-radius: 4px; background: rgba(0, 0, 0, .08); font-weight: 700; }
+.tr-status b.s { background: #b45309; color: #fff; } .tr-status b.a { background: #be123c; color: #fff; }
+.tr-eingabe { width: 100%; height: 34px; margin-top: 2px; padding: 0; border: 0; outline: none; background: transparent; color: #1b2018; font: 600 20px 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; user-select: text; -webkit-user-select: text; caret-color: #1b2018; text-overflow: clip; }
+.tr-ergebnis { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; font-size: 26px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; text-align: right; }
+.tr-ergebnis::-webkit-scrollbar { display: none; }
+.tr-ergebnis .tr-gleich { font-weight: 600; opacity: .55; }
+.tr-ergebnis .katex { font-size: 1.15em; }
+.tr-ergebnis.vorschau { opacity: .55; font-size: 22px; }
+.tr-ergebnis.fehler { color: #b91c1c; font: 700 16px Inter, sans-serif; }
+
+/* Variablenzeile (ALPHA / STO / RCL) */
+.tr-vars { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 11.5px; color: #94a3b8; }
+.tr-vars[hidden] { display: none; }
+.tr-vars span { flex-basis: 100%; font-weight: 600; letter-spacing: .02em; }
+.tr-vars button { min-width: 34px; height: 30px; border-radius: 8px; border: 1px solid #3b4357; background: #2a3142; color: #e5e9f0; font: 700 14px Inter, sans-serif; cursor: pointer; }
+.tr-vars button.belegt { border-color: #60a5fa; color: #bfdbfe; }
+.tr-vars button:hover { background: #3b4357; }
+
+/* Tasten */
+.tr-tasten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 6px; margin-top: 10px; }
+.tr-taste {
+  position: relative; display: grid; place-items: center; height: clamp(32px, 4.7vh, 42px); border: 0; border-radius: 10px; cursor: pointer;
+  background: #2d3548; color: #e5e9f0; font: 600 14px Inter, system-ui, sans-serif; box-shadow: 0 2px 0 #151a26; transition: transform .05s, background .12s;
+}
+.tr-taste:hover { background: #38425a; }
+.tr-taste:active { transform: translateY(2px); box-shadow: 0 0 0 #151a26; }
+.tr-taste i { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .02em; color: #f59e0b; line-height: 1; pointer-events: none; }
+.tr-taste i + span { margin-top: 8px; }
+.tr-taste.fn i + span { font-size: 13px; }
+.tr-taste.zahl { background: #eef1f6; color: #111827; font-size: 18px; font-weight: 700; box-shadow: 0 2px 0 #aab3c5; height: clamp(36px, 5.4vh, 48px); }
+.tr-taste.zahl:hover { background: #fff; }
+.tr-taste.op { background: #4b5568; font-size: 17px; height: clamp(36px, 5.4vh, 48px); }
+.tr-taste.op:hover { background: #5a6579; }
+.tr-taste.del, .tr-taste.ac { background: #be3a4b; color: #fff; font-size: 14px; height: clamp(36px, 5.4vh, 48px); box-shadow: 0 2px 0 #7f1d2b; }
+.tr-taste.del:hover, .tr-taste.ac:hover { background: #d4485a; }
+.tr-taste.gleich { background: #2563eb; color: #fff; font-size: 21px; box-shadow: 0 2px 0 #1e3a8a; height: clamp(36px, 5.4vh, 48px); }
+.tr-taste.gleich:hover { background: #3b74f0; }
+.tr-taste.shift { background: #b45309; color: #fff; font-size: 11.5px; letter-spacing: .04em; box-shadow: 0 2px 0 #78350f; }
+.tr-taste.alpha { background: #be123c; color: #fff; font-size: 11.5px; letter-spacing: .04em; box-shadow: 0 2px 0 #7f1d1d; }
+.tr-taste.pfeil { background: #3a4357; font-size: 13px; }
+.tr-taste.modus { background: #3a4357; font-size: 12px; letter-spacing: .04em; }
+.tr-taste.an { outline: 2px solid #fbbf24; outline-offset: 1px; }
+.tr-taste.alpha.an { outline-color: #fb7185; }
+.tr-tasten.mit-shift .tr-taste i { color: #fcd34d; font-size: 10.5px; }
+.tr-tasten.mit-shift .tr-taste:has(i) span { opacity: .4; }
+
+/* Verlauf */
+.tr-verlauf { position: absolute; inset: 44px 10px 10px; background: #1e2330; border-radius: 14px; display: flex; flex-direction: column; z-index: 2; box-shadow: 0 0 0 1px #3b4357; }
+.tr-verlauf[hidden] { display: none; }
+.tr-vl-kopf { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #323a4e; }
+.tr-vl-kopf b { flex: 1; font-size: 13px; }
+.tr-vl-kopf button { padding: 5px 10px; border-radius: 8px; border: 1px solid #3b4357; background: #2a3142; color: #e5e9f0; font: 600 12px Inter, sans-serif; cursor: pointer; }
+.tr-vl-kopf button:disabled { opacity: .4; cursor: default; }
+.tr-vl-liste { flex: 1; overflow-y: scroll; padding: 6px 4px 8px 10px; scrollbar-width: thin; scrollbar-color: #64748b #1e2330; }
+.tr-vl-liste::-webkit-scrollbar { width: 10px; } .tr-vl-liste::-webkit-scrollbar-thumb { background: #64748b; border-radius: 6px; border: 2px solid #1e2330; }
+.tr-vl-eintrag { display: flex; flex-direction: column; align-items: flex-end; padding: 7px 8px; border-bottom: 1px solid #2a3142; gap: 2px; }
+.tr-vl-eintrag button { background: none; border: 0; color: #e5e9f0; font: 500 13px 'JetBrains Mono', ui-monospace, Menlo, monospace; text-align: right; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.tr-vl-eintrag .tr-vl-e { font-size: 17px; font-weight: 700; color: #93c5fd; }
+.tr-vl-eintrag button:hover { text-decoration: underline; }
+.tr-vl-leer { color: #94a3b8; text-align: center; padding: 30px 0; font-size: 13px; }
+
+/* Handy: Bogen von unten, volle Breite */
+@media (max-width: 700px) {
+  .tr-fenster { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-radius: 22px 22px 0 0; padding: 8px 10px calc(12px + env(safe-area-inset-bottom)); max-height: 94vh; overflow-y: auto; }
+  .tr-kopf { cursor: default; }
+  .tr-griff { width: 36px; height: 4px; background: #475569; border-radius: 3px; margin: 0 10px 0 0; opacity: 1; }
+  .tr-anzeige { min-height: 98px; }
+  .tr-taste { height: clamp(30px, 4.6vh, 40px); }
+  .tr-taste.zahl, .tr-taste.op, .tr-taste.del, .tr-taste.ac, .tr-taste.gleich { height: clamp(34px, 5.2vh, 46px); }
+  .tr-tasten { gap: 6px 5px; }
+  .tr-verlauf { inset: 40px 8px 8px; }
+}
+/* niedrige Fenster */
+@media (max-height: 760px) and (min-width: 701px) {
+  .tr-fenster { width: 344px; }
+  .tr-anzeige { min-height: 96px; }
+}

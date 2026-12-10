@@ -7,6 +7,7 @@ import { tex, einlesen } from './core/ausdruck.js';
 const einlesenSicher = (t) => einlesen(t);
 import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 import { KURZ } from './trainer/kurz.js';
+import { taschenrechner } from './ui/taschenrechner.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -605,6 +606,9 @@ async function init() {
   new ResizeObserver(() => document.documentElement.style.setProperty('--kh', `${$('#kopf').offsetHeight}px`)).observe($('#kopf'));
   await laden();
   window.addEventListener('hashchange', zeige);
+  const rechner = taschenrechner({ speicher, sichern });
+  $('#knopfRechner').onclick = () => rechner.umschalten();
+  document.addEventListener('taschenrechner', (e) => $('#knopfRechner').classList.toggle('aktiv', e.detail));
   $('#knopfSuche').onclick = sucheOeffnen;
   $('#knopfKlasse').onclick = klasseWahl;
   $('#klasseWahl').addEventListener('click', (e) => {
@@ -633,6 +637,7 @@ async function init() {
     if (tippt) return;
     const r = leseRoute();
     if (e.key === 'f') { e.preventDefault(); sucheOeffnen(); return; }
+    if (e.key === 'c') { e.preventDefault(); rechner.umschalten(); return; }
     if (e.key === 'v') { location.hash = '#/verlauf'; return; }
     if (e.key === 'h') { $('#kopf').classList.toggle('versteckt'); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && r.bereich) {
