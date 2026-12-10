@@ -184,5 +184,5 @@ export function raumWerkzeug(huelle, { speicher, sichern, flash }) {
 
   baueListe();
   zeichne();
-  return () => raum.zerstoeren();
+  return () => { raum.zerstoeren(); if (timer) { clearTimeout(timer); speicher.raumZustand = { zeilen: z.zeilen }; sichern(); } };
 }

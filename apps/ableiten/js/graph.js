@@ -15,24 +15,57 @@ export const COLORS = {
   label: '#64748b',
 };
 
+// Ebenen: Raster und Hintergrund liegen als eigene Canvas unter der Hauptebene und
+// werden nur neu gezeichnet, wenn sich der Ausschnitt bzw. die Hilfen ändern.
+const pathCache = new WeakMap();
+const alle = new Set();
+export const cachesLeeren = () => { for (const p of alle) p.gridKey = ''; };
+
 export class Plane {
   constructor(canvas, view) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.view = view;
     this.w = 1; this.h = 1;
+    this.size = null;
+    this.gridKey = '';
+    const unter = () => { const c = document.createElement('canvas'); c.className = 'ebene'; c.setAttribute('aria-hidden', 'true'); canvas.before(c); return c; };
+    this.gridCv = unter();
+    this.bgCv = unter();
+    alle.add(this);
+    // Größe nur bei Änderung messen (kein Layout-Lesen in jedem Bild)
+    new ResizeObserver(([e]) => { const r = e.contentRect; this.size = { w: r.width, h: r.height }; }).observe(canvas);
   }
 
+  measure() {
+    if (!this.size) { const r = this.canvas.getBoundingClientRect(); this.size = { w: r.width, h: r.height }; }
+    return this.size;
+  }
+
+  get dpr() { return window.devicePixelRatio || 1; }
+  viewKey() { const v = this.view; return `${this.w}x${this.h}@${this.dpr}|${v.xMin}|${v.xMax}|${v.yMin}|${v.yMax}`; }
+
   begin() {
-    const r = this.canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const W = Math.max(1, Math.round(r.width * dpr));
-    const H = Math.max(1, Math.round(r.height * dpr));
-    if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
-    this.w = r.width; this.h = r.height;
+    const r = this.measure();
+    const dpr = this.dpr;
+    const W = Math.max(1, Math.round(r.w * dpr));
+    const H = Math.max(1, Math.round(r.h * dpr));
+    for (const c of [this.canvas, this.gridCv, this.bgCv]) if (c.width !== W || c.height !== H) { c.width = W; c.height = H; this.gridKey = ''; }
+    this.w = r.w; this.h = r.h;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ctx.clearRect(0, 0, this.w, this.h);
   }
+
+  // Zeichnen in eine Ebene außerhalb des Bildschirms (für Hintergrund-Zwischenspeicher)
+  layer(canvas, draw) {
+    const dpr = this.dpr;
+    const alt = this.ctx;
+    this.ctx = canvas.getContext('2d');
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, this.w, this.h);
+    try { draw(); } finally { this.ctx = alt; }
+  }
+
 
   px(x) { const v = this.view; return ((x - v.xMin) / (v.xMax - v.xMin)) * this.w; }
   py(y) { const v = this.view; return ((v.yMax - y) / (v.yMax - v.yMin)) * this.h; }
@@ -49,6 +82,13 @@ export class Plane {
   }
 
   grid() {
+    const key = this.viewKey();
+    if (this.gridKey === key) return;
+    this.gridKey = key;
+    this.layer(this.gridCv, () => this.drawGrid());
+  }
+
+  drawGrid() {
     const { ctx, view: v, w, h } = this;
     // gleiche Schrittweite auf beiden Achsen (Einheiten sind gleich groß)
     const ppu = Math.min(w / (v.xMax - v.xMin), h / (v.yMax - v.yMin));
@@ -111,13 +151,23 @@ export class Plane {
   }
 
   curve(fn, color, width = 2.6, alpha = 1) {
-    const { ctx, view: v, w, h } = this;
+    const { ctx } = this;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color; ctx.lineWidth = width;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // Pfad je Funktion und Ausschnitt nur einmal berechnen
+    const key = this.viewKey();
+    let c = pathCache.get(fn);
+    if (!c || c.key !== key) { c = { key, path: this.curvePath(fn) }; pathCache.set(fn, c); }
+    ctx.stroke(c.path);
+    ctx.restore();
+  }
+
+  curvePath(fn) {
+    const { view: v, w, h } = this;
+    const ctx = new Path2D();
     const steps = Math.max(400, Math.round(w * 1.5));
-    ctx.beginPath();
     let pen = false, prev = null;
     for (let i = 0; i <= steps; i++) {
       const x = v.xMin + (i / steps) * (v.xMax - v.xMin);
@@ -129,8 +179,7 @@ export class Plane {
       pen ? ctx.lineTo(X, Yc) : ctx.moveTo(X, Yc);
       pen = true; prev = Y;
     }
-    ctx.stroke();
-    ctx.restore();
+    return ctx;
   }
 
   dashedV(x, y1, y2, color, alpha = 0.55) {

@@ -2,28 +2,33 @@
 // Ein Trainer liefert eine Aufgabe mit  naechster(ctx) → Schritt | null.
 
 import { feld } from './eingabe.js';
+import { einlesen, tex } from '../core/ausdruck.js';
 import { formel, mitFormeln } from './formel.js';
 import { icon } from './icons.js';
 
 const INDEX = '₁₂₃₄₅₆₇₈₉';
 
 export class SchrittAnsicht {
-  constructor(huelle, { onGrafik, onFertig, erklaerung = null, titel = '' } = {}) {
+  constructor(huelle, { onGrafik, onFertig, onProtokoll, erklaerung = null, titel = '' } = {}) {
     this.huelle = huelle;
+    this.onProtokoll = onProtokoll;
     this.erklaerung = erklaerung;
     this.titel = titel;
     this.onGrafik = onGrafik;
     this.onFertig = onFertig;
   }
 
-  starte(aufgabe) {
+  // rueckblick: gespeichertes Protokoll – alle Schritte werden mit Lösung und den damaligen Eingaben gezeigt
+  starte(aufgabe, { rueckblick = null } = {}) {
     this.aufgabe = aufgabe;
     this.ctx = { antworten: {}, tipps: 0, aufgedeckt: 0, nr: 0 };
-    this.muster = false;
+    this.rueckblick = rueckblick;
+    this.muster = !!rueckblick;
+    this.prot = { schritte: {}, reihenfolge: [], muster: false, fertig: false };
     this.huelle.innerHTML = `
       <div class="hilfe-leiste">
         ${this.erklaerung ? `<button class="hilfe-knopf" data-h="wie">${icon('buch')}<span>Wie geht das?</span></button>` : ''}
-        <button class="hilfe-knopf" data-h="muster">${icon('liste')}<span>Musterlösung</span></button>
+        ${rueckblick ? '' : `<button class="hilfe-knopf" data-h="muster">${icon('liste')}<span>Musterlösung</span></button>`}
       </div>
       <div class="aufgabe">
         <div class="aufgabe-text">${mitFormeln(aufgabe.text)}</div>
@@ -61,6 +66,7 @@ export class SchrittAnsicht {
   musterloesung() {
     if (this.muster) return;
     this.muster = true;
+    this.prot.muster = true; this.melde();
     const aktiv = this.liste.querySelector('.schritt.aktiv');
     aktiv?._aufdecken?.();
   }
@@ -72,6 +78,46 @@ export class SchrittAnsicht {
     if (s.tipps?.length) teile.push(`<ol>${s.tipps.map((t) => `<li>${mitFormeln(t)}</li>`).join('')}</ol>`);
     if (mitErgebnis) teile.push(`<div class="erklaer-ergebnis"><span>Ergebnis</span>${mitFormeln(s.loesung)}</div>`);
     return `<div class="erklaer-block"><div class="erklaer-frage">${mitFormeln(s.frage || '')}</div>${teile.join('') || '<p>Direkt aus der Aufgabe.</p>'}</div>`;
+  }
+
+  // Protokoll je Schritt: Eingabe, Fehlversuche, Tipps, Erklärung, aufgedeckt
+  ps(s) {
+    if (!this.prot.schritte[s.id]) { this.prot.schritte[s.id] = { titel: s.titel, fehl: [], tipps: 0 }; this.prot.reihenfolge.push(s.id); }
+    return this.prot.schritte[s.id];
+  }
+  melde() {
+    if (this.rueckblick) return;
+    this.prot.tipps = this.ctx.tipps; this.prot.aufgedeckt = this.ctx.aufgedeckt;
+    this.onProtokoll?.(this.prot);
+  }
+
+  // Eine gespeicherte Eingabe wieder als Formel darstellen
+  eingabeHtml(s, a) {
+    if (a == null) return '';
+    const t = (v) => { const w = String(v ?? '').trim(); try { return formel(tex(einlesen(w))); } catch { return `<code>${w.replace(/[<>&]/g, '')}</code>`; } };
+    const e = s.eingabe;
+    if (e.art === 'auswahl') { const o = e.optionen.find((x) => String(x.id) === String(a)); return o ? mitFormeln(o.text) : t(a); }
+    if (e.art === 'felder') return e.felder.map((f) => `<span class="ein-teil">${f.label ? formel(f.label) : ''} ${t(a[f.name])} ${f.nach ? formel(f.nach) : ''}</span>`).join('');
+    if (e.art === 'menge') return a.keine ? '<span class="ein-teil">keine Lösung</span>' : a.werte.map((w, i) => `<span class="ein-teil">${formel(`${e.v || 'x'}_{${i + 1}} =`)} ${t(w)}</span>`).join('');
+    if (e.art === 'punkte') return a.keine ? '<span class="ein-teil">keiner</span>' : a.punkte.map((p, i) => `<span class="ein-teil">${formel(`${e.name || 'P'}_{${i + 1}}`)}(${t(p.x)} | ${t(p.y)})</span>`).join('');
+    if (e.art === 'reihen') return e.reihen.map((r, i) => { const o = r.optionen.find((x) => String(x.id) === String(a[i])); return `<span class="ein-teil">${mitFormeln(r.label)}: ${o ? mitFormeln(o.text) : '–'}</span>`; }).join('');
+    if (e.art === 'tabelle') return `<table class="ein-tab"><tr><th></th>${e.spalten.map((x) => `<th>${mitFormeln(x)}</th>`).join('')}</tr>${e.zeilen.map((z, r) => `<tr><th>${mitFormeln(z)}</th>${e.spalten.map((_, c) => { const k = `r${r}c${c}`; return `<td>${(e.fest || {})[k] != null ? mitFormeln(e.fest[k]) : t(a[k])}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    if (e.art === 'vektoren') return e.vektoren.map((v) => `<span class="ein-teil">${formel(`${v.label} \begin{pmatrix}${[0, 1, 2].map((i) => { try { return tex(einlesen(a[v.name + i])); } catch { return a[v.name + i]; } }).join('\\\\')}\end{pmatrix}`)}</span>`).join('');
+    return t(typeof a === 'object' ? JSON.stringify(a) : a);
+  }
+
+  // Block „Deine Rechnung“ im Rückblick
+  rueckblickHtml(s) {
+    const p = this.rueckblick.schritte?.[s.id];
+    if (!p) return `<div class="rb rb-offen">${icon('minus')}<span>nicht bearbeitet</span></div>`;
+    const teile = [];
+    if (p.fehl?.length) teile.push(`<div class="rb rb-fehl">${icon('close')}<span class="rb-label">${p.fehl.length === 1 ? 'Fehlversuch' : `${p.fehl.length} Fehlversuche`}</span><span class="rb-werte">${p.fehl.map((f) => `<span class="rb-wert">${this.eingabeHtml(s, f)}</span>`).join('')}</span></div>`);
+    if (p.eingabe != null) teile.push(`<div class="rb rb-ok">${icon('check')}<span class="rb-label">Deine Eingabe</span><span class="rb-werte"><span class="rb-wert">${this.eingabeHtml(s, p.eingabe)}</span></span></div>`);
+    else if (p.aufgedeckt) teile.push(`<div class="rb rb-auf">${icon('liste')}<span class="rb-label">${this.rueckblick.muster ? 'per Musterlösung aufgedeckt' : 'Lösung aufgedeckt'}</span></div>`);
+    else teile.push(`<div class="rb rb-offen">${icon('minus')}<span>hier aufgehört</span></div>`);
+    const hilfen = [p.tipps ? `${p.tipps} ${p.tipps === 1 ? 'Tipp' : 'Tipps'}` : '', p.erklaert ? 'Erklärung gelesen' : ''].filter(Boolean);
+    if (hilfen.length) teile.push(`<div class="rb rb-hilfe">${icon('tipp')}<span>${hilfen.join(' · ')}</span></div>`);
+    return `<div class="rb-block">${teile.join('')}</div>`;
   }
 
   weiter() {
@@ -108,9 +154,11 @@ export class SchrittAnsicht {
       const rueck = li.querySelector('.schritt-rueck');
       rueck.hidden = false;
       if (r.ok) {
+        this.ps(s).eingabe = antwort;
         this.ctx.antworten[s.id] = r.wert ?? antwort;
         this.abschliessen(li, s, r.hinweis ? `<span class="nebenbei">${mitFormeln(r.hinweis)}</span>` : '', false);
       } else {
+        const p = this.ps(s); if (p.fehl.length < 6) p.fehl.push(antwort); this.melde();
         rueck.className = 'schritt-rueck falsch';
         rueck.innerHTML = `${icon('close')}<span>${mitFormeln(r.hinweis || 'Das stimmt noch nicht.')}</span>`;
         li.classList.remove('wackeln'); void li.offsetWidth; li.classList.add('wackeln');
@@ -126,13 +174,13 @@ export class SchrittAnsicht {
           t.className = 'tipp';
           t.innerHTML = `${icon('tipp')}<span>${mitFormeln(s.tipps[tippNr])}</span>`;
           li.querySelector('.schritt-tipps').append(t);
-          tippNr++; this.ctx.tipps++;
+          tippNr++; this.ctx.tipps++; this.ps(s).tipps++; this.melde();
         }
         if (tippNr >= s.tipps.length) e.target.closest('[data-a]').disabled = true;
       }
       if (a === 'erklaeren') {
         const box = li.querySelector('.schritt-erklaerung');
-        if (box.hidden) { box.innerHTML = this.erklaerBlock({ ...s, frage: '' }, false); this.ctx.tipps += tippNr < (s.tipps?.length || 0) ? 1 : 0; }
+        if (box.hidden) { box.innerHTML = this.erklaerBlock({ ...s, frage: '' }, false); this.ctx.tipps += tippNr < (s.tipps?.length || 0) ? 1 : 0; this.ps(s).erklaert = true; this.melde(); }
         box.hidden = !box.hidden;
       }
       if (a === 'loesung') aufdecken();
@@ -148,6 +196,7 @@ export class SchrittAnsicht {
     li.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); pruefen(); } });
     const aufdecken = () => {
       this.ctx.aufgedeckt++;
+      if (!this.rueckblick) this.ps(s).aufgedeckt = true;
       this.ctx.antworten[s.id] = s.loesungWert;
       this.abschliessen(li, s, '', true);
     };
@@ -307,19 +356,33 @@ export class SchrittAnsicht {
 
   abschliessen(li, s, extra, aufgedeckt) {
     li.classList.remove('aktiv');
-    li.classList.add(aufgedeckt ? 'aufgedeckt' : 'geloest');
+    const rb = this.rueckblick;
+    const rbp = rb?.schritte?.[s.id];
+    li.classList.add(rb ? (rbp?.eingabe != null ? (rbp.fehl?.length || rbp.tipps ? 'geloest mit-hilfe' : 'geloest') : 'aufgedeckt') : aufgedeckt ? 'aufgedeckt' : 'geloest');
     const zus = s.zusammenfassung ? s.zusammenfassung(this.ctx.antworten[s.id], this.ctx) : '';
     li.innerHTML = `
       <div class="schritt-kopf"><span class="schritt-nr">${aufgedeckt ? this.ctx.nr : icon('check')}</span><span class="schritt-titel">${s.titel}</span>
         <button class="warum" data-w aria-label="Erklärung" data-tip="Erklärung">${icon('frage')}</button></div>
-      <div class="schritt-ergebnis">${mitFormeln(aufgedeckt ? s.loesung : zus)} ${extra}</div>
-      <div class="schritt-erklaerung" ${this.muster ? '' : 'hidden'}>${this.erklaerBlock(s, false)}</div>`;
+      ${rb ? `<div class="schritt-frage klein">${mitFormeln(s.frage || '')}</div>${this.rueckblickHtml(s)}<div class="rb-loesung"><span>Lösung</span>${mitFormeln(s.loesung)}</div>` : `<div class="schritt-ergebnis">${mitFormeln(aufgedeckt ? s.loesung : zus)} ${extra}</div>`}
+      <div class="schritt-erklaerung" ${this.muster && !rb ? '' : 'hidden'}>${this.erklaerBlock(s, false)}</div>`;
     li.querySelector('[data-w]').addEventListener('click', () => { const b = li.querySelector('.schritt-erklaerung'); b.hidden = !b.hidden; });
+    if (rb) li.querySelector('.schritt-nr').innerHTML = rbp?.eingabe != null ? icon('check') : String(this.ctx.nr);
+    if (!aufgedeckt || !this.muster || !rb) this.melde();
     this.onGrafik?.(s, this.ctx);
     this.weiter();
   }
 
   fertig() {
+    if (this.rueckblick) {
+      const box = document.createElement('div');
+      box.className = 'fertig rueck';
+      box.innerHTML = `<div class="fertig-text"><b>Selbst nochmal probieren?</b><span>Dieselbe Aufgabe oder eine neue derselben Art.</span></div>
+        <div class="fertig-knoepfe"><button class="knopf leise" data-a="aehnlich">${icon('shuffle')}<span>Neue Aufgabe</span></button><button class="knopf haupt" data-a="nochmal">${icon('nochmal')}<span>Nochmal rechnen</span></button></div>`;
+      box.addEventListener('click', (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a) this.onFertig?.({ [a]: true }); });
+      this.huelle.append(box);
+      return;
+    }
+    this.prot.fertig = true; this.melde();
     const { tipps, aufgedeckt } = this.ctx;
     const ohne = !tipps && !aufgedeckt;
     const box = document.createElement('div');

@@ -475,7 +475,10 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
       const k = kurveVon(fl.f); if (!k) return;
       const a = Math.min(fl.a, fl.b), b = Math.max(fl.a, fl.b);
       const I = k.integral(a, b);
-      ob.push({ id: fl.id, art: 'flaechen', tex: `\\int_{${zahl(a)}}^{${zahl(b)}} ${fName(fl.f)}(x)\\,\\mathrm{d}x ${I.tex.startsWith('\\approx') ? '' : '= '}${I.tex}` });
+      // Flächeninhalt zwischen Graph und x-Achse (Beträge), wenn er vom Integral abweicht
+      let A = 0, neg = false; const N = 2000, h = (b - a) / N;
+      for (let i = 0; i < N; i++) { const y = k.f(a + (i + 0.5) * h); if (Number.isFinite(y)) { A += Math.abs(y) * h; if (y < -1e-12) neg = true; } }
+      ob.push({ id: fl.id, art: 'flaechen', tex: `\\int_{${zahl(a)}}^{${zahl(b)}} ${fName(fl.f)}(x)\\,\\mathrm{d}x ${I.tex.startsWith('\\approx') ? '' : '= '}${I.tex}${neg ? `\\qquad A \\approx ${zahl(+A.toFixed(3))}` : ''}` });
     });
     z.schnitte.forEach((s, i) => {
       const k1 = kurveVon(s.f), k2 = kurveVon(s.g); if (!k1 || !k2) return;
@@ -486,6 +489,7 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
     });
     const obHtml = ob.map((o) => `<div class="g-obj">${o.html || `<span>${formel(o.tex)}</span>`}${o.extra || ''}<button class="f-weg" data-weg="${o.art}:${o.idx ?? o.id}" aria-label="Entfernen">${icon('close')}</button></div>`).join('');
     const ziel = $('.g-objekte');
+    if (!ziel) return;
     if (ziel.dataset.s !== obHtml) { ziel.innerHTML = obHtml; ziel.dataset.s = obHtml; }
     if (!$('.g-tabelle').hidden) tabelle();
     letzteErg = html.join('');
@@ -590,5 +594,5 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
   setzeWerkzeug('bewegen');
   if (/[?&]d=/.test(location.hash)) history.replaceState(null, '', '#/werkzeug/grafik');
 
-  return () => { document.removeEventListener('keydown', taste); if (animation) cancelAnimationFrame(animation.id); };
+  return () => { document.removeEventListener('keydown', taste); if (animation) cancelAnimationFrame(animation.id); if (speicherTimer) { clearTimeout(speicherTimer); speicher.grafikZustand = z; sichern(); } };
 }

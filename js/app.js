@@ -1,9 +1,11 @@
 import { laden, BEREICHE, JAHRGAENGE, bereich, alleThemen, thema, istFertig, jahrgangVon, TRAINER } from './daten.js';
 import { hydrateIcons, icon } from './ui/icons.js';
-import { mitFormeln } from './ui/formel.js';
+import { mitFormeln, formel } from './ui/formel.js';
 import { SchrittAnsicht } from './ui/schritt.js';
 import { Grafik, FARBEN } from './ui/grafik.js';
-import { tex } from './core/ausdruck.js';
+import { tex, einlesen } from './core/ausdruck.js';
+const einlesenSicher = (t) => einlesen(t);
+import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -13,6 +15,10 @@ const speicher = (() => { try { return JSON.parse(localStorage.getItem(SPEICHER)
 speicher.klasse ??= 10;
 speicher.fortschritt ??= {};
 speicher.zuletzt ??= [];
+speicher.verlauf ??= [];
+const VERLAUF_MAX = 400;
+const neueEid = () => `v${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+function inVerlauf(e) { speicher.verlauf.unshift(e); if (speicher.verlauf.length > VERLAUF_MAX) speicher.verlauf.length = VERLAUF_MAX; }
 const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(speicher)); } catch { /* privat */ } };
 
 // ---------- Kunst für die Bereichs-Einstiege ----------
@@ -104,7 +110,7 @@ function start() {
     </section>
     <div class="start-inhalt">
       ${zuletzt.length ? `<section class="start-block">
-        <h2>Weitermachen</h2>
+        <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2>
         <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}</a>`; }).join('')}</div>
       </section>` : ''}
       <section class="start-block">
@@ -130,6 +136,151 @@ function start() {
       </section>
     </div>`;
   $('#startSuche').onclick = sucheOeffnen;
+}
+
+// ---------- Verlauf ----------
+const modulInfo = (id) => { const t = alleThemen().find((x) => x.module.some((m) => m.id === id)); return t ? { titel: t.module.find((m) => m.id === id).titel, thema: t, b: BEREICHE.find((b) => b.id === t.bereich) } : null; };
+
+function kennzahlen(e) {
+  const sch = Object.values(e.schritte || {});
+  return { fehl: sch.reduce((a, p) => a + (p.fehl?.length || 0), 0), tipps: sch.reduce((a, p) => a + (p.tipps || 0) + (p.erklaert ? 1 : 0), 0), auf: sch.filter((p) => p.aufgedeckt).length, n: sch.length };
+}
+function statusVon(e) {
+  if (e.art !== 'aufgabe') return { klasse: 'wz', text: e.art === 'grafik' ? 'Grafik' : '3D' };
+  const k = kennzahlen(e);
+  const teile = [k.fehl ? `${k.fehl} ${k.fehl === 1 ? 'Fehler' : 'Fehler'}` : '', k.tipps ? `${k.tipps} ${k.tipps === 1 ? 'Hilfe' : 'Hilfen'}` : '', k.auf ? `${k.auf} aufgedeckt` : ''].filter(Boolean);
+  if (!e.fertig) return { klasse: 'offen', text: `Angefangen · ${k.n} ${k.n === 1 ? 'Schritt' : 'Schritte'}` };
+  if (e.muster && k.auf === k.n) return { klasse: 'hilfe', text: 'Musterlösung angesehen' };
+  if (!teile.length) return { klasse: 'perfekt', text: 'Ohne Hilfe gelöst' };
+  return { klasse: k.auf ? 'hilfe' : 'fehler', text: `Gelöst · ${teile.join(' · ')}` };
+}
+const kategorie = (e) => (e.art !== 'aufgabe' ? 'werkzeug' : statusVon(e).klasse);
+
+// Werkzeug-Sitzungen (Grafik, 3D) beim Verlassen merken
+let werkzeugStart = null;
+function werkzeugMerken(alt) {
+  const art = alt === 'grafik' ? 'grafik' : alt === 'raum' ? 'raum' : null;
+  const z = art === 'grafik' ? speicher.grafikZustand : art === 'raum' ? speicher.raumZustand : null;
+  if (art && z) {
+    const json = JSON.stringify(z);
+    if (json !== werkzeugStart) {
+      const kopie = JSON.parse(json);
+      const letzter = speicher.verlauf[0];
+      if (letzter?.art === art && Date.now() - letzter.ende < 20 * 6e4 && JSON.stringify(letzter.zustand) === werkzeugStart) Object.assign(letzter, { zustand: kopie, ende: Date.now() });
+      else inVerlauf({ eid: neueEid(), art, zeit: Date.now(), ende: Date.now(), zustand: kopie });
+      sichern();
+    }
+  }
+  werkzeugStart = null;
+}
+function werkzeugBetreten(seite) {
+  const z = seite === 'grafik' ? speicher.grafikZustand : seite === 'raum' ? speicher.raumZustand : null;
+  werkzeugStart = z ? JSON.stringify(z) : null;
+}
+
+function werkzeugInhalt(e) {
+  if (e.art === 'grafik') {
+    const f = (e.zustand.funktionen || []).filter((x) => x.term?.trim()).slice(0, 3);
+    const rest = (e.zustand.funktionen || []).length - f.length + (e.zustand.punkte || []).length;
+    return f.map((x) => { try { return formel(`${x.name}(x) = ${tex(einlesenSicher(x.term))}`); } catch { return `<code>${x.name}(x) = ${x.term}</code>`; } }).join('') + (rest > 0 ? `<span class="vl-mehr">+${rest}</span>` : '');
+  }
+  const z = (e.zustand.zeilen || []).filter((x) => x.text?.trim());
+  return `<span class="vl-zeilen">${z.slice(0, 4).map((x) => `<code>${x.text.replace(/[<>&]/g, '')}</code>`).join('')}${z.length > 4 ? `<span class="vl-mehr">+${z.length - 4}</span>` : ''}</span>`;
+}
+
+function verlaufKarte(e) {
+  if (e.art === 'aufgabe') {
+    const mi = modulInfo(e.id);
+    if (!mi) return '';
+    const st = statusVon(e);
+    const tx = Array.isArray(e.tex) ? e.tex[0] : e.tex;
+    const punkte = (e.reihenfolge || Object.keys(e.schritte || {})).map((sid) => {
+      const p = e.schritte[sid]; const k = p.eingabe != null ? (p.fehl?.length || p.tipps || p.erklaert ? 'g' : 'r') : p.aufgedeckt ? 'a' : 'o';
+      return `<i class="p-${k}" title="${p.titel.replace(/"/g, '')}"></i>`;
+    }).join('');
+    return `<a class="vl-karte" href="#/verlauf/${e.eid}" style="--farbe:${mi.b.farbe}">
+      <span class="vl-oben"><span class="vl-titel">${mi.titel}</span><span class="vl-stufe s-${e.stufe}">${STUFE[e.stufe]}</span><span class="vl-zeit">${zeitText(e.zeit)}</span></span>
+      <span class="vl-text">${mitFormeln(e.text)}</span>
+      ${tx ? `<span class="vl-formel">${formel(tx)}</span>` : ''}
+      <span class="vl-unten"><span class="vl-punkte">${punkte}</span><span class="vl-status ${st.klasse}">${st.text}</span></span>
+      <button class="vl-weg" data-weg="${e.eid}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button>
+    </a>`;
+  }
+  return `<a class="vl-karte werkzeug-karte" href="#/verlauf/${e.eid}" style="--farbe:${e.art === 'grafik' ? '#2563eb' : '#0d9488'}">
+    <span class="vl-oben"><span class="vl-titel">${icon(e.art === 'grafik' ? 'grafik' : 'raum3d')}${e.art === 'grafik' ? 'Grafik' : '3D'}</span><span class="vl-zeit">${zeitText(e.zeit)}</span></span>
+    <span class="vl-formel vl-werkzeug">${werkzeugInhalt(e)}</span>
+    <span class="vl-unten"><span class="vl-status wz">Öffnen</span></span>
+    <button class="vl-weg" data-weg="${e.eid}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button>
+  </a>`;
+}
+
+async function verlaufSeite() {
+  const f = (speicher.verlaufFilter ||= { art: 'alle', status: 'alle', bereich: 'alle', q: '' });
+  let grenze = 60;
+  const alle = speicher.verlauf;
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const woche = heute.getTime() - ((heute.getDay() + 6) % 7) * 864e5;
+  const aufg = alle.filter((e) => e.art === 'aufgabe');
+  const fertigeW = aufg.filter((e) => e.fertig && e.zeit >= woche);
+  const quote = fertigeW.length ? Math.round((100 * fertigeW.filter((e) => kategorie(e) === 'perfekt').length) / fertigeW.length) : null;
+  const kacheln = [
+    ['Heute', aufg.filter((e) => e.zeit >= heute.getTime()).length, 'Aufgaben'],
+    ['Diese Woche', aufg.filter((e) => e.zeit >= woche).length, 'Aufgaben'],
+    ['Ohne Hilfe', quote == null ? '–' : `${quote} %`, 'diese Woche'],
+    ['Offen', aufg.filter((e) => !e.fertig).length, 'angefangen'],
+  ];
+  const seg = (name, opts) => `<div class="segment vl-seg" data-f="${name}">${opts.map(([v, t]) => `<button data-v="${v}" class="${f[name] === v ? 'aktiv' : ''}">${t}</button>`).join('')}</div>`;
+  ansicht.innerHTML = `<section class="verlauf">
+    <div class="vl-kopf">
+      <h1>Verlauf</h1>
+      <div class="vl-kacheln">${kacheln.map(([a, b, c]) => `<div class="vl-kachel"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>
+    </div>
+    <div class="vl-filter">
+      ${seg('art', [['alle', 'Alles'], ['aufgabe', 'Aufgaben'], ['grafik', 'Grafik'], ['raum', '3D']])}
+      ${seg('status', [['alle', 'Alle'], ['perfekt', 'Ohne Hilfe'], ['fehler', 'Mit Fehlern'], ['hilfe', 'Mit Hilfe'], ['offen', 'Offen']])}
+      <div class="vl-bereiche" data-f="bereich"><button data-v="alle" class="${f.bereich === 'alle' ? 'aktiv' : ''}">Alle Bereiche</button>${BEREICHE.map((b) => `<button data-v="${b.id}" style="--farbe:${b.farbe}" class="${f.bereich === b.id ? 'aktiv' : ''}"><i></i>${b.kurz}</button>`).join('')}</div>
+      <label class="vl-suche">${icon('suche')}<input type="search" placeholder="Suchen …" value="${f.q.replace(/"/g, '')}"></label>
+    </div>
+    <div class="vl-liste"></div>
+  </section>`;
+  const liste = $('.vl-liste');
+  const passt = (e) => {
+    if (f.art !== 'alle' && e.art !== f.art) return false;
+    if (f.status !== 'alle' && (e.art !== 'aufgabe' || kategorie(e) !== f.status)) return false;
+    if (f.bereich !== 'alle' && (e.art !== 'aufgabe' || modulInfo(e.id)?.thema.bereich !== f.bereich)) return false;
+    if (f.q) {
+      const mi = e.art === 'aufgabe' ? modulInfo(e.id) : null;
+      const hay = `${mi?.titel || ''} ${mi?.thema.titel || ''} ${e.text || ''} ${e.art === 'grafik' ? 'Grafik ' + (e.zustand.funktionen || []).map((x) => x.term).join(' ') : ''} ${e.art === 'raum' ? '3D ' + (e.zustand.zeilen || []).map((x) => x.text).join(' ') : ''}`.toLowerCase();
+      if (!f.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
+    }
+    return true;
+  };
+  const zeichne = () => {
+    const treffer = alle.filter(passt);
+    if (!alle.length) { liste.innerHTML = `<div class="vl-leer">${icon('verlauf')}<b>Noch nichts gerechnet</b><span>Jede Aufgabe und jede Grafik landet automatisch hier.</span><a class="knopf haupt" href="#/">Zur Startseite</a></div>`; return; }
+    if (!treffer.length) { liste.innerHTML = '<div class="vl-leer"><b>Nichts gefunden</b></div>'; return; }
+    const gruppen = new Map();
+    for (const e of treffer.slice(0, grenze)) { const k = tagText(e.zeit); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(e); }
+    liste.innerHTML = [...gruppen].map(([tag, es]) => `<div class="vl-tag"><h2>${tag}<span>${es.length}</span></h2><div class="vl-raster">${es.map(verlaufKarte).join('')}</div></div>`).join('')
+      + (treffer.length > grenze ? `<button class="knopf leise vl-mehr-knopf" data-mehr>${treffer.length - grenze} weitere anzeigen</button>` : '')
+      + `<button class="vl-leeren" data-leeren>Verlauf leeren</button>`;
+  };
+  $('.vl-filter').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const name = b.closest('[data-f]').dataset.f;
+    f[name] = b.dataset.v; sichern();
+    b.closest('[data-f]').querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('aktiv', x === b));
+    grenze = 60; zeichne();
+  });
+  $('.vl-suche input').addEventListener('input', (e) => { f.q = e.target.value.trim(); sichern(); grenze = 60; zeichne(); });
+  liste.addEventListener('click', (e) => {
+    const weg = e.target.closest('[data-weg]');
+    if (weg) { e.preventDefault(); speicher.verlauf = speicher.verlauf.filter((x) => x.eid !== weg.dataset.weg); sichern(); verlaufSeite(); return; }
+    if (e.target.closest('[data-mehr]')) { grenze += 60; zeichne(); }
+    const l = e.target.closest('[data-leeren]');
+    if (l) { if (l.classList.contains('sicher')) { speicher.verlauf = []; sichern(); verlaufSeite(); } else { l.classList.add('sicher'); l.textContent = 'Wirklich alles löschen?'; } }
+  });
+  zeichne();
 }
 
 function bereichSeite(bid, jg) {
@@ -167,21 +318,37 @@ function themaSeite(id) {
   </section>`;
 }
 
-async function uebenSeite(id, stufe = 'mittel') {
+const STUFE = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
+const zeitText = (ms) => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+function tagText(ms) {
+  const d = new Date(ms), h = new Date(); h.setHours(0, 0, 0, 0);
+  const diff = Math.round((h - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (diff === 0) return 'Heute';
+  if (diff === 1) return 'Gestern';
+  return d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== h.getFullYear() ? { year: 'numeric' } : {}) });
+}
+
+async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueckblick = null } = {}) {
   const laden = TRAINER[id];
   if (!laden) return start();
   const tr = await laden();
   const t = alleThemen().find((x) => x.module.some((m) => m.id === id));
-  speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5);
-  sichern();
+  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); sichern(); }
+  const rb = rueckblick;
 
-  ansicht.innerHTML = `<section class="ueben">
+  ansicht.innerHTML = `<section class="ueben${rb ? ' rueckblick' : ''}">
     <div class="ueben-leiste">
-      <a class="zurueck" href="#/t/${t.id}" aria-label="Zurück">${icon('zurueck')}${t.titel !== tr.titel ? `<span>${t.titel}</span>` : ''}</a>
+      ${rb ? `<a class="zurueck" href="#/verlauf" aria-label="Zurück">${icon('zurueck')}<span>Verlauf</span></a>
       <h1>${tr.titel}</h1>
-      <div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${{ leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' }[s]}</a>`).join('')}</div>
+      <span class="rb-meta">${STUFE[stufe]} · ${tagText(rb.zeit)}, ${zeitText(rb.zeit)}</span>
+      <span class="rb-status ${statusVon(rb).klasse}">${statusVon(rb).text}</span>
+      <a class="knopf leise" href="#/ueben/${id}/${stufe}">${icon('shuffle')}<span>Neue Aufgabe</span></a>
+      <a class="knopf haupt" href="#/ueben/${id}/${stufe}/${rb.samen}">${icon('nochmal')}<span>Nochmal rechnen</span></a>`
+    : `<a class="zurueck" href="#/t/${t.id}" aria-label="Zurück">${icon('zurueck')}${t.titel !== tr.titel ? `<span>${t.titel}</span>` : ''}</a>
+      <h1>${tr.titel}</h1>
+      <div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${STUFE[s]}</a>`).join('')}</div>
       <span class="zaehler" id="zaehler"></span>
-      <button class="knopf leise" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>
+      <button class="knopf leise" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>`}
     </div>
     <div class="ueben-flaeche">
       <div class="ueben-schritte" id="schritte"></div>
@@ -193,12 +360,23 @@ async function uebenSeite(id, stufe = 'mittel') {
   let aufgabe, raum = null, balken = null;
   const RaumKlasse = (await import('./ui/raum.js')).Raum3D;
   const zaehler = () => {
+    if (rb) return;
     const f = speicher.fortschritt[id] || {};
     $('#zaehler').innerHTML = f.geloest ? `${icon('check')}<span>${f.geloest}</span>` : '';
   };
   const { ERKLAERUNGEN } = await import('./trainer/erklaerungen.js');
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
     erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel,
+    onProtokoll: (p) => {
+      if (rb) return;
+      if (!eintrag) {
+        const tx = Array.isArray(aufgabe.tex) ? aufgabe.tex.slice(0, 3) : aufgabe.tex || '';
+        eintrag = { eid: neueEid(), art: 'aufgabe', id, stufe, samen, zeit: Date.now(), text: aufgabe.text || '', tex: tx };
+        inVerlauf(eintrag);
+      }
+      Object.assign(eintrag, { ende: Date.now(), schritte: p.schritte, reihenfolge: p.reihenfolge, muster: p.muster, fertig: p.fertig, tipps: p.tipps, aufgedeckt: p.aufgedeckt });
+      sichern();
+    },
     onGrafik: (s, ctx) => {
       const u = aufgabe.nachSchritt?.(s.id, ctx);
       if (u?.balken) balken?.setze(u.balken);
@@ -206,7 +384,9 @@ async function uebenSeite(id, stufe = 'mittel') {
       else if (u) grafik.setze(u);
       else if (s.id === 'L' && aufgabe.loesungen) grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
     },
-    onFertig: ({ ohneHilfe, nurMelden }) => {
+    onFertig: ({ ohneHilfe, nurMelden, nochmal, aehnlich }) => {
+      if (nochmal) { location.hash = `#/ueben/${id}/${stufe}/${samen}`; return; }
+      if (aehnlich) { location.hash = `#/ueben/${id}/${stufe}`; return; }
       if (nurMelden) {
         const f = (speicher.fortschritt[id] ||= { geloest: 0, ohneHilfe: 0 });
         f.geloest++; if (ohneHilfe) f.ohneHilfe++;
@@ -216,9 +396,12 @@ async function uebenSeite(id, stufe = 'mittel') {
       neu();
     },
   });
+  let samen, eintrag = null, ersteRunde = true;
   const neu = async () => {
-    aufgabe = tr.neueAufgabe(stufe);
-    ansichtSchritte.starte(aufgabe);
+    samen = ersteRunde && festSamen != null ? festSamen : neuerSamen();
+    ersteRunde = false; eintrag = null;
+    aufgabe = aufgabeMitSamen(() => tr.neueAufgabe(stufe), samen);
+    ansichtSchritte.starte(aufgabe, { rueckblick: rb });
     const gr = aufgabe.grafik;
     $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr && !aufgabe.raum && !aufgabe.balken);
     $('#grafik').hidden = !!(aufgabe.raum || aufgabe.balken); $('#raum').hidden = !aufgabe.raum; $('#balken').hidden = !aufgabe.balken;
@@ -239,7 +422,7 @@ async function uebenSeite(id, stufe = 'mittel') {
     }
     $('.ueben-schritte').scrollTop = 0;
   };
-  $('#neueAufgabe').onclick = neu;
+  if (!rb) $('#neueAufgabe').onclick = () => { if (festSamen != null) { location.hash = `#/ueben/${id}/${stufe}`; return; } neu(); };
   zaehler();
   neu();
 }
@@ -269,21 +452,33 @@ function leseRoute() {
   if (teile[0] === 't' && thema(teile[1])) { const t = thema(teile[1]); return { seite: 'thema', id: t.id, bereich: t.bereich, jahrgang: t.jahrgang }; }
   if (teile[0] === 'ueben') {
     const t = alleThemen().find((x) => x.module.some((m) => m.id === teile[1]));
-    return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', bereich: t?.bereich };
+    return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
+  if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
   if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : 'grafik' };
   return { seite: 'start' };
 }
 
+let letzteSeite = null;
 async function zeige() {
   aufraeumen?.(); aufraeumen = null;
+  werkzeugMerken(letzteSeite);
   const r = leseRoute();
+  letzteSeite = r.seite;
   baueKopf(r);
   document.body.dataset.seite = r.seite;
   if (r.seite === 'start') start();
   if (r.seite === 'bereich') bereichSeite(r.bereich, r.jahrgang);
   if (r.seite === 'thema') themaSeite(r.id);
-  if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe);
+  if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe, { samen: r.samen });
+  if (r.seite === 'verlauf') await verlaufSeite();
+  if (r.seite === 'rueckblick') {
+    const e = speicher.verlauf.find((x) => x.eid === r.eid);
+    if (!e) location.hash = '#/verlauf';
+    else if (e.art === 'aufgabe') await uebenSeite(e.id, e.stufe, { samen: e.samen, rueckblick: e });
+    else { if (e.art === 'grafik') speicher.grafikZustand = JSON.parse(JSON.stringify(e.zustand)); else speicher.raumZustand = JSON.parse(JSON.stringify(e.zustand)); sichern(); letzteSeite = null; location.replace(`#/werkzeug/${e.art === 'grafik' ? 'grafik' : '3d'}`); return; }
+  }
+  werkzeugBetreten(r.seite);
   if (r.seite === 'grafik') await grafikSeite();
   if (r.seite === 'raum') await raumSeite();
   if (r.seite === 'ableiten') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/ableiten/index.html" title="Grafisches Ableiten" allow="fullscreen"></iframe>';
@@ -353,6 +548,7 @@ async function init() {
     if (tippt) return;
     const r = leseRoute();
     if (e.key === 'f') { e.preventDefault(); sucheOeffnen(); return; }
+    if (e.key === 'v') { location.hash = '#/verlauf'; return; }
     if (e.key === 'h') { $('#kopf').classList.toggle('versteckt'); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && r.bereich) {
       const d = e.key === 'ArrowRight' ? 1 : -1;

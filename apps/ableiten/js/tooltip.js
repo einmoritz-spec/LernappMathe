@@ -24,6 +24,7 @@ const TIPS = {
   undo: { title: 'Rückgängig', keys: ['Strg', 'Z'] },
   clear: { title: 'Zeichnung löschen', keys: ['Entf'] },
   check: { title: 'Mit f′(x) vergleichen', keys: ['P'] },
+  side: { title: 'Ziehen oder klicken: Leiste auf die andere Seite' },
 };
 
 export function initTooltips(ctx) {
@@ -53,6 +54,15 @@ export function initTooltips(ctx) {
     if (t.closest('.zoom')) {
       const top = Math.max(pad, Math.min(vh - h - pad, r.top + r.height / 2 - h / 2));
       el.style.left = `${r.left - gap - w}px`;
+      el.style.top = `${top}px`;
+      return;
+    }
+    // senkrechte Werkzeugleiste: Hinweis seitlich daneben
+    const rail = t.closest('.toolbar');
+    if (rail && getComputedStyle(rail).flexDirection === 'column') {
+      const rechts = rail.getBoundingClientRect().left < vw / 2;
+      const top = Math.max(pad, Math.min(vh - h - pad, r.top + r.height / 2 - h / 2));
+      el.style.left = `${rechts ? r.right + gap + 4 : r.left - gap - 4 - w}px`;
       el.style.top = `${top}px`;
       return;
     }

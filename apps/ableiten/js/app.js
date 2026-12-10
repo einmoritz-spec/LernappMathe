@@ -1,7 +1,7 @@
 import { compile, prettyHTML } from './parser.js';
 import { derivative, analyze } from './analysis.js';
 import { randomFunction, CATEGORIES, LEVELS } from './random.js';
-import { Plane, COLORS } from './graph.js';
+import { Plane, COLORS, cachesLeeren } from './graph.js';
 import { icon, hydrateIcons } from './icons.js';
 import { initTooltips } from './tooltip.js';
 import { Ruler } from './ruler.js';
@@ -58,8 +58,8 @@ const ruler = new Ruler();
 
 // ---------- Ausschnitt (gleiche Einheiten auf beiden Achsen) ----------
 function paneSize() {
-  const r = top.canvas.getBoundingClientRect();
-  return { w: Math.max(1, r.width), h: Math.max(1, r.height) };
+  const r = top.measure();
+  return { w: Math.max(1, r.w), h: Math.max(1, r.h) };
 }
 // Standard: mindestens x von −5 bis 5 und y von −4,2 bis 4,2 sichtbar
 const baseUnit = (w, h) => Math.min(w / 10, h / 8.4);
@@ -78,10 +78,23 @@ function syncView() {
   return changed;
 }
 
-function analyzeNow() {
+// Merkmale über einen größeren Bereich berechnen und beim Verschieben/Zoomen wiederverwenden
+let analyse = null, guideTimer = 0;
+function analyzeNow({ sofort = true } = {}) {
   if (!state.f) return;
-  state.features = analyze(state.f, state.view.xMin, state.view.xMax);
-  if (state.guide >= 0) { buildGuide(); evaluateStep(); renderGuide(); }
+  const { xMin, xMax } = state.view, span = xMax - xMin;
+  if (!analyse || analyse.f !== state.f || xMin < analyse.a || xMax > analyse.b || span / analyse.span > 1.6 || span / analyse.span < 0.6) {
+    const a = xMin - span * 0.75, b = xMax + span * 0.75;
+    analyse = { f: state.f, a, b, span, feat: analyze(state.f, a, b, 1500) };
+  }
+  const drin = (p) => p.x > xMin && p.x < xMax;
+  state.features = { extrema: analyse.feat.extrema.filter(drin), inflections: analyse.feat.inflections.filter(drin) };
+  if (state.guide >= 0) {
+    // Lösungsweg nicht in jedem Bild neu aufbauen
+    clearTimeout(guideTimer);
+    const neu = () => { buildGuide(); evaluateStep(); renderGuide(); requestRender(); };
+    if (sofort) neu(); else guideTimer = setTimeout(neu, 160);
+  }
 }
 
 // Zoomen um einen Punkt (Bildschirmkoordinaten der Ebene)
@@ -172,9 +185,13 @@ function guideShow() {
   return state.steps[state.guide - 1]?.show || {};
 }
 
+let keyTop = '', keyBottom = '';
+// Schrift geladen: Beschriftungen neu zeichnen
+document.fonts?.ready.then(() => { cachesLeeren(); keyTop = keyBottom = ''; requestRender(); });
+
 function render() {
   if (syncView()) {
-    analyzeNow();
+    analyzeNow({ sofort: false });
     state.tangentX = Math.max(state.view.xMin, Math.min(state.view.xMax, state.tangentX));
   }
   const { f, fp, features } = state;
@@ -188,7 +205,13 @@ function render() {
   const slopes = g.slopes && f ? slopePoints(fp, features, state.view, 4) : [];
   const fmt = (n) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2).replace('.', ',').replace('-', '−');
 
-  // Oben: f(x)
+  // Gemeinsamer Schlüssel: Ausschnitt, Hilfen, Lösungsweg-Anzeige
+  top.measure(); top.w = top.size.w; top.h = top.size.h;
+  const basis = [top.viewKey(), state.expr, JSON.stringify(help), JSON.stringify(g), state.solution, help.tangent ? state.tangentX : '', state.features.extrema.length, state.features.inflections.length, slopes.length].join('|');
+
+  // Oben: f(x) – nur neu zeichnen, wenn sich etwas geändert hat
+  if (basis !== keyTop) {
+  keyTop = basis;
   top.begin();
   top.grid();
   if (f) {
@@ -209,10 +232,25 @@ function render() {
     if (help.tangent) drawTangent(fmt);
     else $('#tangentBadge').hidden = true;
   }
+  }
 
-  // Unten: f′(x)
+  // Unten: Hintergrund (Raster, Hilfen, Lösungskurve) zwischenspeichern, darüber die eigene Zeichnung
   bottom.begin();
-  bottom.grid();
+  if (basis !== keyBottom) {
+    keyBottom = basis;
+    bottom.grid();
+    bottom.layer(bottom.bgCv, () => drawBottomBg(help, g, slopes, fmt));
+  }
+  if (f) {
+    bottom.strokes(state.strokes);
+    for (const z of state.zeros) bottom.cross(z.x, 0);
+    for (const d of state.dots) bottom.point(d.x, d.y, COLORS.dot);
+    ruler.draw(bottom.ctx, ruler.frame(bottom.w, bottom.h));
+  }
+}
+
+function drawBottomBg(help, g, slopes, fmt) {
+  const { f, fp, features } = state;
   if (f) {
     if (help.monotony) bottom.zones(monotonySegments(), true);
     if (help.extrema) for (const e of features.extrema) {
@@ -236,10 +274,6 @@ function render() {
       bottom.point(s.x, s.m, COLORS.dot, 4.5);
     }
     if (state.solution || g.curve) bottom.curve(fp, COLORS.fp, 3.2, 0.9);
-    bottom.strokes(state.strokes);
-    for (const z of state.zeros) bottom.cross(z.x, 0);
-    for (const d of state.dots) bottom.point(d.x, d.y, COLORS.dot);
-    ruler.draw(bottom.ctx, ruler.frame(bottom.w, bottom.h));
   }
 }
 
@@ -545,8 +579,9 @@ bottom.canvas.addEventListener('pointermove', (e) => {
     stroke[1] = rulerSide ? toMath(ruler.project(f, q.x, q.y, rulerSide)) : snapPoint(q, lineStart);
   } else if (mode === 'pen') {
     const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const r = bottom.canvas.getBoundingClientRect();
     for (const ev of events) {
-      const c = localPx(bottom, ev);
+      const c = { x: ev.clientX - r.left, y: ev.clientY - r.top };
       const last = stroke[stroke.length - 1];
       if (Math.hypot(c.x - bottom.px(last.x), c.y - bottom.py(last.y)) > 1.5) stroke.push(toMath(c));
     }
@@ -1090,3 +1125,34 @@ document.fonts?.ready.then(requestRender);
 
 if (false) {
 }
+
+// ---------- Werkzeugleiste links oder rechts (ziehen oder klicken) ----------
+(() => {
+  const ws = $('#workspace'), leiste = ws.querySelector('.toolbar'), griff = $('#railGriff');
+  const SEITE = 'ableiten:seite';
+  try { ws.classList.toggle('rechts', localStorage.getItem(SEITE) === 'rechts'); } catch { /* privat */ }
+  const setze = (rechts) => {
+    ws.classList.toggle('rechts', rechts);
+    try { localStorage.setItem(SEITE, rechts ? 'rechts' : 'links'); } catch { /* privat */ }
+    requestRender();
+  };
+  let zug = null;
+  griff.addEventListener('pointerdown', (e) => { zug = { x0: e.clientX, dx: 0 }; griff.setPointerCapture(e.pointerId); });
+  griff.addEventListener('pointermove', (e) => {
+    if (!zug) return;
+    zug.dx = e.clientX - zug.x0;
+    if (Math.abs(zug.dx) > 6) { leiste.classList.add('zieht'); leiste.style.transform = `translateX(${zug.dx}px)`; }
+  });
+  const ende = (e) => {
+    if (!zug) return;
+    const gezogen = Math.abs(zug.dx) > 6;
+    leiste.classList.remove('zieht'); leiste.style.transform = '';
+    const rechts = ws.classList.contains('rechts');
+    if (!gezogen) setze(!rechts);
+    else if (!rechts && e.clientX > innerWidth / 2) setze(true);
+    else if (rechts && e.clientX < innerWidth / 2) setze(false);
+    zug = null;
+  };
+  griff.addEventListener('pointerup', ende);
+  griff.addEventListener('pointercancel', () => { zug = null; leiste.classList.remove('zieht'); leiste.style.transform = ''; });
+})();

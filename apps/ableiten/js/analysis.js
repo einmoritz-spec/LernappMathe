@@ -47,14 +47,14 @@ export function findRoots(fn, a, b, samples = 600) {
   return unique;
 }
 
-export function analyze(f, xMin, xMax) {
+export function analyze(f, xMin, xMax, samples = 600) {
   const fp = derivative(f);
   const fpp = secondDerivative(f);
   const span = xMax - xMin;
   const d = Math.max(0.01, span * 0.003);
 
   const extrema = [];
-  for (const x of findRoots(fp, xMin, xMax)) {
+  for (const x of findRoots(fp, xMin, xMax, samples)) {
     const l = fp(x - d), r = fp(x + d);
     const y = f(x);
     if (!Number.isFinite(y)) continue;
@@ -64,7 +64,7 @@ export function analyze(f, xMin, xMax) {
   }
 
   const inflections = [];
-  for (const x of findRoots(fpp, xMin, xMax)) {
+  for (const x of findRoots(fpp, xMin, xMax, samples)) {
     const l = fpp(x - d * 2), r = fpp(x + d * 2);
     if (Math.abs(l) > 1e-3 && Math.abs(r) > 1e-3 && l * r < 0) {
       const y = f(x);
