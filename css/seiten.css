@@ -342,3 +342,41 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 .thema-block { grid-template-rows: 1fr auto; }
 @media (max-width: 760px) { .tb-kopf { grid-row: auto; } .tb-werkzeuge { grid-row: auto; } .thema-block { grid-template-rows: none; } }
 @media (max-width: 760px) { .bs-kopf span { display: none; } }
+
+/* ---------- LGS-Rechner ---------- */
+.lgs { max-width: 1240px; margin: 0 auto; padding: 22px 24px 60px; display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.lgs-eingabe { position: sticky; top: calc(var(--kh, 60px) + 16px); background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: 18px; }
+.lgs-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.lgs-kopf h1 { flex-basis: 100%; margin: 0 0 4px; font-size: 22px; font-weight: 850; letter-spacing: -.02em; }
+.lgs-kopf .segment button { padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 650; color: #475569; }
+.lgs-kopf .segment button.aktiv { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.lgs-gleichungen { display: flex; flex-direction: column; gap: 10px; }
+.lgs-zeile { display: flex; align-items: center; gap: 6px; }
+.lgs-nr { width: 26px; font-weight: 750; color: var(--grau); font-size: 13px; }
+.lgs-zeile input { width: 62px; height: 40px; border: 1.5px solid var(--linie-stark); border-radius: 10px; text-align: center; font: 600 16px Inter, sans-serif; color: var(--text); background: #fff; }
+.lgs-zeile input:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.lgs-zeile input.fehler { border-color: #fb7185; background: #fff1f2; }
+.lgs-var { font: italic 600 18px 'Cambria Math', 'Times New Roman', serif; }
+.lgs-op { color: var(--grau); font-weight: 600; padding: 0 2px; }
+.lgs-hinweis { margin: 12px 0 0; font-size: 12.5px; color: #94a3b8; }
+.lgs-schritte { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lgs-schritte li { background: #fff; border: 1px solid var(--linie); border-radius: 16px; padding: 12px 16px; }
+.lgs-s-kopf { display: flex; align-items: center; gap: 10px; }
+.lgs-s-kopf .schritt-nr { background: #94a3b8; }
+.lgs-schritte p { margin: 6px 0 0 36px; font-size: 13.5px; color: var(--grau); }
+.lgs-tex { margin-left: 36px; overflow-x: auto; font-size: 17px; }
+.lgs-tex .katex-display { margin: 6px 0 2px; text-align: left; }
+.lgs-ergebnis { margin-top: 12px; padding: 14px 18px; border-radius: 16px; border: 1px solid #a7f3d0; background: #ecfdf5; }
+.lgs-ergebnis.keine { background: #fff1f2; border-color: #fecdd3; }
+.lgs-ergebnis.unendlich { background: #eef4ff; border-color: #bfd3fb; }
+.lgs-ergebnis > span { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); }
+.lgs-ergebnis .katex-display { margin: 4px 0 0; text-align: left; font-size: 1.2em; }
+.lgs-leer { color: var(--grau); }
+@media (max-width: 900px) {
+  .lgs { grid-template-columns: 1fr; padding: 14px 12px 40px; }
+  .lgs-eingabe { position: static; }
+  .lgs-zeile input { width: 50px; }
+  .lgs-tex { margin-left: 0; }
+}
+.lgs-kopf .segment { margin-right: auto; }
+.lgs-tex .katex-display > .katex { text-align: left; }

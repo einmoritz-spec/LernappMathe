@@ -99,7 +99,7 @@ function start() {
   const jg = jahrgangVon(speicher.klasse);
   const meine = alleThemen().filter((t) => t.jahrgang === jg);
   const zuletzt = speicher.zuletzt.map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
-  const werkzeugLink = (m) => (m.titel === 'Grafik' ? '#/werkzeug/grafik' : m.titel === '3D' ? '#/werkzeug/3d' : m.titel === 'Grafisches Ableiten' ? '#/werkzeug/ableiten' : null);
+  const werkzeugLink = (m) => WERKZEUGE[m.titel]?.href || null;
   const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
   ansicht.innerHTML = `
     <section class="start-kopf">
@@ -118,7 +118,7 @@ function start() {
         <h2>Klasse ${speicher.klasse}</h2>
         <div class="klasse-raster">${meine.map((t) => {
           const b = BEREICHE.find((x) => x.id === t.bereich);
-          const links = t.module.map((m) => (istFertig(m) ? `<a href="#/ueben/${m.id}">${icon('trainer')}<span>${m.titel}</span></a>` : werkzeugLink(m) ? `<a href="${werkzeugLink(m)}" class="wz-link">${icon(m.titel === '3D' ? 'raum3d' : m.titel === 'Grafik' ? 'grafik' : 'tangent')}<span>${m.titel}</span></a>` : '')).join('');
+          const links = t.module.map((m) => (istFertig(m) ? `<a href="#/ueben/${m.id}">${icon('trainer')}<span>${m.titel}</span></a>` : werkzeugLink(m) ? `<a href="${werkzeugLink(m)}" class="wz-link">${icon(WERKZEUGE[m.titel].icon)}<span>${m.titel}</span></a>` : '')).join('');
           return `<div class="klasse-karte" style="--farbe:${b.farbe}">
             <a class="klasse-kopf" href="#/t/${t.id}"><span class="klasse-bereich">${b.kurz}</span><span class="klasse-titel">${t.titel}</span></a>
             <div class="klasse-links">${links}</div>
@@ -289,6 +289,7 @@ const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
   '3D': { href: '#/werkzeug/3d', icon: 'raum3d', text: '3D' },
   'Grafisches Ableiten': { href: '#/werkzeug/ableiten', icon: 'tangent', text: 'Grafisches Ableiten' },
+  'LGS-Rechner': { href: '#/werkzeug/lgs', icon: 'rechner', text: 'LGS-Rechner' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
 const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
@@ -508,7 +509,7 @@ function leseRoute() {
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
-  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : 'grafik' };
+  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : (teile[1] || '').startsWith('lgs') ? 'lgs' : 'grafik' };
   return { seite: 'start' };
 }
 
@@ -534,6 +535,7 @@ async function zeige() {
   werkzeugBetreten(r.seite);
   if (r.seite === 'grafik') await grafikSeite();
   if (r.seite === 'raum') await raumSeite();
+  if (r.seite === 'lgs') { const { lgsWerkzeug } = await import('./werkzeuge/lgs/index.js'); aufraeumen = lgsWerkzeug(ansicht, { speicher, sichern }); }
   if (r.seite === 'ableiten') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/ableiten/index.html" title="Grafisches Ableiten" allow="fullscreen"></iframe>';
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);
