@@ -2,7 +2,7 @@
 
 import { Polynom } from '../../core/polynom.js';
 import { FARBEN } from '../../ui/grafik.js';
-import { wahl, zahlWert, termGleich, dezTex } from '../gemeinsam.js';
+import { wahl, zufall, zahlWert, termGleich, dezTex } from '../gemeinsam.js';
 
 export const titel = 'Extremwertaufgaben';
 export const stufen = ['leicht', 'mittel', 'schwer'];
@@ -12,7 +12,7 @@ const zahl = (v) => dezTex(v, 2);
 function vorlage(stufe) {
   if (stufe === 'leicht') {
     if (Math.random() < 0.5) {
-      const L = wahl([40, 60, 80, 100, 120, 160]);
+      const L = zufall(4, 20) * 10;
       return {
         text: `Mit ${L} m Zaun soll an einer langen Mauer ein rechteckiges Gehege abgegrenzt werden. Die Mauer bildet eine Seite. Wie groß wird die Fläche höchstens?`,
         neben: { frage: 'Die beiden Seiten senkrecht zur Mauer sind \\(x\\) lang. Wie lang ist die Seite \\(y\\) parallel zur Mauer?', label: 'y =', term: `${L}-2x`, tipp: `\\(2x + y = ${L}\\)` },
@@ -20,7 +20,7 @@ function vorlage(stufe) {
         grenzen: [0, L / 2],
       };
     }
-    const c = wahl([4, 6, 8]), m = wahl([1, 2]);
+    const c = zufall(3, 9), m = wahl([1, 2, 3]);
     return {
       text: `Unter der Geraden \\(g(x) = ${m === 1 ? '-' : `-${m}`}x + ${c}\\) liegt im 1. Quadranten ein Rechteck mit einer Ecke im Ursprung und der gegenüberliegenden Ecke auf \\(g\\). Wie groß ist sein Flächeninhalt höchstens?`,
       neben: { frage: 'Die Ecke auf der Geraden hat die x-Koordinate \\(x\\). Wie hoch ist das Rechteck?', label: 'h =', term: `${c}-${m}x`, tipp: 'Die Höhe ist \\(g(x)\\).' },
@@ -29,7 +29,7 @@ function vorlage(stufe) {
     };
   }
   if (stufe === 'mittel') {
-    const k = wahl([3, 6, 9, 12]);
+    const k = wahl([3, 4, 5, 6, 7, 8, 9, 10, 12]);
     return {
       text: `Unter dem Graphen von \\(f(x) = -x^2 + ${k}\\) liegt ein Rechteck, das symmetrisch zur y-Achse ist und mit einer Seite auf der x-Achse steht. Wie groß ist seine Fläche höchstens?`,
       neben: { frage: 'Die rechte obere Ecke liegt bei \\(x\\). Wie hoch ist das Rechteck?', label: 'h =', term: `${k}-x^2`, tipp: 'Die Höhe ist \\(f(x)\\).' },
@@ -37,7 +37,7 @@ function vorlage(stufe) {
       grenzen: [0, Math.sqrt(k)], parabel: k,
     };
   }
-  const [a, b] = wahl([[16, 10], [8, 5], [24, 15], [12, 12], [18, 18], [32, 20]]);
+  const [a, b] = wahl([[16, 10], [8, 5], [24, 15], [12, 12], [18, 18], [32, 20], [20, 14], [30, 20], [21, 16], [40, 25], [10, 10], [15, 8]]);
   return {
     text: `Aus einem rechteckigen Karton (${a} cm × ${b} cm) wird eine oben offene Schachtel gefaltet. Dazu schneidet man an den Ecken Quadrate mit der Seitenlänge \\(x\\) aus. Wie groß wird das Volumen höchstens?`,
     neben: { frage: 'Wie lang und breit ist der Boden der Schachtel?', felder: [['l =', `${a}-2x`], ['b =', `${b}-2x`]], tipp: 'Von jeder Seite gehen zwei Quadrate ab.' },
