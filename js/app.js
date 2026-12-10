@@ -173,12 +173,12 @@ async function uebenSeite(id, stufe = 'mittel') {
     </div>
     <div class="ueben-flaeche">
       <div class="ueben-schritte" id="schritte"></div>
-      <div class="ueben-grafik"><div id="grafik"></div><div id="raum" hidden></div></div>
+      <div class="ueben-grafik"><div id="grafik"></div><div id="raum" hidden></div><div id="balken" hidden></div></div>
     </div>
   </section>`;
 
   const grafik = new Grafik($('#grafik'), { einheiten: { x: 12, y: 10 } });
-  let aufgabe, raum = null;
+  let aufgabe, raum = null, balken = null;
   const RaumKlasse = (await import('./ui/raum.js')).Raum3D;
   const zaehler = () => {
     const f = speicher.fortschritt[id] || {};
@@ -187,7 +187,8 @@ async function uebenSeite(id, stufe = 'mittel') {
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
     onGrafik: (s, ctx) => {
       const u = aufgabe.nachSchritt?.(s.id, ctx);
-      if (u?.raum) raum?.setze(u.raum, { bereich: aufgabe.raum?.bereich });
+      if (u?.balken) balken?.setze(u.balken);
+      else if (u?.raum) raum?.setze(u.raum, { bereich: aufgabe.raum?.bereich });
       else if (u) grafik.setze(u);
       else if (s.id === 'L' && aufgabe.loesungen) grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
     },
@@ -201,12 +202,16 @@ async function uebenSeite(id, stufe = 'mittel') {
       neu();
     },
   });
-  const neu = () => {
+  const neu = async () => {
     aufgabe = tr.neueAufgabe(stufe);
     ansichtSchritte.starte(aufgabe);
     const gr = aufgabe.grafik;
-    $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr && !aufgabe.raum);
-    $('#grafik').hidden = !!aufgabe.raum; $('#raum').hidden = !aufgabe.raum;
+    $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr && !aufgabe.raum && !aufgabe.balken);
+    $('#grafik').hidden = !!(aufgabe.raum || aufgabe.balken); $('#raum').hidden = !aufgabe.raum; $('#balken').hidden = !aufgabe.balken;
+    if (aufgabe.balken) {
+      if (!balken) balken = new (await import('./ui/balken.js')).Balken($('#balken'));
+      balken.setze({ erwartung: null, ...aufgabe.balken });
+    }
     if (aufgabe.raum) {
       if (!raum) raum = new RaumKlasse($('#raum'));
       raum.zuruecksetzen();

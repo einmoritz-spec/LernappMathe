@@ -151,15 +151,22 @@
    "module": [
     {
      "titel": "Lagebeziehungen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "lagebeziehungen"
     },
     {
      "titel": "Abstände",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "abstaende"
     },
     {
      "titel": "Ebenenformen umwandeln",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "ebenenformen"
+    },
+    {
+     "titel": "3D",
+     "art": "werkzeug"
     }
    ]
   },

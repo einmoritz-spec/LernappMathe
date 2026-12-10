@@ -133,3 +133,30 @@
 
 .aufgabe-formel.mehrere { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .aufgabe-formel.mehrere .katex-display { margin: .2em 0; }
+
+/* Tabellen-Eingabe (Vierfeldertafel) */
+.tab-eingabe table { border-collapse: collapse; font-size: 15px; }
+.tab-eingabe th, .tab-eingabe td { border: 1px solid var(--linie-stark); padding: 4px; text-align: center; min-width: 64px; height: 42px; }
+.tab-eingabe thead th, .tab-eingabe tbody th { background: var(--hell); font-weight: 600; }
+.tab-eingabe tr > :last-child, .tab-eingabe tbody tr:last-child > * { background-clip: padding-box; }
+.tab-eingabe tbody tr:last-child td, .tab-eingabe td:last-child { background: #fafbfc; }
+.tab-eingabe input { width: 76px; height: 34px; border: 1px solid var(--linie-stark); border-radius: 8px; text-align: center; font: inherit; }
+.tab-eingabe input:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.tab-fest { font-weight: 600; }
+/* Spaltenvektoren */
+.vek-eingabe { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.vek { display: flex; align-items: center; gap: 8px; }
+.vek-klammer { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px; border-left: 2px solid var(--text); border-right: 2px solid var(--text); border-radius: 12px; }
+.vek-klammer input { width: 64px; height: 32px; border: 1px solid var(--linie-stark); border-radius: 8px; text-align: center; font: inherit; }
+.vek-klammer input:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+@media (max-width: 860px) {
+  .tab-eingabe th, .tab-eingabe td { min-width: 0; padding: 3px; }
+  .tab-eingabe input { width: 58px; }
+}
+#balken { padding: 0; }
+#balken[hidden] { display: none; }
+.balken-svg { display: block; width: 100%; height: 100%; }
+.balken-svg rect { transition: fill .25s; }
+.b-ach { font: 500 11px Inter, system-ui, sans-serif; fill: #64748b; }
+.b-ach.an { fill: #2563eb; font-weight: 700; }
+.b-mu { font: 600 13px Inter, system-ui, sans-serif; fill: #e11d48; }

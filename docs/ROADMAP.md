@@ -40,11 +40,13 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 
 ## Phase 6 – Daten und Zufall
 - Werkzeuge Statistik und Wahrscheinlichkeit (Simulationen, Verteilungen)
-- Trainer: Baumdiagramm, Vierfeldertafel, bedingte Wahrscheinlichkeit, Erwartungswert, Binomial- und Normalverteilung, Intervalle
+- ✅ Trainer: Vierfeldertafel und Baumdiagramm (bedingte Wahrscheinlichkeit, Unabhängigkeit), Erwartungswert, Binomialverteilung (mit Säulendiagramm)
+- offen: Normalverteilung, Intervalle, Werkzeug Wahrscheinlichkeit
 
 ## Phase 7 – Analytische Geometrie
 - Werkzeug 3D
-- Trainer: Vektoren, LGS, Geraden und Ebenen, Lagebeziehungen, Abstände, Winkel, Kreise
+- ✅ Trainer: LGS, Vektoren, Lagebeziehungen (mit Schnittwinkel), Abstände, Ebenenformen – außer LGS alle mit 3D-Bild
+- offen: Kreise, Schnittgerade zweier Ebenen
 
 ## Phase 8 – Klasse 5/6 und Lernstruktur
 - Trainer für Zahlen, Brüche, Größen, Grundgeometrie, Daten

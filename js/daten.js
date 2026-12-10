@@ -33,6 +33,11 @@ export const TRAINER = {
   lgs: () => import('./trainer/lgs/index.js'),
   vektoren: () => import('./trainer/vektoren/index.js'),
   erwartungswert: () => import('./trainer/erwartungswert/index.js'),
+  lagebeziehungen: () => import('./trainer/lagebeziehungen/index.js'),
+  abstaende: () => import('./trainer/abstaende/index.js'),
+  ebenenformen: () => import('./trainer/ebenenformen/index.js'),
+  vierfeldertafel: () => import('./trainer/vierfeldertafel/index.js'),
+  binomial: () => import('./trainer/binomial/index.js'),
 };
 
 const daten = {};

@@ -87,7 +87,8 @@
    "module": [
     {
      "titel": "Vierfeldertafel und Baumdiagramm",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "vierfeldertafel"
     }
    ]
   },
@@ -99,7 +100,8 @@
    "module": [
     {
      "titel": "Binomialverteilung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "binomial"
     },
     {
      "titel": "Wahrscheinlichkeit",

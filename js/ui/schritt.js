@@ -210,6 +210,41 @@ export class SchrittAnsicht {
         return { ...wahl };
       };
     }
+    if (e.art === 'tabelle') {
+      // Vierfeldertafel u. Ä.: e.zeilen, e.spalten (Beschriftungen), e.fest { 'r0c1': 'Text' }
+      const box = document.createElement('div');
+      box.className = 'tab-eingabe';
+      const fest = e.fest || {};
+      let html = `<table><thead><tr><th></th>${e.spalten.map((x) => `<th>${mitFormeln(x)}</th>`).join('')}</tr></thead><tbody>`;
+      e.zeilen.forEach((z, r) => {
+        html += `<tr><th>${mitFormeln(z)}</th>`;
+        e.spalten.forEach((_, c) => {
+          const k = `r${r}c${c}`;
+          html += `<td>${k in fest ? `<span class="tab-fest">${mitFormeln(fest[k])}</span>` : `<input type="text" name="${k}" autocomplete="off" inputmode="decimal">`}</td>`;
+        });
+        html += '</tr>';
+      });
+      box.innerHTML = html + '</tbody></table>';
+      box.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => i.classList.remove('falsch')));
+      ein.append(box);
+      return () => {
+        const w = {};
+        for (const i of box.querySelectorAll('input')) { if (!i.value.trim()) { i.focus(); return null; } w[i.name] = i.value.trim(); }
+        return w;
+      };
+    }
+    if (e.art === 'vektoren') {
+      // ein oder mehrere Spaltenvektoren: e.vektoren = [{ name, label }]
+      const box = document.createElement('div');
+      box.className = 'vek-eingabe';
+      box.innerHTML = e.vektoren.map((v) => `<div class="vek"><span class="feld-label">${formel(v.label)}</span><span class="vek-klammer"><input name="${v.name}0" autocomplete="off"><input name="${v.name}1" autocomplete="off"><input name="${v.name}2" autocomplete="off"></span></div>`).join('');
+      ein.append(box);
+      return () => {
+        const w = {};
+        for (const i of box.querySelectorAll('input')) { if (!i.value.trim()) { i.focus(); return null; } w[i.name] = i.value.trim(); }
+        return w;
+      };
+    }
     return () => null;
   }
 
