@@ -1,5 +1,6 @@
 // Linien-Icons (Lucide-Stil, 24er-Raster)
 const P = {
+  menue: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   loeser: '<path d="M3.5 7.5l6 7M9.5 7.5l-6 7"/><path d="M14 9.5h6.5M14 14.5h6.5"/>',
   verlauf: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
   nochmal: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',

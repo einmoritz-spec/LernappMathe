@@ -2,3 +2,4 @@ import './core.js'; import './quadratisch.js'; import './kurve.js'; import './li
 import './rechner4.js';
 import './rechenwerk.js';
 import './loeser.js';
+import './loeser2.js';

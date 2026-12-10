@@ -25,14 +25,10 @@
       </a>
       <nav class="reiter" id="reiter"></nav>
       <div class="kopf-knoepfe">
-        <a href="#/werkzeug/loeser" class="symbol" data-tip="Gleichungen &amp; Terme" aria-label="Gleichungen und Terme" data-icon="loeser"></a>
-        <a href="#/werkzeug/grafik" class="symbol" data-tip="Grafik" aria-label="Grafik" data-icon="grafik"></a>
-        <a href="#/werkzeug/3d" class="symbol" data-tip="3D" aria-label="3D" data-icon="raum3d"></a>
-        <a href="#/werkzeug/ableiten" class="symbol" data-tip="Grafisches Ableiten" aria-label="Grafisches Ableiten" data-icon="tangent"></a>
-        <button class="symbol" id="knopfRechner" data-tip="Taschenrechner (C)" aria-label="Taschenrechner" data-icon="rechner"></button>
         <a href="#/verlauf" class="symbol" data-tip="Verlauf (V)" aria-label="Verlauf" data-icon="verlauf"></a>
         <button class="symbol" id="knopfSuche" data-tip="Suchen (F)" aria-label="Suchen" data-icon="suche"></button>
         <button class="symbol klasse-knopf" id="knopfKlasse" data-tip="Meine Klasse" aria-label="Meine Klasse"><span data-icon="klasse"></span><b id="klasseNr"></b></button>
+        <button class="symbol" id="knopfMenue" data-tip="Werkzeuge" aria-label="Werkzeuge" aria-haspopup="true" aria-expanded="false" data-icon="menue"></button>
       </div>
     </div>
     <nav class="unterleiste" id="unterleiste"></nav>
@@ -48,6 +44,13 @@
   </div>
 
   <div id="klasseWahl" class="klasse-wahl" hidden></div>
+  <nav id="werkzeugMenue" class="wz-menue" hidden aria-label="Werkzeuge">
+    <a href="#/werkzeug/loeser" data-r="loeser"><span data-icon="loeser"></span>Gleichungen &amp; Terme</a>
+    <a href="#/werkzeug/grafik" data-r="grafik"><span data-icon="grafik"></span>Grafik</a>
+    <a href="#/werkzeug/3d" data-r="3d"><span data-icon="raum3d"></span>3D</a>
+    <a href="#/werkzeug/ableiten" data-r="ableiten"><span data-icon="tangent"></span>Grafisches Ableiten</a>
+    <button id="knopfRechner"><span data-icon="rechner"></span>Taschenrechner<kbd>C</kbd></button>
+  </nav>
   <div id="flash" class="flash" role="status"></div>
 </body>
 </html>

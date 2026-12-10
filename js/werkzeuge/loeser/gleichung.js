@@ -1,53 +1,74 @@
-// Gleichungen lösen: Seiten vereinfachen, dann Äquivalenzumformungen (linear) bzw. Übergabe an quadratische Verfahren
+// Gleichungen lösen: Seiten vereinfachen, dann Äquivalenzumformungen (linear), Polynomverfahren (Grad ≥ 2),
+// Satz vom Nullprodukt, Bruchgleichungen (Definitionsmenge, Hauptnenner) und Formeln umstellen
 
 import { Bruch, kgV } from '../../core/bruch.js';
-import { Polynom } from '../../core/polynom.js';
-import { loesePolynom } from '../../core/loesen.js';
-import { MPoly, alsPoly, ausPoly, tex, polyTex, einsetzen, zahl, variablenVon, EingabeFehler } from '../../core/symbolik.js';
+import { Zahl } from '../../core/zahl.js';
+import { MPoly, alsPoly, ausPoly, tex, polyTex, zahl, variablenVon, echteVariablen, nennerMitVariable, alsRational, wertBruch, einsetzen, EingabeFehler } from '../../core/symbolik.js';
+import { zerlege, zerlegungTex, ausMPoly, zuMPoly, kgVZerlegung, teileZerlegung } from '../../core/faktor.js';
 import { schritt as termSchritt } from './vereinfachen.js';
-import { loese as loeseQuadratisch } from '../quadratisch/index.js';
+import { loesePoly, exakt, ordinal } from './polygleichung.js';
+import { stelleUm } from './formel.js';
 
 export const GRUNDMENGEN = { N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}', R: '\\mathbb{R}' };
-const liegtIn = (w, g) => {
-  // w: { wert, rational, ganz }
+const liegtIn = (l, g) => {
+  const rational = !!l.z && l.z.rational, ganz = rational && l.z.r.ganz;
   if (g === 'R') return true;
-  if (g === 'Q') return w.rational;
-  if (g === 'Z') return w.rational && w.ganz;
-  return w.rational && w.ganz && w.wert >= 0;
+  if (g === 'Q') return rational;
+  if (g === 'Z') return ganz;
+  return ganz && l.wert >= 0;
 };
 
 const gl = (l, r) => `${tex(l)} = ${tex(r)}`;
 const klB = (b) => (b.vz < 0 || !b.ganz ? `\\left(${b.tex()}\\right)` : b.tex());
 const monoT = (c, v) => (c.eq(1) ? v : c.eq(-1) ? `-${v}` : `${c.tex()}${v}`);
+const opTerm = (c, v) => { const t = v ? monoT(c.abs(), v) : c.abs().tex(); return c.vz > 0 ? `- ${t}` : `+ ${t}`; };
+const klKnoten = (k) => (k.t === 'add' ? { t: 'kl', a: k } : k);
+const ohneKl = (k) => (k.t === 'kl' ? ohneKl(k.a) : k);
 
-// Operator-Anzeige „| −2x“
-function opTerm(c, v) {
-  // Term c·v (v = '' für Zahl) abziehen
-  const t = v ? monoT(c.abs(), v) : c.abs().tex();
-  return c.vz > 0 ? `- ${t}` : `+ ${t}`;
+// ---------- Einstieg ----------
+export function loeseGleichung(baum, opt = {}) {
+  const vars = echteVariablen(baum);
+  const mitPi = variablenVon(baum).has('π');
+  if (vars.length >= 2 || (mitPi && vars.length)) {
+    const nach = opt.nach && vars.includes(opt.nach) ? opt.nach : standardZiel(baum);
+    return { ...stelleUm(baum, nach), typ: 'formel', merk: 'formel', variable: nach };
+  }
+  if (nennerMitVariable(baum).length) return bruchgleichung(baum, opt);
+  return polynomGleichung(baum, opt);
 }
 
-export function loeseGleichung(baum, { grund = 'R', methode = 'pq' } = {}) {
+export function standardZiel(baum) {
+  const vars = echteVariablen(baum);
+  const lAllein = ohneKl(baum.l).t === 'v' ? ohneKl(baum.l).n : null;
+  const rechts = echteVariablen({ t: 'gl', l: zahl(0), r: baum.r });
+  return rechts.find((v) => v !== lAllein) || vars.find((v) => v !== lAllein) || vars[0];
+}
+
+// ---------- Polynomgleichungen ----------
+function polynomGleichung(baum, { grund = 'R', methode = 'passend', ohneKopf = false } = {}) {
   const schritte = [];
   let L = baum.l, R = baum.r;
-  schritte.push({ titel: 'Gleichung', tex: gl(L, R) });
+  if (!ohneKopf) schritte.push({ titel: 'Gleichung', tex: gl(L, R) });
+  if (!alsPoly(L) || !alsPoly(R)) throw new EingabeFehler('Steht die Variable im Exponenten, kann der Löser das noch nicht.');
+  const vars = [...variablenVon(baum)];
 
-  const PL0 = alsPoly(L), PR0 = alsPoly(R);
-  if (!PL0 || !PR0) throw new EingabeFehler('Steht die Variable im Nenner oder im Exponenten, kann der Löser das noch nicht.');
-  const vars = [...new Set([...variablenVon(L), ...variablenVon(R)])];
+  const np = nullprodukt(L, R, methode);
+  if (np) {
+    schritte.push(...np.schritte);
+    return abschluss(schritte, np.loesungen, np.v, baum, grund, { typ: 'nullprodukt', merk: 'nullprodukt' });
+  }
 
-  // 0) Bruchterme mit Zahlnenner: zuerst mit dem Hauptnenner multiplizieren
+  // Bruchterme mit Zahlnenner: zuerst mit dem Hauptnenner multiplizieren
   const brueche = (k) => (k.t === 'add' ? k.a.map((x) => x.k) : [k]).filter((x) => x.t === 'div' && x.n.t === 'z' && x.n.b.ganz && x.n.b.z > 0);
   const alleBr = [...brueche(L), ...brueche(R)];
-  const nenner = alleBr.map((x) => x.n.b.z);
   if (alleBr.some((x) => variablenVon(x.z).size)) {
-    const hn = nenner.reduce((m, x) => kgV(m, x), 1);
+    const hn = alleBr.map((x) => x.n.b.z).reduce((m, x) => kgV(m, x), 1);
     const mal = (k) => {
       const glied = (x) => {
         if (x.t === 'div' && x.n.t === 'z' && x.n.b.ganz) {
-          const f = new Bruch(hn).div(x.n.b), z0 = x.z.t === 'add' ? { t: 'kl', a: x.z } : x.z;
+          const f = new Bruch(hn).div(x.n.b);
           if (x.z.t === 'z') return zahl(x.z.b.mul(f));
-          return f.eq(1) ? (x.z.t === 'add' ? { t: 'kl', a: x.z } : x.z) : { t: 'mul', a: [zahl(f), z0] };
+          return f.eq(1) ? klKnoten(x.z) : { t: 'mul', a: [zahl(f), klKnoten(x.z)] };
         }
         if (x.t === 'z') return zahl(x.b.mul(hn));
         return { t: 'mul', a: [zahl(hn), x.t === 'add' || x.t === 'neg' ? { t: 'kl', a: x } : x] };
@@ -60,7 +81,6 @@ export function loeseGleichung(baum, { grund = 'R', methode = 'pq' } = {}) {
     schritte.push({ titel: 'Mit dem Hauptnenner multiplizieren', op: `\\cdot ${hn}`, zeilen: [`Der Hauptnenner ist ${hn}. Jeder Summand wird mit ${hn} multipliziert – dabei kürzen sich die Nenner weg.`], tex: gl(L, R) });
   }
 
-  // 1) Beide Seiten vereinfachen
   for (let i = 0; i < 40; i++) {
     const sl = termSchritt(L), sr = termSchritt(R);
     if (!sl && !sr) break;
@@ -74,37 +94,91 @@ export function loeseGleichung(baum, { grund = 'R', methode = 'pq' } = {}) {
     schritte.push({ titel: sl && !sr ? `${titel} (links)` : sr && !sl ? `${titel} (rechts)` : titel, zeilen, tex: gl(L, R) });
   }
 
-  let PL = alsPoly(L), PR = alsPoly(R);
+  const PL = alsPoly(L), PR = alsPoly(R);
   const D = PL.sub(PR);
   const dv = D.variablen();
-
-  // keine Variable mehr: wahre oder falsche Aussage
   if (!dv.length) {
     const wahr = D.null;
-    if (vars.length) schritte.push({ titel: 'Die Variable fällt weg', zeilen: [wahr ? 'Übrig bleibt eine wahre Aussage – jede Zahl ist eine Lösung.' : 'Übrig bleibt eine falsche Aussage – keine Zahl erfüllt die Gleichung.'], tex: `${gl(ausPoly(D.add(PR)), ausPoly(PR))}\\quad ${wahr ? '\\text{(wahr)}' : '\\text{(falsch)}'}` });
+    if (vars.length) schritte.push({ titel: 'Die Variable fällt weg', zeilen: [wahr ? 'Übrig bleibt eine wahre Aussage – jede Zahl ist eine Lösung.' : 'Übrig bleibt eine falsche Aussage – keine Zahl erfüllt die Gleichung.'], tex: `${gl(L, R)}\\quad ${wahr ? '\\text{(wahr)}' : '\\text{(falsch)}'}` });
     return {
-      schritte, typ: vars.length ? 'linear' : 'aussage', art: wahr ? 'unendlich' : 'keine',
+      schritte, typ: vars.length ? 'linear' : 'aussage', merk: 'linear', art: wahr ? 'unendlich' : 'keine', loesungen: [], allgemein: wahr,
       text: wahr ? (vars.length ? 'Allgemeingültig' : 'Wahre Aussage') : (vars.length ? 'Keine Lösung' : 'Falsche Aussage'),
       tex: vars.length ? (wahr ? `\\mathbb{L} = ${GRUNDMENGEN[grund]}` : '\\mathbb{L} = \\{\\,\\}') : (wahr ? '\\text{wahr}' : '\\text{falsch}'),
     };
   }
-  if (dv.length > 1) throw new EingabeFehler(`Die Gleichung enthält mehrere Variablen (${dv.join(', ')}). Bitte nur eine Variable verwenden.`);
   const v = dv[0];
-  const grad = D.grad(v);
-  if (grad === 1) return linear(schritte, PL, PR, v, baum, grund);
-  return hoeher(schritte, PL, PR, v, baum, grund, methode, grad);
+  if (D.grad(v) === 1) return linear(schritte, PL, PR, v, baum, grund);
+
+  const P = ausMPoly(D, v);
+  const reinQ = P.grad === 2 && P.koef(1).null && !P.koef(0).null && (methode === 'passend' || methode === 'wurzel');
+  if (reinQ) {
+    const a = P.koef(2), c = P.koef(0);
+    const t0 = `${a.eq(1) ? '' : a.eq(-1) ? '-' : a.tex()}${v}^{2} = ${c.neg().tex()}`;
+    if (schritte[schritte.length - 1]?.tex !== t0) schritte.push({ titel: `${v}² allein stellen`, zeilen: [`Reinquadratische Gleichung: Es gibt kein Glied mit \\(${v}\\). Alle Zahlen auf die rechte Seite, \\(${v}^2\\) bleibt links.`], tex: `${a.eq(1) ? '' : a.eq(-1) ? '-' : a.tex()}${v}^{2} = ${c.neg().tex()}` });
+    const r = loesePoly(P, 'wurzel', 0, { isoliert: true });
+    schritte.push(...r.schritte);
+    return abschluss(schritte, r.loesungen, v, baum, grund, { typ: 'quadratisch', merk: 'wurzel' });
+  }
+  if (!PR.null) {
+    const rTex = polyTex(PR);
+    schritte.push({ titel: 'Alles auf eine Seite bringen', op: PR.terme.length > 1 ? `- \\left(${rTex}\\right)` : rTex.startsWith('-') ? `+ ${rTex.slice(1)}` : `- ${rTex}`, zeilen: ['Auf beiden Seiten die rechte Seite abziehen und zusammenfassen. Rechts steht dann 0.'], tex: `${polyTex(D)} = 0` });
+  }
+  const r = loesePoly(P, methode);
+  schritte.push(...r.schritte);
+  return abschluss(schritte, r.loesungen, v, baum, grund, { typ: P.grad === 2 ? 'quadratisch' : 'hoeher', merk: r.merk || 'hoeher' });
+}
+
+// ---------- Satz vom Nullprodukt ----------
+function nullprodukt(L, R, methode) {
+  const null0 = (k) => ohneKl(k).t === 'z' && ohneKl(k).b.null;
+  const seite = null0(R) ? ohneKl(L) : null0(L) ? ohneKl(R) : null;
+  if (!seite) return null;
+  let faktoren = [];
+  const sammle = (k) => {
+    k = ohneKl(k);
+    if (k.t === 'mul') k.a.forEach(sammle);
+    else if (k.t === 'neg') sammle(k.a);
+    else if (k.t === 'add' && k.a.length === 1) sammle(k.a[0].k);
+    else if (k.t === 'pow' && k.b.t === 'z' && k.b.b.ganz && k.b.b.z >= 1) faktoren.push({ k: k.a, hoch: k.b.b.z });
+    else faktoren.push({ k, hoch: 1 });
+  };
+  sammle(seite);
+  faktoren = faktoren.map((f) => ({ ...f, p: alsPoly(f.k) }));
+  if (faktoren.some((f) => !f.p)) return null;
+  const echt = faktoren.filter((f) => !f.p.konstant);
+  const vs = [...new Set(echt.flatMap((f) => f.p.variablen()))];
+  if (vs.length !== 1) return null;
+  if (!(echt.length >= 2 || echt.some((f) => f.hoch >= 2))) return null;
+  const v = vs[0];
+  const schritte = [{ titel: 'Satz vom Nullprodukt', zeilen: ['Ein Produkt ist genau dann 0, wenn mindestens ein Faktor 0 ist. Jeder Faktor wird einzeln gleich 0 gesetzt – ausmultiplizieren ist nicht nötig.'], tex: echt.map((f) => `${tex(ohneKl(f.k))} = 0`).join(' \\quad\\text{oder}\\quad ') }];
+  const loes = [];
+  echt.forEach((f, i) => {
+    const P = ausMPoly(f.p, v);
+    const titel = `${ordinal[i] || `${i + 1}.`} Faktor`;
+    if (P.grad === 1) {
+      const x = P.koef(0).neg().div(P.koef(1));
+      const nurV = P.koef(0).null && P.koef(1).eq(1);
+      schritte.push({ titel, tex: nurV ? `${v} = 0` : `${P.tex()} = 0 \\;\\Leftrightarrow\\; ${v} = ${x.tex()}` });
+      loes.push(exakt(new Zahl(x)));
+      return;
+    }
+    schritte.push({ titel, tex: `${P.tex()} = 0` });
+    const r = loesePoly(P, methode);
+    schritte.push(...r.schritte);
+    loes.push(...r.loesungen);
+  });
+  const sortiert = loes.sort((a, b) => a.wert - b.wert).filter((x, i, l) => i === 0 || Math.abs(x.wert - l[i - 1].wert) > 1e-9);
+  return { schritte, loesungen: sortiert, v };
 }
 
 // ---------- lineare Gleichung ----------
 function linear(schritte, PL, PR, v, baum, grund) {
   const glP = () => `${polyTex(PL)} = ${polyTex(PR)}`;
-  // a) Brüche weg
   const hn = [...PL.terme, ...PR.terme].reduce((m, t) => kgV(m, t.c.n), 1);
   if (hn > 1) {
     PL = PL.skal(hn); PR = PR.skal(hn);
     schritte.push({ titel: 'Mit dem Hauptnenner multiplizieren', op: `\\cdot ${hn}`, zeilen: [`Der Hauptnenner aller Brüche ist ${hn}. Beide Seiten mit ${hn} multiplizieren – dann stehen nur noch ganze Zahlen da.`], tex: glP() });
   }
-  // höhere Potenzen, die sich auf beiden Seiten aufheben
   const hoch = new MPoly(PR.terme.filter((t) => (t.e[v] || 0) >= 2));
   if (!hoch.null) {
     PL = PL.sub(hoch); PR = PR.sub(hoch);
@@ -112,96 +186,126 @@ function linear(schritte, PL, PR, v, baum, grund) {
     schritte.push({ titel: 'Gleiche Potenzen abziehen', op: hoch.terme.length > 1 ? `- \\left(${ht}\\right)` : ht.startsWith('-') ? `+ ${ht.slice(1)}` : `- ${ht}`, zeilen: [`\\(${ht}\\) steht auf beiden Seiten und fällt weg.`], tex: glP() });
   }
   let a = PL.koef(v, 1), b = PL.koef(v, 0), c = PR.koef(v, 1), d = PR.koef(v, 0);
-  // b) Variable nur rechts → Seiten tauschen
   if (a.null && !c.null) {
     [PL, PR] = [PR, PL]; [a, b, c, d] = [c, d, a, b];
     schritte.push({ titel: 'Seiten tauschen', zeilen: ['Die Variable steht nur rechts. Wir tauschen die Seiten, damit sie links steht.'], tex: glP() });
   }
-  // c) Variable von rechts nach links
   if (!c.null) {
     const vm = MPoly.variable(v).skal(c);
     PL = PL.sub(vm); PR = PR.sub(vm);
     a = a.sub(c);
-    schritte.push({ titel: 'Variable auf eine Seite bringen', op: opTerm(c, v), zeilen: [`Auf beiden Seiten \\(${monoT(c, v)}\\) ${c.vz > 0 ? 'subtrahieren' : 'addieren'}, damit \\(${v}\\) nur noch links steht.`], tex: glP() });
-    c = new Bruch(0);
+    schritte.push({ titel: 'Variable auf eine Seite bringen', op: opTerm(c, v), zeilen: [`Auf beiden Seiten \\(${monoT(c.abs(), v)}\\) ${c.vz > 0 ? 'subtrahieren' : 'addieren'}, damit \\(${v}\\) nur noch links steht.`], tex: glP() });
   }
   if (a.null) {
     const wahr = b.eq(d);
     schritte.push({ titel: 'Die Variable fällt weg', zeilen: [wahr ? 'Es bleibt eine wahre Aussage – jede Zahl ist eine Lösung.' : 'Es bleibt eine falsche Aussage – die Gleichung hat keine Lösung.'], tex: `${b.tex()} = ${d.tex()}\\quad ${wahr ? '\\text{(wahr)}' : '\\text{(falsch)}'}` });
-    return { schritte, typ: 'linear', art: wahr ? 'unendlich' : 'keine', text: wahr ? 'Allgemeingültig' : 'Keine Lösung', tex: wahr ? `\\mathbb{L} = ${GRUNDMENGEN[grund]}` : '\\mathbb{L} = \\{\\,\\}', variable: v };
+    return { schritte, typ: 'linear', merk: 'linear', art: wahr ? 'unendlich' : 'keine', loesungen: [], allgemein: wahr, text: wahr ? 'Allgemeingültig' : 'Keine Lösung', tex: wahr ? `\\mathbb{L} = ${GRUNDMENGEN[grund]}` : '\\mathbb{L} = \\{\\,\\}', variable: v };
   }
-  // d) Zahl nach rechts
   if (!b.null) {
     PL = PL.sub(MPoly.zahl(b)); PR = PR.sub(MPoly.zahl(b));
     schritte.push({ titel: 'Zahl auf die andere Seite bringen', op: opTerm(b, ''), zeilen: [`Auf beiden Seiten \\(${b.abs().tex()}\\) ${b.vz > 0 ? 'subtrahieren' : 'addieren'}, damit links nur noch der Term mit \\(${v}\\) steht.`], tex: glP() });
     d = d.sub(b);
   }
-  // e) durch Koeffizient teilen
   if (!a.eq(1)) {
     PL = PL.skal(new Bruch(1).div(a)); PR = PR.skal(new Bruch(1).div(a));
-    if (a.eq(-1)) schritte.push({ titel: 'Vorzeichen umdrehen', op: '\\cdot (-1)', zeilen: [`Beide Seiten mit \\(-1\\) multiplizieren.`], tex: glP() });
+    if (a.eq(-1)) schritte.push({ titel: 'Vorzeichen umdrehen', op: '\\cdot (-1)', zeilen: ['Beide Seiten mit \\(-1\\) multiplizieren.'], tex: glP() });
     else schritte.push({ titel: 'Durch den Faktor vor der Variablen teilen', op: `: ${klB(a)}`, zeilen: [`Beide Seiten durch \\(${a.tex()}\\) teilen. Dann steht \\(${v}\\) allein.`], tex: glP() });
   }
-  const x = d.div(a);
-  const info = { wert: x.wert, rational: true, ganz: x.ganz };
-  const drin = liegtIn(info, grund);
-  const res = { schritte, typ: 'linear', variable: v, loesungen: drin ? [x] : [] };
-  if (!drin) {
-    schritte.push({ titel: 'Grundmenge prüfen', zeilen: [`\\(${x.tex()}\\) liegt nicht in \\(${GRUNDMENGEN[grund]}\\).`], tex: `${x.tex()} \\notin ${GRUNDMENGEN[grund]}` });
-    return { ...res, art: 'keine', text: 'Keine Lösung in der Grundmenge', tex: '\\mathbb{L} = \\{\\,\\}' };
-  }
-  res.probe = probe(baum, v, [x]);
-  return { ...res, art: 'eindeutig', text: 'Lösung', tex: `${v} = ${x.tex()}\\qquad \\mathbb{L} = \\{${x.tex()}\\}` };
+  return abschluss(schritte, [exakt(new Zahl(d.div(a)))], v, baum, grund, { typ: 'linear', merk: 'linear', einzeln: true });
 }
 
-// ---------- Probe ----------
-export function probe(baum, v, werte) {
-  return werte.map((w) => {
-    const knoten = zahl(w);
-    const l = einsetzen(baum.l, v, knoten), r = einsetzen(baum.r, v, knoten);
-    const wl = alsPoly(l).wert, wr = alsPoly(r).wert;
-    return { wert: w, links: `${tex(l)} = ${wl.tex()}`, rechts: `${tex(r)} = ${wr.tex()}`, ok: wl.eq(wr) };
-  });
-}
-
-// ---------- Grad ≥ 2 ----------
-function hoeher(schritte, PL, PR, v, baum, grund, methode, grad) {
-  // alles auf eine Seite
-  let D = PL.sub(PR);
-  if (!PR.null) {
-    const rTex = polyTex(PR);
-    schritte.push({ titel: 'Alles auf eine Seite bringen', op: PR.terme.length > 1 ? `- \\left(${rTex}\\right)` : rTex.startsWith('-') ? `+ ${rTex.slice(1)}` : `- ${rTex}`, zeilen: ['Auf beiden Seiten die rechte Seite abziehen und zusammenfassen. Rechts steht dann 0.'], tex: `${polyTex(D)} = 0` });
-  }
-  const umbenennen = (t) => (v === 'x' ? t : t.replace(/(?<![a-zA-Z\\])x(?![a-zA-Z])/g, v));
-  if (grad === 2) {
-    const a = D.koef(v, 2), b = D.koef(v, 1), c = D.koef(v, 0);
-    const r = loeseQuadratisch(a, b, c, methode);
-    r.schritte.slice(1).forEach((s) => schritte.push({ titel: s.titel, zeilen: s.text ? [s.text] : [], tex: s.tex ? umbenennen(s.tex) : undefined }));
-    const poly = new Polynom([c, b, a]);
-    return abschluss(schritte, poly, v, baum, grund, { typ: 'quadratisch', extra: r.extra?.map((e) => ({ ...e, tex: umbenennen(e.tex || '') })) });
-  }
-  const koef = Array.from({ length: grad + 1 }, (_, i) => D.koef(v, i));
-  const poly = new Polynom(koef);
-  return abschluss(schritte, poly, v, baum, grund, { typ: 'hoeher' });
-}
-
-const VERFAHREN = { ausklammern: 'Ausklammern', linear: 'lineare Gleichung', pq: 'pq-Formel', substitution: 'Substitution', polynomdivision: 'Nullstelle raten und Polynomdivision', numerisch: 'Näherungsverfahren' };
-
-function abschluss(schritte, poly, v, baum, grund, { typ, extra }) {
-  const r = loesePolynom(poly);
-  if (typ === 'hoeher') {
-    schritte.push({ titel: 'Lösen', zeilen: [`Verfahren: ${[...new Set(r.verfahren)].map((x) => VERFAHREN[x] || x).join(', ')}.`, 'Die ausführlichen Schritte für Gleichungen höheren Grades kommen als Nächstes dazu.'], tex: r.loesungen.length ? r.loesungen.map((z, i) => `${v}_{${i + 1}} ${z.tex().startsWith('\\approx') ? '' : '='} ${z.tex()}`).join(',\\quad ') : '\\text{keine reelle Lösung}' });
-  }
-  const alle = r.loesungen.map((z) => ({ z, wert: z.wert, rational: z.rational !== false && (z.rational === true || z.s?.null), ganz: z.rational && z.r?.ganz }));
-  const drin = alle.filter((w) => liegtIn(w, grund));
-  if (drin.length < alle.length) schritte.push({ titel: 'Grundmenge prüfen', zeilen: [`Nur Lösungen aus \\(${GRUNDMENGEN[grund]}\\) zählen.`], tex: alle.map((w) => `${w.z.tex()} ${liegtIn(w, grund) ? '\\in' : '\\notin'} ${GRUNDMENGEN[grund]}`).join(',\\quad ') });
-  const menge = drin.map((w) => w.z.tex());
-  const exakt = drin.filter((w) => w.z.rational).map((w) => w.z.r);
-  return {
-    schritte, typ, variable: v, extra,
-    art: drin.length ? 'eindeutig' : 'keine',
-    text: drin.length === 0 ? 'Keine Lösung' : drin.length === 1 ? 'Eine Lösung' : `${drin.length} Lösungen`,
-    tex: drin.length ? `\\mathbb{L} = \\{${menge.join(';\\ ')}\\}` : '\\mathbb{L} = \\{\\,\\}',
-    probe: exakt.length === drin.length && exakt.length ? probe(baum, v, exakt) : null,
+// ---------- Bruchgleichungen ----------
+function bruchgleichung(baum, { grund = 'R', methode = 'passend' } = {}) {
+  const vars = echteVariablen(baum);
+  if (vars.length !== 1) throw new EingabeFehler('Bruchgleichungen bitte mit genau einer Variablen.');
+  const v = vars[0];
+  const schritte = [{ titel: 'Gleichung', tex: gl(baum.l, baum.r) }];
+  const { ausgeschlossen, schritt } = definitionsmenge(baum, v);
+  schritte.push(schritt);
+  const seiten = [baum.l, baum.r].map((s) => (ohneKl(s).t === 'add' ? ohneKl(s).a : [{ s: 1, k: s }]));
+  const glieder = seiten.map((liste) => liste.map(({ s, k }) => {
+    const r = alsRational(k);
+    if (!r) throw new EingabeFehler('Diesen Bruchterm kann der Löser noch nicht verarbeiten.');
+    return { s, k, z: r.z, n: r.n, nz: zerlege(ausMPoly(r.n, v)) };
+  }));
+  const alle = glieder.flat();
+  const hn = kgVZerlegung(alle.filter((g) => g.nz.faktoren.length).map((g) => ({ ...g.nz, konst: g.nz.konst.ganz ? g.nz.konst.abs() : new Bruch(1) })), v);
+  const hnTex = zerlegungTex(hn);
+  const nennerZeilen = alle.filter((g) => g.nz.faktoren.length && polyTex(g.n) !== zerlegungTex(g.nz)).map((g) => `\\(${polyTex(g.n)} = ${zerlegungTex(g.nz)}\\)`);
+  schritte.push({ titel: 'Hauptnenner bestimmen', zeilen: ['Alle Nenner faktorisieren. Der Hauptnenner enthält jeden Faktor so oft, wie er höchstens in einem Nenner vorkommt.', ...[...new Set(nennerZeilen)]], tex: `\\text{HN} = ${hnTex}` });
+  const faktorKnoten = (z) => {
+    const teile = [];
+    if (!z.konst.eq(1)) teile.push(zahl(z.konst));
+    z.faktoren.forEach((f) => {
+      const k = klKnoten(ausPoly(zuMPoly(f.p, v)));
+      teile.push(f.mult > 1 ? { t: 'pow', a: k, b: zahl(f.mult) } : k);
+    });
+    return teile;
   };
+  const neueSeite = (liste) => {
+    const a = liste.map((g) => {
+      const e = teileZerlegung(hn, g.nz);
+      const zKn = ausPoly(g.z);
+      const teile = faktorKnoten(e);
+      if (zKn.t === 'z') { if (!zKn.b.eq(1) || !teile.length) teile.unshift(zKn); }
+      else teile.push(teile.length ? klKnoten(zKn) : zKn);
+      let k = teile.length === 1 ? teile[0] : { t: 'mul', a: teile, punkt: true };
+      if (k.t === 'kl') k = k.a;
+      return { s: g.s, k: k.t === 'add' ? { t: 'kl', a: k } : k };
+    });
+    if (a.length === 1 && a[0].s === 1) return a[0].k.t === 'kl' ? a[0].k.a : a[0].k;
+    return { t: 'add', a };
+  };
+  const L2 = neueSeite(glieder[0]), R2 = neueSeite(glieder[1]);
+  schritte.push({ titel: 'Mit dem Hauptnenner multiplizieren', op: `\\cdot ${hnTex}`, zeilen: ['Jeder Bruch wird mit dem Hauptnenner multipliziert. Sein eigener Nenner kürzt sich weg, übrig bleibt der Rest des Hauptnenners mal Zähler.'], tex: gl(L2, R2) });
+  const inner = polynomGleichung({ t: 'gl', l: L2, r: R2 }, { grund: 'R', methode, ohneKopf: true });
+  schritte.push(...inner.schritte.filter((s) => s.titel !== 'Grundmenge prüfen'));
+  const D = ausgeschlossen.length ? `\\mathbb{R} \\setminus \\{${ausgeschlossen.map((x) => x.tex).join(';\\ ')}\\}` : '\\mathbb{R}';
+  if (inner.allgemein) {
+    schritte.push({ titel: 'Definitionsmenge beachten', zeilen: ['Jede Zahl aus der Definitionsmenge ist eine Lösung.'] });
+    return { schritte, typ: 'bruchgleichung', merk: 'bruchgleichung', art: 'unendlich', loesungen: [], text: 'Alle Zahlen der Definitionsmenge', tex: `\\mathbb{L} = \\mathbb{D} = ${D}`, variable: v };
+  }
+  let loes = inner.loesungen || [];
+  const raus = loes.filter((l) => ausgeschlossen.some((a) => Math.abs(a.wert - l.wert) < 1e-9));
+  if (raus.length) {
+    schritte.push({ titel: 'Mit der Definitionsmenge vergleichen', zeilen: raus.map((l) => `\\(${v} = ${l.tex}\\) liegt nicht in \\(\\mathbb{D}\\) – dort wäre ein Nenner 0. Das ist keine Lösung.`), tex: raus.map((l) => `${l.tex} \\notin \\mathbb{D}`).join(',\\quad ') });
+    loes = loes.filter((l) => !raus.includes(l));
+  } else if (loes.length) {
+    schritte.push({ titel: 'Mit der Definitionsmenge vergleichen', zeilen: ['Alle gefundenen Werte liegen in der Definitionsmenge.'], tex: loes.map((l) => `${l.tex} \\in \\mathbb{D}`).join(',\\quad ') });
+  }
+  return abschluss(schritte, loes, v, baum, grund, { typ: 'bruchgleichung', merk: 'bruchgleichung' });
+}
+
+export function definitionsmenge(baum, v) {
+  const nenner = nennerMitVariable(baum);
+  const ausgeschlossen = [], zeilen = [];
+  for (const n of nenner) {
+    const r0 = alsPoly(n) ? null : alsRational(n);
+    const p = alsPoly(n) || r0?.z;
+    if (!p) throw new EingabeFehler('Diesen Nenner kann der Löser noch nicht untersuchen.');
+    if (p.konstant) continue;
+    const P = ausMPoly(p, v);
+    const r = loesePoly(P, 'passend');
+    const z = r.loesungen.length ? `\\(${P.tex()} = 0\\) für \\(${r.loesungen.map((l) => `${v} = ${l.tex}`).join('\\) und \\(')}\\)` : `\\(${P.tex()}\\) wird nie 0.`;
+    if (!zeilen.includes(z)) zeilen.push(z);
+    r.loesungen.forEach((l) => { if (!ausgeschlossen.some((a) => Math.abs(a.wert - l.wert) < 1e-9)) ausgeschlossen.push(l); });
+  }
+  ausgeschlossen.sort((a, b) => a.wert - b.wert);
+  const D = ausgeschlossen.length ? `\\mathbb{D} = \\mathbb{R} \\setminus \\{${ausgeschlossen.map((x) => x.tex).join(';\\ ')}\\}` : '\\mathbb{D} = \\mathbb{R}';
+  return { ausgeschlossen, schritt: { titel: 'Definitionsmenge', zeilen: ['Ein Nenner darf nie 0 werden. Diese Werte sind verboten:', ...zeilen], tex: D } };
+}
+
+// ---------- Abschluss: Grundmenge, Lösungsmenge, Probe ----------
+function abschluss(schritte, loesungen, v, baum, grund, { typ, merk, einzeln = false }) {
+  const drin = loesungen.filter((l) => liegtIn(l, grund));
+  if (drin.length < loesungen.length) schritte.push({ titel: 'Grundmenge prüfen', zeilen: [`Nur Lösungen aus \\(${GRUNDMENGEN[grund]}\\) zählen.`], tex: loesungen.map((l) => `${l.tex} ${liegtIn(l, grund) ? '\\in' : '\\notin'} ${GRUNDMENGEN[grund]}`).join(',\\quad ') });
+  const menge = drin.map((l) => l.tex);
+  const probe = drin.filter((l) => l.z && l.z.rational).map((l) => {
+    const env = { [v]: l.z.r };
+    const wl = wertBruch(baum.l, env), wr = wertBruch(baum.r, env);
+    return { wert: l.z.r, links: `${tex(einsetzen(baum.l, v, zahl(l.z.r)))} = ${wl.tex()}`, rechts: `${tex(einsetzen(baum.r, v, zahl(l.z.r)))} = ${wr.tex()}`, ok: wl.eq(wr) };
+  });
+  const text = !drin.length ? (loesungen.length ? 'Keine Lösung in der Grundmenge' : 'Keine Lösung') : drin.length === 1 ? (einzeln ? 'Lösung' : 'Eine Lösung') : `${drin.length} Lösungen`;
+  const texL = drin.length ? `${einzeln && drin.length === 1 ? `${v} = ${menge[0]}\\qquad ` : ''}\\mathbb{L} = \\{${menge.join(';\\ ')}\\}` : '\\mathbb{L} = \\{\\,\\}';
+  return { schritte, typ, merk, variable: v, loesungen: drin, art: drin.length ? 'eindeutig' : 'keine', text, tex: texL, probe: probe.length ? probe : null };
 }

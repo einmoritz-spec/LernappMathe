@@ -589,3 +589,5 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 .lo-probe-k b { display: block; margin-top: 6px; font-size: 13px; color: #15803d; }
 .lo-probe-k.falsch b { color: #be123c; }
 @media (max-width: 700px) { .lo-op { margin-left: 34px; } .lo-tiefe { margin-left: 0; } }
+.lo-schritte .rw-tex, .lo .rw-ergebnis { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.lo-schritte .rw-tex .katex-display { margin: .4em 0; }

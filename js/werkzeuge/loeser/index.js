@@ -1,9 +1,11 @@
 // Werkzeug: Gleichungen & Terme – ein Löser für alles, Schritt für Schritt
 
 import { Polynom } from '../../core/polynom.js';
-import { einlesen, normalisieren, tex, alsPoly, variablenVon, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { einlesen, normalisieren, tex, alsPoly, variablenVon, echteVariablen, nennerMitVariable, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
 import { vereinfache } from './vereinfachen.js';
-import { loeseGleichung, GRUNDMENGEN } from './gleichung.js';
+import { loeseGleichung, GRUNDMENGEN, standardZiel } from './gleichung.js';
+import { vereinfacheBruchterm } from './bruchterm.js';
+import { QUAD } from './polygleichung.js';
 import { faktorisiere, polynomdivision, horner } from '../terme/index.js';
 import { MERK } from './merk.js';
 import { BEISPIELE } from './beispiele.js';
@@ -11,18 +13,22 @@ import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
 
 const TERM_METHODEN = [['vereinfachen', 'Vereinfachen'], ['faktorisieren', 'Faktorisieren'], ['division', 'Division'], ['horner', 'Horner']];
-const QUAD_METHODEN = [['pq', 'pq-Formel'], ['abc', 'abc-Formel'], ['qe', 'Quadr. Ergänzung']];
+const TYPEN = { linear: 'Lineare Gleichung', quadratisch: 'Quadratische Gleichung', nullprodukt: 'Produkt gleich null', bruchgleichung: 'Bruchgleichung', formel: 'Formel umstellen', aussage: 'Aussage' };
 
 // ---------- Analyse ----------
 export function analysiere(text) {
   const baum = einlesen(text);
+  const vars = echteVariablen(baum);
+  const bruch = nennerMitVariable(baum).length > 0;
   if (baum.t === 'gl') {
+    if (vars.length >= 2 || (variablenVon(baum).has('π') && vars.length)) return { art: 'gleichung', baum, formel: true, vars, nach: standardZiel(baum) };
+    if (bruch) return { art: 'gleichung', baum, bruch: true, vars, grad: null };
     const pl = alsPoly(baum.l), pr = alsPoly(baum.r);
-    if (!pl || !pr) return { art: 'gleichung', baum, grad: null };
+    if (!pl || !pr) return { art: 'gleichung', baum, grad: null, vars };
     const d = pl.sub(pr), vs = d.variablen();
-    return { art: 'gleichung', baum, grad: vs.length === 1 ? d.grad(vs[0]) : vs.length ? null : 0, vars: vs };
+    return { art: 'gleichung', baum, grad: vs.length === 1 ? d.grad(vs[0]) : vs.length ? null : 0, vars };
   }
-  return { art: 'term', baum, vars: [...variablenVon(baum)].sort() };
+  return { art: 'term', baum, bruch, vars };
 }
 
 // Einzelvariable für die Polynom-Werkzeuge (die mit x rechnen)
@@ -44,12 +50,15 @@ export function loese(z) {
   setzeDezimal(/\d[.,]\d/.test(z.eingabe));
   const a = analysiere(z.eingabe);
   if (a.art === 'gleichung') {
-    const merk = a.grad === 1 || a.grad === 0 ? 'linear' : a.grad === 2 ? z.methodeG : 'hoeher';
-    const typ = a.grad === 0 ? 'Aussage' : a.grad === 1 ? 'Lineare Gleichung' : a.grad === 2 ? 'Quadratische Gleichung' : a.grad ? `Gleichung ${a.grad}. Grades` : 'Gleichung';
-    const r = loeseGleichung(a.baum, { grund: z.grund, methode: z.methodeG });
-    return { ...r, typ, merk, analyse: a };
+    const r = loeseGleichung(a.baum, { grund: z.grund, methode: z.methodeG, nach: z.nach });
+    const typ = r.typ === 'hoeher' ? `Gleichung ${a.grad}. Grades` : TYPEN[r.typ] || 'Gleichung';
+    return { ...r, typ, merk: r.merk, analyse: a };
   }
-  const m = z.methodeT;
+  const m = a.bruch ? 'vereinfachen' : z.methodeT;
+  if (a.bruch) {
+    const r = vereinfacheBruchterm(a.baum);
+    return { ...r, typ: 'Bruchterm', merk: 'bruchterm', analyse: a };
+  }
   if (m === 'vereinfachen') {
     const { schritte, ergebnis } = vereinfache(a.baum);
     return {
@@ -99,7 +108,7 @@ function probeHtml(probe, v) {
 // ---------- Werkzeug ----------
 export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const z = speicher.loeserZustand || (speicher.loeserZustand = {});
-  Object.assign(z, { eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'pq', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
+  Object.assign(z, { eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'passend', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
 
   huelle.innerHTML = `<section class="rw lo">
     <div class="rw-eingabe">
@@ -146,13 +155,16 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     }
     // Optionen
     let o = '';
-    if (a.art === 'term') o += segment('loMT', TERM_METHODEN, z.methodeT);
-    else {
-      if (a.grad === 2) o += segment('loMG', QUAD_METHODEN, z.methodeG);
+    if (a.art === 'term') { if (!a.bruch) o += segment('loMT', TERM_METHODEN, z.methodeT); }
+    else if (a.formel) {
+      const nach = a.vars.includes(z.nach) ? z.nach : a.nach;
+      o += `<div class="lo-grund"><span>Umstellen nach</span>${segment('loNach', a.vars.map((v) => [v, formel(v)]), nach)}</div>`;
+    } else {
+      if (a.grad >= 2) o += segment('loMG', QUAD, QUAD.some(([k]) => k === z.methodeG) ? z.methodeG : 'passend');
       if (a.vars?.length || a.grad === null) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund)}</div>`;
     }
     opt.innerHTML = o;
-    const zw = a.art === 'term' && (z.methodeT === 'division' || z.methodeT === 'horner');
+    const zw = a.art === 'term' && !a.bruch && (z.methodeT === 'division' || z.methodeT === 'horner');
     zweitW.hidden = !zw;
     if (zw) {
       q('#loZweitL').textContent = z.methodeT === 'division' ? 'Divisor' : `Stelle ${a.vars[0] || 'x'}₀`;
@@ -214,6 +226,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     if (seg === 'loMT') z.methodeT = b.dataset.k;
     if (seg === 'loMG') z.methodeG = b.dataset.k;
     if (seg === 'loG') z.grund = b.dataset.k;
+    if (seg === 'loNach') z.nach = b.dataset.k;
     rechne();
   });
   q('#loTiefe').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { z.tiefe = b.dataset.t; rechne(); } });

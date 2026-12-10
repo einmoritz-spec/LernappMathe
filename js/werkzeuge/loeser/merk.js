@@ -85,4 +85,70 @@ export const MERK = {
     ],
     beispiel: 'f(x) = x^3 - 6x^2 + 11x - 6,\\; x_0 = 2:\\; f(2) = 0',
   },
+  wurzel: {
+    titel: 'Reinquadratische Gleichungen',
+    punkte: [
+      'Es kommt nur \\(x^2\\) und eine Zahl vor, kein Glied mit \\(x\\).',
+      '\\(x^2\\) allein auf eine Seite bringen, dann die Wurzel ziehen.',
+      'Beim Wurzelziehen gibt es zwei Lösungen: \\(x = \\pm\\sqrt{\\ldots}\\). Ist die rechte Seite negativ, gibt es keine Lösung.',
+    ],
+    beispiel: '2x^2 = 18 \\;\\mid :2 \\;\\Rightarrow\\; x^2 = 9 \\;\\Rightarrow\\; x = \\pm 3',
+  },
+  ausklammern: {
+    titel: 'Ausklammern und Nullprodukt',
+    punkte: [
+      'Fehlt die Zahl ohne \\(x\\), lässt sich \\(x\\) ausklammern.',
+      'Satz vom Nullprodukt: Ein Produkt ist 0, wenn ein Faktor 0 ist.',
+      'Eine Lösung ist deshalb immer \\(x = 0\\).',
+    ],
+    beispiel: 'x^2 + 3x = 0 \\;\\Rightarrow\\; x(x+3) = 0 \\;\\Rightarrow\\; x = 0 \\text{ oder } x = -3',
+  },
+  faktor: {
+    titel: 'Faktorisieren mit dem Satz von Vieta',
+    punkte: [
+      'Normalform \\(x^2 + px + q = 0\\) herstellen.',
+      'Zwei Zahlen \\(x_1, x_2\\) suchen mit \\(x_1 \\cdot x_2 = q\\) und \\(x_1 + x_2 = -p\\).',
+      'Dann gilt \\((x - x_1)(x - x_2) = 0\\) – die Lösungen kann man direkt ablesen.',
+    ],
+    beispiel: 'x^2 - 5x + 6 = (x-2)(x-3)',
+  },
+  nullprodukt: {
+    titel: 'Satz vom Nullprodukt',
+    punkte: [
+      'Ein Produkt ist genau dann 0, wenn mindestens einer der Faktoren 0 ist.',
+      'Jeden Faktor einzeln gleich 0 setzen und lösen – nicht ausmultiplizieren!',
+      'Das gilt nur, wenn auf der anderen Seite 0 steht.',
+    ],
+    beispiel: '(x-2)(x+3) = 0 \\;\\Rightarrow\\; x = 2 \\text{ oder } x = -3',
+  },
+  bruchgleichung: {
+    titel: 'Bruchgleichungen',
+    punkte: [
+      'Zuerst die Definitionsmenge bestimmen: Kein Nenner darf 0 werden.',
+      'Nenner faktorisieren und den Hauptnenner bilden.',
+      'Beide Seiten mit dem Hauptnenner multiplizieren – die Brüche verschwinden.',
+      'Die entstandene Gleichung lösen und prüfen, ob die Lösungen in der Definitionsmenge liegen.',
+    ],
+    beispiel: '\\frac{3}{x} = 6 \\;\\mid \\cdot x \\;\\Rightarrow\\; 3 = 6x \\;\\Rightarrow\\; x = \\tfrac{1}{2}',
+  },
+  bruchterm: {
+    titel: 'Bruchterme',
+    punkte: [
+      'Definitionsmenge: alle Zahlen, für die kein Nenner 0 wird.',
+      'Kürzen: Zähler und Nenner faktorisieren, gleiche Faktoren streichen – nie einzelne Summanden.',
+      'Addieren: Hauptnenner bilden, jeden Bruch erweitern, Zähler zusammenfassen.',
+      'Multiplizieren: Zähler mal Zähler, Nenner mal Nenner. Dividieren: mit dem Kehrwert multiplizieren.',
+    ],
+    beispiel: '\\frac{x^2-1}{x+1} = \\frac{(x+1)(x-1)}{x+1} = x - 1',
+  },
+  formel: {
+    titel: 'Formeln umstellen',
+    punkte: [
+      'Die gesuchte Größe wie die Variable einer Gleichung behandeln, alle anderen Buchstaben wie Zahlen.',
+      'Brüche durch Multiplizieren beseitigen.',
+      'Alle Glieder mit der gesuchten Größe auf eine Seite, alles andere auf die andere; ggf. ausklammern.',
+      'Durch den Faktor teilen, bei Quadraten zum Schluss die Wurzel ziehen.',
+    ],
+    beispiel: 'A = \\pi r^2 \\;\\mid :\\pi \\;\\Rightarrow\\; r = \\sqrt{\\tfrac{A}{\\pi}}',
+  },
 };

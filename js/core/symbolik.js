@@ -22,12 +22,12 @@ export function normalisieren(s) {
   return String(s)
     .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/[:÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
-    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '');
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, '').replace(/pi/g, 'π');
 }
 
 function zerlegen(s) {
   const tok = [];
-  const re = /(\d+\.?\d*|\.\d+)|([a-zA-Z])|([-+*/^()=])|(.)/g;
+  const re = /(\d+\.?\d*|\.\d+)|([a-zA-Zπ])|([-+*/^()=])|(.)/g;
   let m;
   while ((m = re.exec(s))) {
     if (m[1] !== undefined) tok.push({ t: 'zahl', z: m[1] });
@@ -247,8 +247,8 @@ let DEZ = false;
 export const setzeDezimal = (an) => { DEZ = an; };
 const bt = (b) => b.tex({ dezimal: DEZ });
 function monoTex(c, e) {
-  const vs = Object.keys(e).filter((v) => e[v]).sort();
-  const teil = vs.map((v) => (e[v] === 1 ? v : `${v}^{${e[v]}}`)).join('');
+  const vs = Object.keys(e).filter((v) => e[v]).sort((a, b) => (a === 'π' ? -1 : b === 'π' ? 1 : a < b ? -1 : 1));
+  const teil = vs.map((v) => { const n = v === 'π' ? '\\pi ' : v; return e[v] === 1 ? n : `${n.trim()}^{${e[v]}}`; }).join('').trim();
   if (!vs.length) return bt(c);
   if (c.eq(1)) return teil;
   return `${bt(c)}${teil}`;
@@ -259,7 +259,7 @@ const brauchtKlammer = (k) => k.t === 'add' || (k.t === 'z' && (k.b.vz < 0)) || 
 export function tex(k) {
   switch (k.t) {
     case 'z': return k.b.vz < 0 ? `-${bt(k.b.abs())}` : bt(k.b);
-    case 'v': return k.n;
+    case 'v': return k.n === 'π' ? '\\pi ' : k.n;
     case 'mono': return monoTex(k.c, k.e);
     case 'kl': return `\\left(${tex(k.a)}\\right)`;
     case 'neg': return `-${brauchtKlammer(k.a) ? `\\left(${tex(k.a)}\\right)` : tex(k.a)}`;
@@ -325,3 +325,76 @@ export function einsetzen(k, v, wert) {
 }
 
 export const kgVNenner = (p) => p.terme.reduce((m, t) => kgV(m, t.c.n), 1);
+
+// ---------- Exakt auswerten (auch mit Brüchen und Variablen im Nenner) ----------
+export function wertBruch(k, env) {
+  const w = (x) => wertBruch(x, env);
+  switch (k.t) {
+    case 'z': return k.b;
+    case 'v': if (!(k.n in env)) throw F(`${k.n} hat keinen Wert.`); return env[k.n];
+    case 'mono': return Object.keys(k.e).reduce((p, v) => p.mul(wertBruch({ t: 'v', n: v }, env).pow(k.e[v])), k.c);
+    case 'kl': return w(k.a);
+    case 'neg': return w(k.a).neg();
+    case 'add': return k.a.reduce((s, { s: vz, k: x }) => (vz < 0 ? s.sub(w(x)) : s.add(w(x))), new Bruch(0));
+    case 'mul': return k.a.reduce((p, x) => p.mul(w(x)), new Bruch(1));
+    case 'div': { const n = w(k.n); if (n.null) throw F('Division durch 0.'); return w(k.z).div(n); }
+    case 'pow': {
+      const e = w(k.b);
+      if (!e.ganz) throw F('Nur ganzzahlige Exponenten.');
+      const b = w(k.a);
+      if (e.z < 0) { if (b.null) throw F('Division durch 0.'); return new Bruch(1).div(b.pow(-e.z)); }
+      return b.pow(e.z);
+    }
+  }
+  throw F('Unbekannter Ausdruck.');
+}
+
+// ---------- Rationale Terme Z/N (ohne Kürzen) ----------
+export function alsRational(k) {
+  const p = alsPoly(k);
+  if (p) return { z: p, n: MPoly.zahl(new Bruch(1)) };
+  switch (k.t) {
+    case 'kl': return alsRational(k.a);
+    case 'neg': { const a = alsRational(k.a); return a && { z: a.z.neg(), n: a.n }; }
+    case 'add': {
+      let r = { z: new MPoly(), n: MPoly.zahl(new Bruch(1)) };
+      for (const { s, k: x } of k.a) {
+        const a = alsRational(x); if (!a) return null;
+        const z = a.z.mul(r.n), z2 = r.z.mul(a.n);
+        r = { z: s < 0 ? z2.sub(z) : z2.add(z), n: r.n.mul(a.n) };
+      }
+      return r;
+    }
+    case 'mul': {
+      let r = { z: MPoly.zahl(new Bruch(1)), n: MPoly.zahl(new Bruch(1)) };
+      for (const x of k.a) { const a = alsRational(x); if (!a) return null; r = { z: r.z.mul(a.z), n: r.n.mul(a.n) }; }
+      return r;
+    }
+    case 'div': {
+      const a = alsRational(k.z), b = alsRational(k.n);
+      if (!a || !b) return null;
+      if (b.z.null) throw F('Division durch 0.');
+      return { z: a.z.mul(b.n), n: a.n.mul(b.z) };
+    }
+    case 'pow': {
+      const e = alsPoly(k.b);
+      if (!e || !e.konstant || !e.wert.ganz) return null;
+      const a = alsRational(k.a); if (!a) return null;
+      const n = e.wert.z;
+      if (Math.abs(n) > 12) throw F('Der Exponent ist zu groß.');
+      return n >= 0 ? { z: a.z.hoch(n), n: a.n.hoch(n) } : { z: a.n.hoch(-n), n: a.z.hoch(-n) };
+    }
+  }
+  return null;
+}
+
+// Alle Nenner mit Variablen (Knoten) sammeln
+export function nennerMitVariable(k, liste = []) {
+  if (k.t === 'div' && variablenVon(k.n).size) liste.push(k.n);
+  if (k.t === 'pow' && k.b.t === 'neg' && variablenVon(k.a).size) liste.push(k.a);
+  kinder(k).forEach((x) => nennerMitVariable(x, liste));
+  return liste;
+}
+
+export const KONSTANTEN = new Set(['π']);
+export const echteVariablen = (k) => [...variablenVon(k)].filter((v) => !KONSTANTEN.has(v)).sort();

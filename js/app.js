@@ -610,6 +610,19 @@ async function init() {
   await laden();
   window.addEventListener('hashchange', zeige);
   const rechner = taschenrechner({ speicher, sichern });
+  const menue = $('#werkzeugMenue'), menueKnopf = $('#knopfMenue');
+  const menueZu = () => { menue.hidden = true; menueKnopf.setAttribute('aria-expanded', 'false'); menueKnopf.classList.remove('offen'); };
+  menueKnopf.onclick = () => {
+    if (!menue.hidden) { menueZu(); return; }
+    const r = menueKnopf.getBoundingClientRect();
+    menue.style.top = `${r.bottom + 6}px`;
+    menue.style.right = `${Math.max(8, innerWidth - r.right)}px`;
+    const aktiv = (location.hash.match(/^#\/werkzeug\/([^/]+)/) || [])[1];
+    menue.querySelectorAll('[data-r]').forEach((x) => x.classList.toggle('aktiv', !!aktiv && (aktiv === x.dataset.r || (x.dataset.r === 'loeser' && ['terme', 'quadratisch'].includes(aktiv)))));
+    menue.hidden = false; menueKnopf.setAttribute('aria-expanded', 'true'); menueKnopf.classList.add('offen');
+  };
+  menue.addEventListener('click', (e) => { if (e.target.closest('a, button')) menueZu(); });
+  document.addEventListener('pointerdown', (e) => { if (!menue.hidden && !e.target.closest('#werkzeugMenue, #knopfMenue')) menueZu(); });
   $('#knopfRechner').onclick = () => rechner.umschalten();
   document.addEventListener('taschenrechner', (e) => $('#knopfRechner').classList.toggle('aktiv', e.detail));
   $('#knopfSuche').onclick = sucheOeffnen;
@@ -633,6 +646,7 @@ async function init() {
     if (e.key === 'Escape') {
       if (!$('#suche').hidden) { $('#suche').hidden = true; return; }
       if (!$('#klasseWahl').hidden) { $('#klasseWahl').hidden = true; return; }
+      if (!$('#werkzeugMenue').hidden) { $('#werkzeugMenue').hidden = true; $('#knopfMenue').classList.remove('offen'); return; }
       if (tippt) { e.target.blur(); return; }
       if (location.hash && location.hash !== '#/') history.back();
       return;

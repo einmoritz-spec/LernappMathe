@@ -55,7 +55,7 @@ for (let i = 0; i < 3000; i++) {
   if (g >= 2) continue;
   if (g === 1) {
     const x = D.koef('x', 0).neg().div(D.koef('x', 1));
-    pruef(res.art === 'eindeutig' && res.loesungen[0].eq(x), `Lösung falsch: ${t}`);
+    pruef(res.art === 'eindeutig' && res.loesungen[0].z.r.eq(x), `Lösung falsch: ${t}`);
     pruef(res.probe?.every((p) => p.ok), `Probe: ${t}`);
     pruef(res.schritte.filter((s) => s.op).length <= 5, `zu viele Umformungen: ${t}`);
   } else pruef(res.art === (D.null ? 'unendlich' : 'keine'), `Sonderfall ${t}`);
@@ -97,9 +97,10 @@ for (const e of ['3(x', 'x)', '2 + * 3', '=', 'x = ', '1/0 + x', '$x']) {
   let geworfen = false; try { loese({ ...z, eingabe: e }); } catch { geworfen = true; }
   pruef(geworfen, `Fehleingabe nicht erkannt: ${e}`);
 }
-for (const e of ['x/x = 1', '2^x = 8', 'x + y = 3']) {
+for (const e of ['2^x = 8']) {
   let msg = ''; try { loese({ ...z, eingabe: e }); } catch (er) { msg = er.message; }
   pruef(msg.length > 10, `verständliche Meldung fehlt: ${e}`);
 }
+pruef(loese({ ...z, eingabe: 'x/x = 1' }).art === 'unendlich' && loese({ ...z, eingabe: 'x + y = 3' }).typ === 'Formel umstellen', 'x/x und Formel');
 console.log(`Löser: ${n} Prüfungen – ${fehler ? fehler + ' Fehler' : 'alles richtig'}`);
 if (fehler) process.exitCode = 1;

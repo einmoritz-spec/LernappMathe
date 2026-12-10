@@ -232,3 +232,14 @@ h1, h2 { letter-spacing: -.02em; }
   .unterleiste .lang { display: none; }
   .unterleiste a.aktiv::after { left: 8px; right: 8px; }
 }
+
+/* Werkzeug-Menü (☰) */
+.symbol.offen { background: var(--hell); color: var(--text); }
+.wz-menue { position: fixed; z-index: 70; display: flex; flex-direction: column; min-width: 232px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: var(--schatten-gross); border: 1px solid var(--linie); }
+.wz-menue[hidden] { display: none; }
+.wz-menue a, .wz-menue button { display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px; border-radius: 10px; font: 600 14px Inter, sans-serif; color: #334155; text-align: left; width: 100%; }
+.wz-menue a:hover, .wz-menue button:hover { background: var(--hell); color: var(--text); }
+.wz-menue .ic { width: 18px; height: 18px; color: #64748b; }
+.wz-menue .aktiv { background: var(--hell); color: var(--blau); }
+.wz-menue .aktiv .ic { color: var(--blau); }
+.wz-menue kbd { margin-left: auto; padding: 1px 6px; border: 1px solid var(--linie); border-radius: 5px; font: 600 11px Inter, sans-serif; color: #94a3b8; background: #f8fafc; }
