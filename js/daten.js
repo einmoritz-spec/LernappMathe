@@ -43,6 +43,14 @@ export const TRAINER = {
   potenzen: () => import('./trainer/potenzen/index.js'),
   logarithmen: () => import('./trainer/logarithmen/index.js'),
   expgleichungen: () => import('./trainer/expgleichungen/index.js'),
+  terme: () => import('./trainer/terme/index.js'),
+  binomisch: () => import('./trainer/binomisch/index.js'),
+  prozent: () => import('./trainer/prozent/index.js'),
+  steigung: () => import('./trainer/steigung/index.js'),
+  geradengleichung: () => import('./trainer/geradengleichung/index.js'),
+  schnittpunkt: () => import('./trainer/schnittpunkt/index.js'),
+  pythagoras: () => import('./trainer/pythagoras/index.js'),
+  koerper: () => import('./trainer/koerper/index.js'),
 };
 
 const daten = {};

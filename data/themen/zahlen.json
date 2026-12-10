@@ -86,7 +86,8 @@
    "module": [
     {
      "titel": "Prozent und Zinsen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "prozent"
     }
    ]
   },
@@ -127,11 +128,13 @@
    "module": [
     {
      "titel": "Terme umformen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "terme"
     },
     {
      "titel": "Binomische Formeln",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "binomisch"
     },
     {
      "titel": "Bruchterme",

@@ -30,6 +30,8 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 ## Phase 4 – Funktionen und Algebra Klasse 7–10
 - ✅ Gleichungen lösen – Umformung für Umformung (freie Eingabe jeder Zeile)
 - ✅ Potenzgesetze, Logarithmen, Exponentialgleichungen
+- ✅ Terme umformen, binomische Formeln (auch rückwärts), Prozent und Zinsen
+- ✅ Lineare Funktionen: Steigung ablesen (Steigungsdreieck), Geradengleichung (auch parallel/senkrecht), Schnittpunkt
 - ✅ Funktionsklassen: Parameter am Graphen erkennen (quadratisch, kubisch, Wurzel, exponentiell, Sinus, Logarithmus)
 - ✅ Exponentielles Wachstum und Zerfall (Sachaufgaben)
 - Gleichungen lösen (Umformung für Umformung), Gleichungssysteme
@@ -39,7 +41,8 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 ## Phase 5 – Geometrie
 - Werkzeug Geometrie (Konstruktionen, Abbildungen, Messen)
 - ✅ Trainer Trigonometrie (rechtwinklig, Sinus- und Kosinussatz) mit Dreiecksskizze
-- offen: Winkel, Dreiecke und Vierecke, Kreis, Körper, Pythagoras, Strahlensätze
+- ✅ Pythagoras (mit Skizze und Sachaufgaben), Körperberechnung
+- offen: Winkel, Dreiecke und Vierecke, Kreis, Strahlensätze
 
 ## Phase 6 – Daten und Zufall
 - Werkzeuge Statistik und Wahrscheinlichkeit (Simulationen, Verteilungen)

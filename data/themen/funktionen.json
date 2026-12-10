@@ -26,15 +26,18 @@
    "module": [
     {
      "titel": "Steigung ablesen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "steigung"
     },
     {
      "titel": "Geradengleichung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "geradengleichung"
     },
     {
      "titel": "Schnittpunkt zweier Geraden",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "schnittpunkt"
     },
     {
      "titel": "Grafik",

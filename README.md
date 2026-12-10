@@ -2,7 +2,7 @@
 
 Mathe-Lernplattform für das Gymnasium (Klasse 5–12): eigene Mathe-Werkzeuge wie bei GeoGebra und Übungen mit Schritt-für-Schritt-Kontrolle – vom Bruchrechnen bis zur kompletten Kurvendiskussion.
 
-**Stand:** Phase 1–3 fertig – Plattform-Gerüst, Mathe-Kern, Grafik-Werkzeug (wie GeoGebra), 3D-Werkzeug, Trainer: Quadratische Gleichungen, Parameter erkennen, Wachstum, Ableiten, Nullstellen, Kurvendiskussion, Tangente und Normale, Extremwert- und Steckbriefaufgaben, Stammfunktionen, Flächen, Gauß-Verfahren, Vektorrechnung, Erwartungswert, Lagebeziehungen, Abstände, Ebenenformen, Vierfeldertafel, Binomialverteilung, Gleichungen lösen, Potenzgesetze, Logarithmen, Exponentialgleichungen, Trigonometrie.
+**Stand:** Phase 1–3 fertig – Plattform-Gerüst, Mathe-Kern, Grafik-Werkzeug (wie GeoGebra), 3D-Werkzeug, Trainer: Quadratische Gleichungen, Parameter erkennen, Wachstum, Ableiten, Nullstellen, Kurvendiskussion, Tangente und Normale, Extremwert- und Steckbriefaufgaben, Stammfunktionen, Flächen, Gauß-Verfahren, Vektorrechnung, Erwartungswert, Lagebeziehungen, Abstände, Ebenenformen, Vierfeldertafel, Binomialverteilung, Gleichungen lösen, Potenzgesetze, Logarithmen, Exponentialgleichungen, Trigonometrie, Terme, binomische Formeln, Prozent und Zinsen, lineare Funktionen, Pythagoras, Körperberechnung.
 
 **Starten:** `index.html` über GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`). Tests: `node tests/alle.js`.
 

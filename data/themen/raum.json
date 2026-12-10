@@ -82,7 +82,8 @@
    "module": [
     {
      "titel": "Körperberechnung",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "koerper"
     },
     {
      "titel": "3D",
@@ -110,7 +111,8 @@
    "module": [
     {
      "titel": "Pythagoras",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "pythagoras"
     }
    ]
   },

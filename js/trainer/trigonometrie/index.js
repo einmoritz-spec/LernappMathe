@@ -19,7 +19,7 @@ function lage(a, b, c) {
   return { A: [0, 0], B: [c, 0], C };
 }
 
-function bild(D, bekannt, gesucht, rechtBeiC) {
+export function bild(D, bekannt, gesucht, rechtBeiC) {
   const { A, B, C } = lage(D.a, D.b, D.c);
   const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
   const groesse = Math.max(D.c, D.a, D.b);
