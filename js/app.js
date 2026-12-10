@@ -141,6 +141,7 @@ function themaSeite(id) {
     <div class="raster module">${t.module.map((m) => {
       const fertig = istFertig(m);
       const f = speicher.fortschritt[m.id];
+      if (m.href) return `<a class="karte modul" href="${m.href}" target="_blank" rel="noopener"><span class="modul-art">${icon('extrema')}</span><span class="karte-titel">${m.titel}</span><span class="karte-text">eigene App · öffnet in neuem Tab</span></a>`;
       if (m.art === 'werkzeug' && m.titel === 'Grafik') return `<a class="karte modul" href="#/werkzeug/grafik"><span class="modul-art">${icon('grafik')}</span><span class="karte-titel">Grafik</span><span class="karte-text">Funktionen zeichnen und untersuchen</span></a>`;
       if (!fertig) return `<div class="karte modul gesperrt"><span class="modul-art">${icon(m.art === 'werkzeug' ? 'grafik' : 'trainer')}</span><span class="karte-titel">${m.titel}</span><span class="bald">in Arbeit</span></div>`;
       return `<div class="karte modul">
@@ -182,8 +183,10 @@ async function uebenSeite(id, stufe = 'mittel') {
     $('#zaehler').innerHTML = f.geloest ? `${icon('check')}<span>${f.geloest}</span>` : '';
   };
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
-    onGrafik: (s) => {
-      if (s.id === 'L') grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
+    onGrafik: (s, ctx) => {
+      const u = aufgabe.nachSchritt?.(s.id, ctx);
+      if (u) grafik.setze(u);
+      else if (s.id === 'L' && aufgabe.loesungen) grafik.setze({ kreuze: aufgabe.loesungen.map((z) => ({ x: z.wert, y: 0 })) });
     },
     onFertig: ({ ohneHilfe, nurMelden }) => {
       if (nurMelden) {
@@ -198,8 +201,14 @@ async function uebenSeite(id, stufe = 'mittel') {
   const neu = () => {
     aufgabe = tr.neueAufgabe(stufe);
     ansichtSchritte.starte(aufgabe);
-    grafik.zentriere(aufgabe.grafik.mitte.x, aufgabe.grafik.mitte.y);
-    grafik.setze({ funktionen: [{ f: aufgabe.grafik.f, farbe: FARBEN[0] }], kreuze: [], punkte: [] });
+    const gr = aufgabe.grafik;
+    $('.ueben-flaeche').classList.toggle('ohne-grafik', !gr);
+    if (gr) {
+      grafik.einheiten = gr.einheiten || { x: 12, y: 10 };
+      grafik.kam.zoom = 1;
+      grafik.zentriere(gr.mitte?.x || 0, gr.mitte?.y || 0);
+      grafik.setze({ funktionen: gr.funktionen || [{ f: gr.f, farbe: FARBEN[0] }], kreuze: [], punkte: gr.punkte || [] });
+    }
     $('.ueben-schritte').scrollTop = 0;
   };
   $('#neueAufgabe').onclick = neu;

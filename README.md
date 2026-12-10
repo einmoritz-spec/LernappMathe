@@ -2,7 +2,7 @@
 
 Mathe-Lernplattform für das Gymnasium (Klasse 5–12): eigene Mathe-Werkzeuge wie bei GeoGebra und Übungen mit Schritt-für-Schritt-Kontrolle – vom Bruchrechnen bis zur kompletten Kurvendiskussion.
 
-**Stand:** Phase 1 und 2 fertig – Plattform-Gerüst, Mathe-Kern, Grafik-Werkzeug (wie GeoGebra), Trainer „Quadratische Gleichungen“.
+**Stand:** Phase 1 und 2 fertig, Phase 3 in Arbeit – Plattform-Gerüst, Mathe-Kern, Grafik-Werkzeug (wie GeoGebra), Trainer: Quadratische Gleichungen, Parameter erkennen, Wachstum, Ableiten, Nullstellen, Kurvendiskussion.
 
 **Starten:** `index.html` über GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`). Tests: `node tests/alle.js`.
 

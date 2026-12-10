@@ -1,1 +1,1 @@
-import './core.js'; import './quadratisch.js'; import './kurve.js'; import './link.js';
+import './core.js'; import './quadratisch.js'; import './kurve.js'; import './link.js'; import './parameter.js'; import './wachstum.js'; import './ableiten.js'; import './nullstellen.js'; import './kurvendiskussion.js';

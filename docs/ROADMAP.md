@@ -16,16 +16,19 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 
 **Ergebnis:** ein GeoGebra-ähnlicher Funktionsplotter für Klasse 7–12.
 
-## Phase 3 – Analysis-Trainer
-- Nullstellen bestimmen
-- **Komplette Kurvendiskussion**
-- Ableiten Regel für Regel, Tangente/Normale, grafisches Ableiten und Aufleiten
+## Phase 3 – Analysis-Trainer (in Arbeit)
+- ✅ Nullstellen bestimmen
+- ✅ **Komplette Kurvendiskussion**
+- ✅ Ableiten Regel für Regel (inkl. Produktregel), grafisches Ableiten (eigenes Tool „Ableiten“)
+- Tangente/Normale, Aufleiten
 - Extremwert- und Steckbriefaufgaben
 - Stammfunktionen und Flächen
 
 **Ergebnis:** Analysis der Oberstufe vollständig übbar.
 
 ## Phase 4 – Funktionen und Algebra Klasse 7–10
+- ✅ Funktionsklassen: Parameter am Graphen erkennen (quadratisch, kubisch, Wurzel, exponentiell, Sinus, Logarithmus)
+- ✅ Exponentielles Wachstum und Zerfall (Sachaufgaben)
 - Gleichungen lösen (Umformung für Umformung), Gleichungssysteme
 - Lineare, quadratische, Potenz-, Exponential-, Logarithmus-, trigonometrische Funktionen mit Parametern
 - Terme, binomische Formeln, Potenz- und Logarithmengesetze, Prozent- und Zinsrechnung

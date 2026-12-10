@@ -20,6 +20,11 @@ export const jahrgangVon = (klasse) => JAHRGAENGE.find((j) => j.klassen.includes
 // Welche Trainer schon fertig sind
 export const TRAINER = {
   'quadratische-gleichungen': () => import('./trainer/quadratische-gleichungen/index.js'),
+  'parameter-erkennen': () => import('./trainer/parameter-erkennen/index.js'),
+  wachstum: () => import('./trainer/wachstum/index.js'),
+  ableiten: () => import('./trainer/ableiten/index.js'),
+  nullstellen: () => import('./trainer/nullstellen/index.js'),
+  kurvendiskussion: () => import('./trainer/kurvendiskussion/index.js'),
 };
 
 const daten = {};

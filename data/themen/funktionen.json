@@ -71,11 +71,13 @@
    "module": [
     {
      "titel": "Parameter erkennen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "parameter-erkennen"
     },
     {
      "titel": "Wachstum",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "wachstum"
     },
     {
      "titel": "Grafik",
@@ -103,19 +105,23 @@
    "module": [
     {
      "titel": "Ableiten – Regel für Regel",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "ableiten"
     },
     {
      "titel": "Nullstellen bestimmen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "nullstellen"
     },
     {
      "titel": "Kurvendiskussion",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "kurvendiskussion"
     },
     {
      "titel": "Grafisches Ableiten",
-     "art": "trainer"
+     "art": "werkzeug",
+     "href": "https://einmoritz-spec.github.io/Ableiten/"
     },
     {
      "titel": "Tangente und Normale",

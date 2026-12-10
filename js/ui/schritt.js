@@ -154,6 +154,62 @@ export class SchrittAnsicht {
         return { keine: false, werte };
       };
     }
+    if (e.art === 'punkte') {
+      const box = document.createElement('div');
+      box.className = 'menge';
+      const name = e.name || 'P';
+      box.innerHTML = `<div class="punkt-felder"></div>
+        <div class="menge-knoepfe">
+          <button type="button" class="knopf mini" data-m="plus">${icon('plus')}<span>Punkt</span></button>
+          <button type="button" class="knopf mini" data-m="minus">${icon('minus')}</button>
+          <button type="button" class="knopf mini schalter" data-m="keine">keiner</button>
+        </div>`;
+      const felder = box.querySelector('.punkt-felder');
+      const neu = () => {
+        const n = felder.children.length;
+        if (n >= 6) return;
+        const z = document.createElement('div');
+        z.className = 'punkt-zeile';
+        z.innerHTML = `<span class="feld-label">${formel(`${name}_{${n + 1}}\\left(\\right.`)}</span>`;
+        z.append(feld({ name: `x${n}`, platzhalter: 'x', vorschau: false }));
+        z.insertAdjacentHTML('beforeend', `<span class="feld-label">${formel('\\mid')}</span>`);
+        z.append(feld({ name: `y${n}`, platzhalter: 'y', vorschau: false }));
+        z.insertAdjacentHTML('beforeend', `<span class="feld-label">${formel('\\left.\\right)')}</span>`);
+        felder.append(z);
+      };
+      for (let i = 0; i < (e.start ?? 1); i++) neu();
+      box.addEventListener('click', (ev) => {
+        const m = ev.target.closest('[data-m]')?.dataset.m;
+        if (m === 'plus') { neu(); felder.lastElementChild.querySelector('input').focus(); }
+        if (m === 'minus' && felder.children.length > 1) felder.lastElementChild.remove();
+        if (m === 'keine') { box.classList.toggle('leer'); ev.target.closest('[data-m]').classList.toggle('an'); }
+      });
+      ein.append(box);
+      return () => {
+        if (box.classList.contains('leer')) return { keine: true, punkte: [] };
+        const punkte = [...felder.children].map((z) => ({ x: z.querySelectorAll('input')[0].value.trim(), y: z.querySelectorAll('input')[1].value.trim() })).filter((p) => p.x || p.y);
+        if (!punkte.length) { felder.querySelector('input').focus(); return null; }
+        return { keine: false, punkte };
+      };
+    }
+    if (e.art === 'reihen') {
+      const box = document.createElement('div');
+      box.className = 'reihen';
+      const wahl = {};
+      box.innerHTML = e.reihen.map((r, i) => `<div class="reihe"><span class="reihe-label">${mitFormeln(r.label)}</span>
+        <div class="reihe-knoepfe">${r.optionen.map((o) => `<button type="button" data-r="${i}" data-v="${o.id}">${mitFormeln(o.text)}</button>`).join('')}</div></div>`).join('');
+      box.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-r]');
+        if (!b || !li.classList.contains('aktiv')) return;
+        wahl[b.dataset.r] = b.dataset.v;
+        box.querySelectorAll(`[data-r="${b.dataset.r}"]`).forEach((x) => x.classList.toggle('gewaehlt', x === b));
+      });
+      ein.append(box);
+      return () => {
+        if (Object.keys(wahl).length < e.reihen.length) return null;
+        return { ...wahl };
+      };
+    }
     return () => null;
   }
 
