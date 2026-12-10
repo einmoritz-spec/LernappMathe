@@ -58,7 +58,8 @@
     },
     {
      "titel": "Parabeln",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "parabeln"
     },
     {
      "titel": "Grafik",

@@ -31,6 +31,7 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - ✅ Gleichungen lösen – Umformung für Umformung (freie Eingabe jeder Zeile)
 - ✅ Potenzgesetze, Logarithmen, Exponentialgleichungen
 - ✅ Terme umformen, binomische Formeln (auch rückwärts), Prozent und Zinsen
+- ✅ Rationale Zahlen, Wurzeln, Bruchterme, Parabeln (Scheitelpunktform, quadratische Ergänzung)
 - ✅ Lineare Funktionen: Steigung ablesen (Steigungsdreieck), Geradengleichung (auch parallel/senkrecht), Schnittpunkt
 - ✅ Funktionsklassen: Parameter am Graphen erkennen (quadratisch, kubisch, Wurzel, exponentiell, Sinus, Logarithmus)
 - ✅ Exponentielles Wachstum und Zerfall (Sachaufgaben)
@@ -42,11 +43,13 @@ Jede Phase endet mit etwas, das sofort nutzbar ist.
 - Werkzeug Geometrie (Konstruktionen, Abbildungen, Messen)
 - ✅ Trainer Trigonometrie (rechtwinklig, Sinus- und Kosinussatz) mit Dreiecksskizze
 - ✅ Pythagoras (mit Skizze und Sachaufgaben), Körperberechnung
-- offen: Winkel, Dreiecke und Vierecke, Kreis, Strahlensätze
+- ✅ Kreis, Strahlensätze (mit Skizze)
+- offen: Klasse 5/6 (Winkel, Dreiecke und Vierecke, Abbildungen)
 
 ## Phase 6 – Daten und Zufall
 - Werkzeuge Statistik und Wahrscheinlichkeit (Simulationen, Verteilungen)
 - ✅ Trainer: Vierfeldertafel und Baumdiagramm (bedingte Wahrscheinlichkeit, Unabhängigkeit), Erwartungswert, Binomialverteilung (mit Säulendiagramm)
+- ✅ Laplace, Baumdiagramm (mit Baum), Boxplot und Kenngrößen
 - offen: Normalverteilung, Intervalle, Werkzeug Wahrscheinlichkeit
 
 ## Phase 7 – Analytische Geometrie

@@ -30,7 +30,8 @@
    "module": [
     {
      "titel": "Laplace",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "laplace"
     },
     {
      "titel": "Wahrscheinlichkeit",
@@ -46,7 +47,8 @@
    "module": [
     {
      "titel": "Baumdiagramm",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "baumdiagramm"
     }
    ]
   },
@@ -58,7 +60,8 @@
    "module": [
     {
      "titel": "Boxplot",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "boxplot"
     },
     {
      "titel": "Statistik",

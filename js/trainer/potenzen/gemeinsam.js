@@ -69,7 +69,9 @@ export function formTeil({ tex, soll, vars = ['x'], form = 'summe', tipps = [], 
         for (const f of falsch) if (termGleich(e, f.term, vars)) return { ok: false, hinweis: f.hinweis };
         return { ok: false, hinweis: tipps[0] || 'Noch nicht richtig.' };
       }
-      if (form === 'summe') {
+      if (form === 'bruch') {
+        if ((e.match(/\//g) || []).length > 1) return { ok: false, hinweis: 'Richtig – fasse alles auf einen gemeinsamen Bruchstrich zusammen.' };
+      } else if (form === 'summe') {
         if (/[()]/.test(e)) return { ok: false, hinweis: 'Richtig – jetzt noch die Klammern auflösen.' };
         const zuViel = vars.find((v) => zaehle(e, v) > zaehle(soll, v));
         if (zuViel) return { ok: false, hinweis: `Richtig – fasse die Terme mit \\(${zuViel}\\) noch zusammen.` };

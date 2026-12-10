@@ -99,11 +99,13 @@
    "module": [
     {
      "titel": "Rechnen mit rationalen Zahlen",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "rationale"
     },
     {
      "titel": "Wurzeln",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "wurzeln"
     }
    ]
   },
@@ -138,7 +140,8 @@
     },
     {
      "titel": "Bruchterme",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "bruchterme"
     }
    ]
   },

@@ -51,6 +51,15 @@ export const TRAINER = {
   schnittpunkt: () => import('./trainer/schnittpunkt/index.js'),
   pythagoras: () => import('./trainer/pythagoras/index.js'),
   koerper: () => import('./trainer/koerper/index.js'),
+  rationale: () => import('./trainer/rationale/index.js'),
+  wurzeln: () => import('./trainer/wurzeln/index.js'),
+  bruchterme: () => import('./trainer/bruchterme/index.js'),
+  kreis: () => import('./trainer/kreis/index.js'),
+  laplace: () => import('./trainer/laplace/index.js'),
+  baumdiagramm: () => import('./trainer/baumdiagramm/index.js'),
+  strahlensaetze: () => import('./trainer/strahlensaetze/index.js'),
+  parabeln: () => import('./trainer/parabeln/index.js'),
+  boxplot: () => import('./trainer/boxplot/index.js'),
 };
 
 const daten = {};

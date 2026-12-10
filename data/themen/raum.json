@@ -70,7 +70,8 @@
    "module": [
     {
      "titel": "Kreis",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "kreis"
     }
    ]
   },
@@ -99,7 +100,8 @@
    "module": [
     {
      "titel": "Strahlensätze",
-     "art": "trainer"
+     "art": "trainer",
+     "id": "strahlensaetze"
     }
    ]
   },
