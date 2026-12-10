@@ -73,6 +73,10 @@
           "id": "text-quadratisch"
         },
         {
+          "titel": "Gleichungsrechner",
+          "art": "werkzeug"
+        },
+        {
           "titel": "Grafik",
           "art": "werkzeug"
         }

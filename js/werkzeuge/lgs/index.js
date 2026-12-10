@@ -97,32 +97,32 @@ export function gauss(M0) {
 
 export function lgsWerkzeug(huelle, { speicher, sichern }) {
   let z = speicher.lgsZustand || { n: 3, werte: BEISPIEL[3] };
-  huelle.innerHTML = `<section class="lgs">
-    <div class="lgs-eingabe">
-      <div class="lgs-kopf"><h1>LGS-Rechner</h1>
+  huelle.innerHTML = `<section class="rw">
+    <div class="rw-eingabe">
+      <div class="rw-kopf"><h1>LGS-Rechner</h1>
         <div class="segment" id="lgsN"><button data-n="2">2 × 2</button><button data-n="3">3 × 3</button></div>
         <button class="ul-knopf" id="lgsBsp">${icon('zufall')}<span>Beispiel</span></button>
         <button class="ul-knopf" id="lgsLeer">${icon('reset')}<span>Leeren</span></button>
       </div>
-      <div class="lgs-gleichungen" id="lgsFelder"></div>
-      <p class="lgs-hinweis">Brüche als 2/3, Dezimalzahlen mit Komma. Leere Felder zählen als 0.</p>
+      <div class="rw-gleichungen" id="lgsFelder"></div>
+      <p class="rw-hinweis">Brüche als 2/3, Dezimalzahlen mit Komma. Leere Felder zählen als 0.</p>
     </div>
-    <div class="lgs-weg" id="lgsWeg"></div>
+    <div class="rw-weg" id="lgsWeg"></div>
   </section>`;
   const felder = huelle.querySelector('#lgsFelder'), weg = huelle.querySelector('#lgsWeg');
   const baue = () => {
     huelle.querySelectorAll('#lgsN button').forEach((b) => b.classList.toggle('aktiv', +b.dataset.n === z.n));
-    felder.innerHTML = z.werte.map((r, i) => `<div class="lgs-zeile"><span class="lgs-nr">${['I', 'II', 'III'][i]}</span>${r.slice(0, z.n).map((v, j) => `${j ? '<span class="lgs-op">+</span>' : ''}<input data-i="${i}" data-j="${j}" value="${v}" inputmode="decimal" autocomplete="off"><span class="lgs-var">${VAR[j]}</span>`).join('')}<span class="lgs-op">=</span><input data-i="${i}" data-j="${z.n}" value="${r[z.n]}" inputmode="decimal" autocomplete="off"></div>`).join('');
+    felder.innerHTML = z.werte.map((r, i) => `<div class="rw-zeile"><span class="rw-nr">${['I', 'II', 'III'][i]}</span>${r.slice(0, z.n).map((v, j) => `${j ? '<span class="rw-op">+</span>' : ''}<input data-i="${i}" data-j="${j}" value="${v}" inputmode="decimal" autocomplete="off"><span class="rw-var">${VAR[j]}</span>`).join('')}<span class="rw-op">=</span><input data-i="${i}" data-j="${z.n}" value="${r[z.n]}" inputmode="decimal" autocomplete="off"></div>`).join('');
     rechne();
   };
   const rechne = () => {
     const M = z.werte.map((r) => r.map(lies));
     felder.querySelectorAll('input').forEach((el) => el.classList.toggle('fehler', !lies(el.value)));
-    if (M.some((r) => r.some((b) => !b))) { weg.innerHTML = '<p class="lgs-leer">Bitte nur Zahlen eingeben.</p>'; return; }
-    if (M.every((r) => r.every((b) => b.null))) { weg.innerHTML = '<p class="lgs-leer">Gib die Koeffizienten ein.</p>'; return; }
+    if (M.some((r) => r.some((b) => !b))) { weg.innerHTML = '<p class="rw-leer">Bitte nur Zahlen eingeben.</p>'; return; }
+    if (M.every((r) => r.every((b) => b.null))) { weg.innerHTML = '<p class="rw-leer">Gib die Koeffizienten ein.</p>'; return; }
     const r = gauss(M);
-    weg.innerHTML = `<ol class="lgs-schritte">${r.schritte.map((s, i) => `<li><div class="lgs-s-kopf"><span class="schritt-nr">${i + 1}</span><b>${s.titel}</b></div>${s.text ? `<p>${s.text}</p>` : ''}<div class="lgs-tex">${formel(s.tex, { block: true })}</div></li>`).join('')}</ol>
-      <div class="lgs-ergebnis ${r.art}"><span>${r.art === 'eindeutig' ? 'Genau eine Lösung' : r.art === 'keine' ? 'Keine Lösung' : 'Unendlich viele Lösungen'}</span>${formel(r.tex, { block: true })}</div>`;
+    weg.innerHTML = `<ol class="rw-schritte">${r.schritte.map((s, i) => `<li><div class="rw-s-kopf"><span class="schritt-nr">${i + 1}</span><b>${s.titel}</b></div>${s.text ? `<p>${s.text}</p>` : ''}<div class="rw-tex">${formel(s.tex, { block: true })}</div></li>`).join('')}</ol>
+      <div class="rw-ergebnis ${r.art}"><span>${r.art === 'eindeutig' ? 'Genau eine Lösung' : r.art === 'keine' ? 'Keine Lösung' : 'Unendlich viele Lösungen'}</span>${formel(r.tex, { block: true })}</div>`;
     speicher.lgsZustand = z; sichern();
   };
   felder.addEventListener('input', (e) => { const el = e.target; if (!el.dataset.i) return; z.werte[+el.dataset.i][+el.dataset.j] = el.value; rechne(); });

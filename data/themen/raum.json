@@ -141,6 +141,10 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-trigonometrie"
+        },
+        {
+          "titel": "Dreiecksrechner",
+          "art": "werkzeug"
         }
       ]
     },

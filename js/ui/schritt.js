@@ -73,11 +73,14 @@ export class SchrittAnsicht {
     aktiv?._aufdecken?.();
   }
 
-  // Erklärung eines Schritts: Vorgehen (alle Tipps) und Ergebnis
-  erklaerBlock(s, mitErgebnis) {
+  // Erklärung eines Schritts. „Erklären“ (während des Rechnens) wiederholt nie die Tipps, sondern erklärt das Verfahren;
+  // „Warum?“ (gelöster Schritt) zeigt zusätzlich das Vorgehen aus den Tipps.
+  erklaerBlock(s, mitErgebnis, aktiv = false) {
     const teile = [];
     if (s.erklaerung) teile.push(`<p>${mitFormeln(s.erklaerung)}</p>`);
-    if (s.tipps?.length) teile.push(`<ol>${s.tipps.map((t) => `<li>${mitFormeln(t)}</li>`).join('')}</ol>`);
+    if (!aktiv && s.tipps?.length) teile.push(`<ol>${s.tipps.map((t) => `<li>${mitFormeln(t)}</li>`).join('')}</ol>`);
+    const e = this.erklaerung;
+    if (e && !s.erklaerung && (aktiv || !s.tipps?.length)) teile.push(`<div class="erklaer-thema"><span>So geht’s</span><ul>${e.punkte.map((q) => `<li>${mitFormeln(q)}</li>`).join('')}</ul>${e.beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(e.beispiel)}</div>` : ''}</div>`);
     if (mitErgebnis) teile.push(`<div class="erklaer-ergebnis"><span>Ergebnis</span>${mitFormeln(s.loesung)}</div>`);
     return `<div class="erklaer-block"><div class="erklaer-frage">${mitFormeln(s.frage || '')}</div>${teile.join('') || '<p>Direkt aus der Aufgabe.</p>'}</div>`;
   }
@@ -184,7 +187,7 @@ export class SchrittAnsicht {
       }
       if (a === 'erklaeren') {
         const box = li.querySelector('.schritt-erklaerung');
-        if (box.hidden) { box.innerHTML = this.erklaerBlock({ ...s, frage: '' }, false); this.ctx.tipps += tippNr < (s.tipps?.length || 0) ? 1 : 0; this.ps(s).erklaert = true; this.melde(); }
+        if (box.hidden) { box.innerHTML = this.erklaerBlock({ ...s, frage: '' }, false, true); this.ctx.tipps += tippNr < (s.tipps?.length || 0) ? 1 : 0; this.ps(s).erklaert = true; this.melde(); }
         box.hidden = !box.hidden;
       }
       if (a === 'loesung') aufdecken();

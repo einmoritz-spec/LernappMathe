@@ -285,11 +285,21 @@ async function verlaufSeite() {
 }
 
 // ---------- Bereichs- und Themenseiten ----------
+// Rechner-Werkzeuge: Routenname → Modul (lazy)
+const RECHNER = {
+  lgs: () => import('./werkzeuge/lgs/index.js').then((m) => m.lgsWerkzeug),
+  quadratisch: () => import('./werkzeuge/quadratisch/index.js').then((m) => m.quadratischWerkzeug),
+  dreieck: () => import('./werkzeuge/dreieck/index.js').then((m) => m.dreieckWerkzeug),
+  binomial: () => import('./werkzeuge/binomial/index.js').then((m) => m.binomialWerkzeug),
+};
 const WERKZEUGE = {
   Grafik: { href: '#/werkzeug/grafik', icon: 'grafik', text: 'Grafik' },
   '3D': { href: '#/werkzeug/3d', icon: 'raum3d', text: '3D' },
   'Grafisches Ableiten': { href: '#/werkzeug/ableiten', icon: 'tangent', text: 'Grafisches Ableiten' },
   'LGS-Rechner': { href: '#/werkzeug/lgs', icon: 'rechner', text: 'LGS-Rechner' },
+  'Gleichungsrechner': { href: '#/werkzeug/quadratisch', icon: 'rechner', text: 'Gleichungsrechner' },
+  'Dreiecksrechner': { href: '#/werkzeug/dreieck', icon: 'rechner', text: 'Dreiecksrechner' },
+  'Binomial-Rechner': { href: '#/werkzeug/binomial', icon: 'rechner', text: 'Binomial-Rechner' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
 const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter(Boolean);
@@ -509,7 +519,7 @@ function leseRoute() {
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
-  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : (teile[1] || '').startsWith('lgs') ? 'lgs' : 'grafik' };
+  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
   return { seite: 'start' };
 }
 
@@ -535,7 +545,7 @@ async function zeige() {
   werkzeugBetreten(r.seite);
   if (r.seite === 'grafik') await grafikSeite();
   if (r.seite === 'raum') await raumSeite();
-  if (r.seite === 'lgs') { const { lgsWerkzeug } = await import('./werkzeuge/lgs/index.js'); aufraeumen = lgsWerkzeug(ansicht, { speicher, sichern }); }
+  if (r.seite === 'rechner') { const start = await RECHNER[r.rechner](); aufraeumen = start(ansicht, { speicher, sichern }); }
   if (r.seite === 'ableiten') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/ableiten/index.html" title="Grafisches Ableiten" allow="fullscreen"></iframe>';
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);

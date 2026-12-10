@@ -169,6 +169,10 @@
 .erklaer-block ol { margin: 4px 0 0; padding-left: 20px; }
 .erklaer-block li + li { margin-top: 4px; }
 .erklaer-block p { margin: 0 0 4px; }
+.erklaer-thema > span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); margin-bottom: 4px; }
+.erklaer-thema ul { margin: 0; padding-left: 18px; }
+.erklaer-thema li + li { margin-top: 4px; }
+.erklaer-thema .erklaer-beispiel { background: #fff; }
 .erklaer-frage:empty { display: none; }
 .erklaer-frage { color: var(--grau); font-size: 13px; margin-bottom: 4px; }
 .erklaer-ergebnis > span:first-child, .erklaer-beispiel > span:first-child { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); margin-bottom: 2px; }
