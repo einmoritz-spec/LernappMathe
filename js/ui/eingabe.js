@@ -15,14 +15,37 @@ const SYMBOLE = [
   { z: ')', t: ')', ein: ')' },
 ];
 
-let leiste = null, aktiv = null;
+// Satz für Gleichungsfelder (Löser): alles, was die Handytastatur schlecht liefert
+export const GLEICHUNG_SYMBOLE = [
+  { z: 'x', t: 'x', ein: 'x' },
+  { z: '²', t: 'x^{2}', ein: '^2' },
+  { z: '^', t: 'x^{n}', ein: '^' },
+  { z: '/', t: '\\tfrac{a}{b}', ein: '/' },
+  { z: '√', t: '\\sqrt{\\,}', ein: 'sqrt(' },
+  { z: '(', t: '(', ein: '(' },
+  { z: ')', t: ')', ein: ')' },
+  { z: '=', t: '=', ein: ' = ' },
+  { z: ';', t: ';', ein: '; ' },
+  { z: 'π', t: '\\pi', ein: 'pi' },
+];
 
-function symbolleiste() {
-  if (leiste) return leiste;
-  leiste = document.createElement('div');
-  leiste.className = 'symbolleiste';
-  leiste.innerHTML = SYMBOLE.map((s) => `<button type="button" data-ein="${s.ein}" tabindex="-1">${formel(s.t)}</button>`).join('');
-  leiste.addEventListener('pointerdown', (e) => {
+let leiste = null, aktiv = null, satzNr = null;
+
+function symbolleiste(satz = SYMBOLE) {
+  if (!leiste) {
+    leiste = document.createElement('div');
+    leiste.className = 'symbolleiste';
+    leiste.addEventListener('pointerdown', klick);
+    document.body.append(leiste);
+  }
+  if (satzNr !== satz) {
+    satzNr = satz;
+    leiste.innerHTML = satz.map((s) => `<button type="button" data-ein="${s.ein}" tabindex="-1">${formel(s.t)}</button>`).join('');
+  }
+  return leiste;
+}
+function klick(e) {
+  {
     const b = e.target.closest('[data-ein]');
     if (!b || !aktiv) return;
     e.preventDefault();
@@ -31,9 +54,14 @@ function symbolleiste() {
     aktiv.value = value.slice(0, a) + ein + value.slice(z);
     aktiv.setSelectionRange(a + ein.length, a + ein.length);
     aktiv.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  document.body.append(leiste);
-  return leiste;
+  }
+}
+
+// Symbolleiste an ein beliebiges Eingabefeld hängen (nur Touchgeräte)
+export function symbolleisteFuer(input, satz = SYMBOLE) {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  input.addEventListener('focus', () => { aktiv = input; symbolleiste(satz).classList.add('an'); });
+  input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input && document.activeElement?.tagName !== 'INPUT') leiste?.classList.remove('an'); }, 60));
 }
 
 // Ein Feld: <label> = <input> [Vorschau]
@@ -60,9 +88,6 @@ export function feld({ name, label = '', nach = '', platzhalter = '', breit = fa
       vs.innerHTML = '';
     }
   });
-  if (matchMedia('(pointer: coarse)').matches) {
-    input.addEventListener('focus', () => { aktiv = input; symbolleiste().classList.add('an'); });
-    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) { leiste?.classList.remove('an'); } }, 50));
-  }
+  symbolleisteFuer(input);
   return el;
 }

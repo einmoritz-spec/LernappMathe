@@ -1,11 +1,13 @@
 // „Selbst versuchen“: Der Schüler schreibt den nächsten Schritt, die App prüft, ob er gleichwertig ist.
 
-import { einlesen, alsPoly, ausPoly, polyTex, tex, echteVariablen, wertZahl, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { einlesen, alsPoly, ausPoly, polyTex, tex, echteVariablen, nennerMitVariable, wertZahl, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
 import { mitWarum, warumVon } from './warum.js';
 import { Bruch } from '../../core/bruch.js';
 import { texZuEingabe } from '../../core/texzueingabe.js';
-import { loeseGleichung } from './gleichung.js';
+import { loeseGleichung, standardZiel } from './gleichung.js';
 import { vereinfache } from './vereinfachen.js';
+import { vereinfacheBruchterm } from './bruchterm.js';
+import { diagnose } from './fehler.js';
 
 const fast = (a, b) => Math.abs(a - b) < 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
 const ohneKl = (k) => (k.t === 'kl' ? ohneKl(k.a) : k);
@@ -80,8 +82,13 @@ export function pruefe(aufgabe, vorher, eingabe, opt = {}) {
   try {
     baeume = stuecke.map((t, i) => { const k = art === 'ungleichung' ? kette(t) : null; if (k) { ketten[i] = k; return k[0]; } return einlesen(t); });
   } catch (e) { return { ok: false, meldung: e.message }; }
-  const fremd = baeume.flatMap((b) => echteVariablen(b)).filter((x) => !echteVariablen(A).includes(x));
-  if (fremd.length) return { ok: false, meldung: `Bleib bei \\(${echteVariablen(A).join(', ')}\\) – eine neue Variable \\(${fremd[0]}\\) (Substitution) kann ich hier nicht prüfen.` };
+  const fremd = [...new Set(baeume.flatMap((b) => echteVariablen(b)).filter((x) => !echteVariablen(A).includes(x)))];
+  if (fremd.length) {
+    const r = substitution(A, baeume, fremd, opt, art, eingabe);
+    if (r) return r;
+    return { ok: false, meldung: `Bleib bei \\(${echteVariablen(A).join(', ')}\\) – eine neue Variable \\(${fremd[0]}\\) kann ich hier nur als Substitution prüfen, z. B. \\(z = ${echteVariablen(A)[0]}^2\\).` };
+  }
+  if (art === 'gleichung' && echteVariablen(A).length >= 2) return pruefeFormel(A, baeume, opt);
   if (art === 'term') {
     if (baeume.length > 1 || baeume[0].t === 'gl') return { ok: false, meldung: 'Hier ist ein Term gesucht – ohne Gleichheitszeichen.' };
     const B = baeume[0];
@@ -99,6 +106,12 @@ export function pruefe(aufgabe, vorher, eingabe, opt = {}) {
       return { ok: false, meldung: `Der Term hat einen anderen Wert als vorher.${zusatz}` };
     }
     let fertig = false;
+    if (!(pa && pb) && nennerMitVariable(A).length) {
+      try {
+        const ref = vereinfacheBruchterm(A).tex.split('=').map((x) => x.replace(/\s/g, ''));
+        fertig = ref.includes(tex(B).replace(/\s/g, ''));
+      } catch { fertig = false; }
+    }
     if (pa && pb) { const ziel = tex(ausPoly(pa)); fertig = tex(B) === ziel || (tex(B).replace(/\s/g, '').length <= ziel.replace(/\s/g, '').length && !/\\left\(/.test(tex(B)) && pb.terme.length === pa.terme.length); }
     return { ok: true, fertig, meldung: fertig ? 'Fertig vereinfacht!' : 'Richtig umgeformt.' };
   }
@@ -140,16 +153,106 @@ export function pruefe(aufgabe, vorher, eingabe, opt = {}) {
   }
   if (!gleicheMenge(soll, ist)) {
     let m = 'Diese Gleichung hat andere Lösungen als die Zeile davor – im letzten Schritt steckt ein Fehler.';
+    const dg = baeume.length === 1 && teile(vorher).length === 1 ? diagnose(vorher, eingabe) : null;
     const s = soll.werte, i2 = ist.werte;
     if (s.length === 1 && i2.length === 1 && fast(s[0], -i2[0])) m = 'Fast! Die Lösung hat aber das falsche Vorzeichen. Beim Bringen auf die andere Seite dreht sich das Vorzeichen um.';
     else if (i2.length > s.length && s.every((x) => i2.some((y) => fast(x, y)))) m = 'Deine Gleichung hat zusätzliche Lösungen. Das passiert z. B. beim Quadrieren – war das eine Äquivalenzumformung?';
     else if (i2.length < s.length && i2.every((x) => s.some((y) => fast(x, y)))) m = 'Dabei sind Lösungen verloren gegangen. Hast du durch einen Term mit der Variablen geteilt? Besser ausklammern.';
     else if (soll.art === 'unendlich' || ist.art === 'unendlich') m = 'Die Anzahl der Lösungen stimmt nicht mehr überein.';
+    if (dg) m = dg;
     return { ok: false, meldung: m };
   }
   const fertig = loesungsform && (soll.art !== 'eindeutig' || baeume.length === soll.werte.length);
   return { ok: true, fertig, meldung: fertig ? (soll.art === 'unendlich' ? 'Geschafft – die Aussage ist immer wahr, jede Zahl ist Lösung!' : soll.art === 'keine' ? 'Geschafft – die Aussage ist falsch, es gibt keine Lösung!' : 'Geschafft – alle Lösungen stimmen!') : 'Richtig umgeformt.' };
 }
+
+// ---------- Substitution (z. B. z = x²) ----------
+const nurVar = (b, s) => echteVariablen(b).every((x) => x === s);
+function substitution(A, baeume, fremd, opt, art, eingabe) {
+  if (art !== 'gleichung' || fremd.length !== 1 || baeume.some((b) => b.t !== 'gl' || b.rel)) return null;
+  const s = fremd[0], v = echteVariablen(A)[0], sub = opt.subst;
+  // Festlegung  z = g(x)
+  if (baeume.length === 1) {
+    const b = baeume[0], l = ohneKl(b.l), r = ohneKl(b.r);
+    const def = l.t === 'v' && l.n === s && echteVariablen(r).length && echteVariablen(r).every((x) => x === v) ? r : r.t === 'v' && r.n === s && echteVariablen(l).length && echteVariablen(l).every((x) => x === v) ? l : null;
+    if (def) return { ok: true, fertig: false, subst: { n: s, defText: eingabe.split('=')[def === r ? 1 : 0].trim(), letzte: null }, meldung: `Substitution festgelegt. Schreibe jetzt die ganze Gleichung mit \\(${s}\\) statt \\(${tex(def)}\\) auf.` };
+  }
+  if (!sub || sub.n !== s) return { ok: false, meldung: `Lege zuerst fest, was \\(${s}\\) sein soll, z. B. \\(${s} = ${v}^2\\).` };
+  if (baeume.some((b) => !nurVar(b, s))) return { ok: false, meldung: `Schreibe die Gleichung nur mit \\(${s}\\) – ohne \\(${v}\\).` };
+  const g = (() => { try { return einlesen(sub.defText); } catch { return null; } })();
+  const grad = opt.winkel === 'grad';
+  if (!sub.letzte) {
+    if (baeume.length > 1 || !g) return { ok: false, meldung: 'Schreibe zuerst die Gleichung mit der neuen Variablen auf.' };
+    const b = baeume[0];
+    const paare = [0.37, 1.21, -0.83, 1.9, -1.4, 0.55, 2.3].map((x) => {
+      const dA = wertZahl(A.l, { [v]: x, __grad: grad }) - wertZahl(A.r, { [v]: x, __grad: grad });
+      const z = wertZahl(g, { [v]: x, __grad: grad });
+      const dE = wertZahl(b.l, { [s]: z, __grad: grad }) - wertZahl(b.r, { [s]: z, __grad: grad });
+      return [dA, dE];
+    });
+    const [a0, e0] = paare.find(([a]) => Math.abs(a) > 1e-9) || [0, 0];
+    const passt = Number.isFinite(a0) && Math.abs(e0) > 1e-12 && paare.every(([a, e]) => Number.isFinite(a) && Number.isFinite(e) && fast(a * e0, e * a0));
+    if (!passt) return { ok: false, meldung: `Diese Gleichung passt nicht zur Aufgabe. Ersetze überall \\(${tex(g)}\\) durch \\(${s}\\) und lass den Rest unverändert.` };
+    return { ok: true, fertig: false, subst: sub, neuLetzte: true, meldung: 'Richtig substituiert.' };
+  }
+  // spätere Schritte in z: Lösungsmenge gegen die vorige Zeile in z vergleichen
+  let soll, ist;
+  try { soll = menge(einlesen(sub.letzte), opt); ist = baeume.map((b) => menge(b, opt)); } catch (e) { return { ok: false, meldung: `Das kann ich nicht prüfen: ${e.message}` }; }
+  const werte = [...new Set(ist.flatMap((m) => m.werte))].sort((a, b) => a - b).filter((x, i, l) => i === 0 || !fast(x, l[i - 1]));
+  const imen = { art: ist.some((m) => m.art === 'unendlich') ? 'unendlich' : werte.length ? 'eindeutig' : 'keine', werte };
+  if (!gleicheMenge(soll, imen)) {
+    const dg = baeume.length === 1 ? diagnose(sub.letzte, eingabe) : null;
+    return { ok: false, meldung: dg || `Diese Gleichung hat andere Lösungen als die Zeile davor (in \\(${s}\\)).` };
+  }
+  return { ok: true, fertig: false, neuLetzte: true, subst: sub, meldung: `Richtig. Vergiss am Ende die Rücksubstitution nicht: \\(${s}\\) wieder durch \\(${tex(g)}\\) ersetzen.` };
+}
+
+// ---------- Formeln umstellen: gleichwertig, wenn die Lösungen nach der Zielvariablen übereinstimmen ----------
+function wurzelnNach(baum, nach, env, grad) {
+  const f = (t) => { try { return wertZahl(baum.l, { ...env, [nach]: t, __grad: grad }) - wertZahl(baum.r, { ...env, [nach]: t, __grad: grad }); } catch { return NaN; } };
+  const r = [];
+  let a = -12, fa = f(a);
+  for (let i = 1; i <= 480; i++) {
+    const b = -12 + i * 0.05, fb = f(b);
+    if (Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0) {
+      let lo = a, hi = b, flo = fa;
+      for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2, fm = f(m); if (flo * fm <= 0) hi = m; else { lo = m; flo = fm; } }
+      const x = (lo + hi) / 2;
+      if (Math.abs(f(x)) < 1e-4 * (1 + Math.abs(fa) + Math.abs(fb))) r.push(x);
+    } else if (Number.isFinite(fa) && Math.abs(fa) < 1e-12) r.push(a);
+    a = b; fa = fb;
+  }
+  return r;
+}
+function pruefeFormel(A, baeume, opt) {
+  if (baeume.length !== 1 || baeume[0].t !== 'gl' || baeume[0].rel) return { ok: false, meldung: 'Schreibe eine Gleichung, z. B. r^2 = A/pi.' };
+  const B = baeume[0], vars = echteVariablen(A);
+  const nach = opt.nach && vars.includes(opt.nach) ? opt.nach : standardZiel(A);
+  if (echteVariablen(B).some((x) => !vars.includes(x))) return { ok: false, meldung: 'Es sind nur die Variablen der Formel erlaubt.' };
+  const grad = opt.winkel === 'grad';
+  const andere = vars.filter((x) => x !== nach);
+  const env = (k) => Object.fromEntries(andere.map((x, i) => [x, 0.7 + ((k * 7 + i * 3) % 11) * 0.31]));
+  let proben = 0;
+  for (let k = 0; k < 9; k++) {
+    const e = env(k);
+    const wa = wurzelnNach(A, nach, e, grad), wb = wurzelnNach(B, nach, e, grad);
+    proben += wa.length + wb.length;
+    const dB = (t) => wertZahl(B.l, { ...e, [nach]: t, __grad: grad }) - wertZahl(B.r, { ...e, [nach]: t, __grad: grad });
+    const dA = (t) => wertZahl(A.l, { ...e, [nach]: t, __grad: grad }) - wertZahl(A.r, { ...e, [nach]: t, __grad: grad });
+    const skala = (g, t) => 1e-5 * (1 + Math.abs(wertZahl(g.l, { ...e, [nach]: t, __grad: grad })) + Math.abs(wertZahl(g.r, { ...e, [nach]: t, __grad: grad })));
+    if (wb.some((t) => !(Math.abs(dA(t)) < skala(A, t)))) return { ok: false, meldung: 'Diese Gleichung hat andere Lösungen als die Zeile davor – im letzten Schritt steckt ein Fehler.' };
+    if (wa.length && !wb.length) return { ok: false, meldung: 'Dabei sind Lösungen verloren gegangen oder verändert worden – prüfe die Umformung.' };
+  }
+  if (!proben) return { ok: false, meldung: 'Das kann ich bei dieser Formel nicht prüfen.' };
+  const l = ohneKl(B.l), r = ohneKl(B.r);
+  const fertig = (l.t === 'v' && l.n === nach && !echteVariablen(r).includes(nach)) || (r.t === 'v' && r.n === nach && !echteVariablen(l).includes(nach));
+  return { ok: true, fertig, meldung: fertig ? `Geschafft – \\(${nach}\\) steht allein!` : 'Richtig umgeformt.' };
+}
+
+// Fertige Lösungen als Eingabetext prüfen (für die geführte pq-Formel)
+export function endePruefen(aufgabe, text, opt) { try { return pruefe(aufgabe, aufgabe, text, opt); } catch (e) { return { ok: false, meldung: e.message }; } }
+export function endeEingabe(aufgabe, opt) { const n = endLoesung(aufgabe, aufgabe, opt, null); return n?.eingabe || ''; }
+
 const fmt = (x) => (Number.isInteger(x) ? String(x).replace('-', '-') : String(Math.round(x * 1000) / 1000).replace('.', '{,}'));
 
 // Kandidaten für eine eingebbare Form eines Musterschritts
@@ -228,7 +331,7 @@ export function naechsterSchritt(text, opt = {}, aufgabe = null) {
   if (teileT.length === 1) {
     const B = einlesen(teileT[0]);
     aktuellTex = tex(B);
-    if (B.t !== 'gl') schritte = vereinfache(B).schritte;
+    if (B.t !== 'gl') schritte = nennerMitVariable(B).length ? vereinfacheBruchterm(B).schritte.slice(1) : vereinfache(B).schritte;
     else { r = loeseGleichung(B, { ...opt, bereich: 'intervall' }); schritte = r.schritte.slice(1); }
   } else if (aufgabe) {
     // mehrere Teilgleichungen: jede einzeln weiterführen

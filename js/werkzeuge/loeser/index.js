@@ -11,7 +11,10 @@ import { faktorisiere, polynomdivision, horner } from '../terme/index.js';
 import { MERK } from './merk.js';
 import { BEISPIELE } from './beispiele.js';
 import { graphHtml } from './graph.js';
-import { pruefe, naechsterSchritt, umformung } from './versuch.js';
+import { pruefe, naechsterSchritt, umformung, endePruefen, endeEingabe } from './versuch.js';
+import { neueAufgabe, TYPEN as UEB_TYPEN } from './aufgaben.js';
+import { pqInfo, pqFrage, pqTipp, pqPruefe, pqZeile, pqLoesungWerte, PQ_STUFEN } from './pqversuch.js';
+import { symbolleisteFuer, GLEICHUNG_SYMBOLE } from '../../ui/eingabe.js';
 import { mitWarum } from './warum.js';
 import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
@@ -113,6 +116,29 @@ function probeHtml(probe, v) {
     <b>${p.ok ? '✓ Beide Seiten stimmen überein.' : '✗ Die Seiten sind verschieden.'}</b></div>`).join('')}</div>`;
 }
 
+
+// Substitution z = x² → Gleichung mit z (nur für Gleichungen mit Potenzen von x²)
+const substText = (aufgabe, defText, s) => {
+  try {
+    const A = einlesen(aufgabe), d = einlesen(defText), v = echteVariablen(A)[0];
+    const dp = alsPoly(d);
+    if (!dp || dp.terme.length !== 1 || dp.terme[0].c.z !== 1 || dp.terme[0].c.n !== 1) return null;
+    const m = dp.terme[0].e[v]; if (!m || m < 2) return null;
+    const P = alsPoly(A.l).sub(alsPoly(A.r));
+    const k = {};
+    for (const t of P.terme) { const pw = t.e[v] || 0; if (pw % m) return null; k[pw / m] = t.c; }
+    let out = '';
+    Object.keys(k).map(Number).sort((a, b) => b - a).forEach((e) => {
+      const c = k[e]; if (c.null) return;
+      const a = c.abs(), sg = c.vz < 0 ? '-' : '+';
+      const zahl = a.ganz ? (a.z === 1 && e ? '' : String(a.z)) : `(${a.z}/${a.n})`;
+      const kern = e === 0 ? (a.ganz ? String(a.z) : `(${a.z}/${a.n})`) : `${zahl}${s}${e === 1 ? '' : `^${e}`}`;
+      out += out ? ` ${sg} ${kern}` : `${sg === '-' ? '-' : ''}${kern}`;
+    });
+    return `${out} = 0`;
+  } catch { return null; }
+};
+
 // ---------- Werkzeug ----------
 export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const z = speicher.loeserZustand || (speicher.loeserZustand = {});
@@ -130,6 +156,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
         <button class="rw-chip" id="loLeer">${icon('reset')}Leeren</button>
         <div class="segment lo-tiefe" id="loTiefe"><button data-t="lang">Ausführlich</button><button data-t="kurz">Kurz</button></div>
       </div>
+      <div class="lo-ueben"><span>Neue Aufgabe</span><div class="lo-ueben-k" id="loTypen">${UEB_TYPEN.map((t) => `<button class="rw-chip" data-typ="${t.id}">${t.titel}</button>`).join('')}</div><small id="loStand"></small></div>
       <div class="lo-bib" id="loBib" hidden>
         <div class="lo-bib-suche">${icon('suche')}<input id="loBibSuche" type="search" placeholder="Beispiele durchsuchen …" autocomplete="off"></div>
         <div class="lo-bib-liste" id="loBibListe"></div>
@@ -206,11 +233,18 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
   };
 
   // Selbst versuchen
-  const vopt = () => ({ grund: z.grund, winkel: z.winkel, bereich: 'intervall' });
+  const vopt = () => {
+    let nach;
+    try { const a = analysiere(z.eingabe); if (a.formel) nach = a.vars.includes(z.nach) ? z.nach : a.nach; } catch { /* egal */ }
+    return { grund: z.grund, winkel: z.winkel, bereich: 'intervall', nach, subst: z.versuch?.subst };
+  };
   const versuchZeichnen = (a, fokus = false) => {
-    if (a.formel || (a.art === 'term' && a.bruch)) { weg.innerHTML = `<p class="rw-leer">${a.formel ? 'Formeln stellst du am besten mit dem Lösungsweg um.' : 'Bruchterme gibt es hier nur als Lösungsweg.'}</p>`; return; }
-    if (!z.versuch || z.versuch.aufgabe !== z.eingabe) z.versuch = { aufgabe: z.eingabe, schritte: [], fertig: false };
+    if (!z.versuch || z.versuch.aufgabe !== z.eingabe) z.versuch = { aufgabe: z.eingabe, schritte: [], fertig: false, hilfe: 0 };
     const vs = z.versuch;
+    const pq = a.art === 'gleichung' && !a.formel && !a.transzendent && !a.ungleichung ? pqInfo(z.eingabe) : null;
+    if (pq && !vs.art) vs.art = 'pq';
+    const artSchalter = pq ? `<div class="segment lo-v-art" id="loVArt"><button data-vart="pq" class="${vs.art === 'pq' ? 'aktiv' : ''}">Geführt (pq-Formel)</button><button data-vart="frei" class="${vs.art === 'frei' ? 'aktiv' : ''}">Frei umformen</button></div>` : '';
+    if (pq && vs.art === 'pq') { pqZeichnen(pq, artSchalter, fokus); return; }
     const alle = [z.eingabe, ...vs.schritte];
     const opHtml = (o) => (o ? formel(`\\mid\\ ${o.op}`) : '');
     const zeilen = alle.map((t, i) => {
@@ -219,9 +253,11 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       const o = letzte ? null : umformung(t, alle[i + 1]);
       return `<li class="${i ? 'ok' : 'start'}"><span class="lo-v-nr">${i ? '✓' : ''}</span><span class="lo-v-f">${f}</span><span class="lo-v-op${letzte ? ' entwurf' : ''}"${letzte ? ' id="loVOp"' : ''}>${opHtml(o)}</span></li>`;
     }).join('');
-    const ziel = a.art === 'term' ? 'Vereinfache Schritt für Schritt.' : a.ungleichung ? 'Forme um, bis die Variable allein steht (z. B. x < 3).' : 'Forme um, bis die Variable allein steht. Mehrere Lösungen mit „;“ trennen.';
+    const nachV = vopt().nach;
+    const ziel = a.formel ? `Stelle die Formel nach \\(${nachV}\\) um, bis \\(${nachV}\\) allein steht. Jeder Schritt gilt für beide Seiten.` : a.art === 'term' ? 'Vereinfache Schritt für Schritt.' : a.ungleichung ? 'Forme um, bis die Variable allein steht (z. B. x < 3).' : 'Forme um, bis die Variable allein steht. Mehrere Lösungen mit „;“ trennen.';
     weg.innerHTML = `<div class="lo-versuch">
-      <p class="lo-v-ziel">${ziel}</p>
+      ${artSchalter}
+      <p class="lo-v-ziel">${mitFormeln(ziel)}</p>
       <ol class="lo-v-liste">${zeilen}</ol>
       ${vs.fertig ? `<div class="rw-ergebnis eindeutig"><span>Geschafft!</span><p class="lo-v-lob">Alles richtig umgeformt.</p></div><div class="lo-v-knoepfe"><button class="rw-chip" data-v="muster">${icon('buch')}Lösungsweg vergleichen</button><button class="rw-chip" data-v="neu">${icon('reset')}Neu beginnen</button></div>` : `
       <div class="lo-v-ein"><input id="loVEin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nächster Schritt …" value="${(vs.entwurf || '').replace(/"/g, '&quot;')}"><button class="knopf haupt" data-v="pruefen">Prüfen</button></div>
@@ -237,27 +273,94 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
         const opEl = q('#loVOp');
         if (opEl) { let o = null; try { if (vin.value.trim()) o = umformung(alle.at(-1), vin.value); } catch { o = null; } opEl.innerHTML = opHtml(o); }
         let h = ''; try { if (vin.value.trim()) h = formel(vin.value.split(/;|\boder\b/).filter((s) => s.trim()).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { h = ''; } q('#loVVor').innerHTML = h; };
+      symbolleisteFuer(vin, GLEICHUNG_SYMBOLE);
       vin.addEventListener('input', () => { vor(); sichern(); });
       vin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); versuchAktion('pruefen'); } });
       vor();
       if (fokus) vin.focus();
     }
   };
+
+  // Geführte pq-Formel
+  const pqZeichnen = (pq, artSchalter, fokus) => {
+    const vs = z.versuch;
+    const st = (vs.pq ||= { stufe: pq.schonNormal ? 1 : 0, werte: {}, meldung: '', ok: false, tippN: 0, tipp: '', fertig: false });
+    const feldHtml = (id, label, wert, platz) => `<label class="lo-pq-f"><span>${label}</span><input id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${platz || ''}" value="${(wert || '').replace(/"/g, '&quot;')}"></label>`;
+    const fertigeZeilen = PQ_STUFEN.slice(0, 3).map((x, i) => (i < st.stufe ? `<li class="ok"><span class="lo-v-nr">✓</span><span class="lo-pq-t">${x.titel}</span><span class="lo-v-f">${formel(pqZeile(i, pq))}</span></li>` : '')).join('');
+    let aktiv = '';
+    if (!st.fertig) {
+      const i = st.stufe, x = PQ_STUFEN[i];
+      const felder = i === 0 ? feldHtml('loPq0', 'Gleichung', st.werte.nf, 'x^2 + … = 0')
+        : i === 1 ? `<div class="lo-pq-paar">${feldHtml('loPq1', 'p =', st.werte.p, '')}${feldHtml('loPq2', 'q =', st.werte.q, '')}</div>`
+        : i === 2 ? feldHtml('loPq3', 'D =', st.werte.d, 'z. B. 1/4')
+        : feldHtml('loPq4', 'Lösungen', st.werte.l, pq.D.vz < 0 ? 'keine Lösung' : 'x = …; x = …');
+      aktiv = `<li class="aktiv"><span class="lo-v-nr">${i + 1}</span><div class="lo-pq-k"><b>${x.titel}</b><p>${mitFormeln(pqFrage(i, pq))}</p>${felder}
+        <div class="lo-v-vorschau" id="loPqVor"></div>
+        ${st.meldung ? `<div class="lo-v-meldung ${st.ok ? 'ok' : 'falsch'}">${mitFormeln(st.meldung)}</div>` : ''}
+        ${st.tipp ? `<div class="lo-v-tipp">${mitFormeln(st.tipp)}</div>` : ''}
+        <div class="lo-v-knoepfe"><button class="knopf haupt" data-v="pq-pruefen">Prüfen</button><button class="rw-chip" data-v="pq-tipp">${icon('tipp')}${st.tippN ? 'Noch ein Tipp' : 'Tipp'}</button><button class="rw-chip" data-v="pq-zeigen">${icon('pfeil')}Zeigen</button></div></div></li>`;
+    }
+    const offen = PQ_STUFEN.slice(st.fertig ? 4 : st.stufe + 1).map((x, k) => `<li class="spaeter"><span class="lo-v-nr">${(st.fertig ? 4 : st.stufe + 1) + k + 1}</span><span class="lo-pq-t">${x.titel}</span></li>`).join('');
+    let ende = '';
+    if (st.fertig) {
+      const lz = `<li class="ok"><span class="lo-v-nr">✓</span><span class="lo-pq-t">Lösungen</span><span class="lo-v-f">${formel(pq.D.vz < 0 ? '\\mathbb{L} = \\{\\}' : (() => { try { const r = loese({ ...z, modus: 'loesen' }); return r.tex; } catch { return ''; } })())}</span></li>`;
+      ende = `${lz}`;
+    }
+    weg.innerHTML = `<div class="lo-versuch lo-pq">
+      ${artSchalter}
+      <p class="lo-v-ziel">Löse die Gleichung mit der pq-Formel – jeder Schritt wird einzeln geprüft.</p>
+      <div class="lo-pq-start">${formel(tex(einlesen(z.eingabe)), { block: true })}</div>
+      <ol class="lo-v-liste lo-pq-liste">${fertigeZeilen}${aktiv}${offen}${ende}</ol>
+      ${st.fertig ? `<div class="rw-ergebnis eindeutig"><span>Geschafft!</span><p class="lo-v-lob">Alle vier Schritte richtig.</p></div><div class="lo-v-knoepfe"><button class="rw-chip" data-v="muster">${icon('buch')}Lösungsweg vergleichen</button><button class="rw-chip" data-v="neu">${icon('reset')}Neu beginnen</button></div>` : ''}
+    </div>`;
+    const felderEl = [...weg.querySelectorAll('.lo-pq-f input')];
+    const vor = (el) => {
+      const sel = ['loPq0', 'loPq4'].includes(el.id);
+      const k = { loPq0: 'nf', loPq1: 'p', loPq2: 'q', loPq3: 'd', loPq4: 'l' }[el.id];
+      st.werte[k] = el.value;
+      const v = q('#loPqVor');
+      if (!v) return;
+      let h = '';
+      if (sel && el.value.trim()) { try { h = formel(el.value.split(/;|\boder\b/).filter((x) => x.trim()).map((x) => tex(einlesen(x))).join('\\quad\\text{oder}\\quad ')); } catch { h = ''; } }
+      v.innerHTML = h;
+    };
+    felderEl.forEach((el) => {
+      symbolleisteFuer(el, GLEICHUNG_SYMBOLE);
+      el.addEventListener('input', () => { vor(el); sichern(); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); vor(el); versuchAktion('pq-pruefen'); } });
+      vor(el);
+    });
+    if (fokus && felderEl[0]) felderEl[0].focus();
+  };
+
   const versuchAktion = (was) => {
     const vs = z.versuch, a = analysiere(z.eingabe);
     const vorher = vs.schritte.at(-1) || z.eingabe;
     if (was === 'muster') { z.modus = 'loesen'; rechne(); return; }
     if (was === 'neu') { z.versuch = null; rechne(); return; }
+    if (was.startsWith('pq-')) { pqAktion(was); return; }
     if (was === 'zurueck') { vs.schritte.pop(); vs.meldung = vs.tipp = ''; vs.tippStufe = 0; }
     if (was === 'pruefen') {
       const t = (vs.entwurf || '').trim();
       if (!t) return;
       let res; try { res = pruefe(z.eingabe, vorher, t, vopt()); } catch (e) { res = { ok: false, meldung: e.message || 'Das kann ich nicht prüfen.' }; }
       vs.meldung = res.meldung; vs.meldungOk = res.ok; vs.warnung = !!res.warnung; vs.tipp = '';
-      if (res.ok) { vs.schritte.push(t); vs.entwurf = ''; vs.fertig = !!res.fertig; vs.tippStufe = 0; }
+      if (res.subst) vs.subst = { ...res.subst };
+      if (res.neuLetzte && vs.subst) vs.subst.letzte = t;
+      if (res.ok) { vs.schritte.push(t); vs.entwurf = ''; vs.fertig = !!res.fertig; vs.tippStufe = 0; if (vs.fertig) zaehle(vs); }
     }
     if (was === 'tipp' || was === 'zeigen') {
-      let n = null; try { n = naechsterSchritt(vorher, vopt(), z.eingabe); } catch { n = null; }
+      vs.hilfe = (vs.hilfe || 0) + 1;
+      let n = null;
+      const sb = vs.subst;
+      if (sb && !sb.letzte) {
+        n = { titel: 'Gleichung mit der neuen Variablen aufschreiben', eingabe: substText(z.eingabe, sb.defText, sb.n), warum: `Ersetze überall \\(${tex(einlesen(sb.defText))}\\) durch \\(${sb.n}\\). Alles andere bleibt stehen.` };
+      } else if (sb && sb.letzte) {
+        const teileZ = teile(sb.letzte), losungsform = teileZ.every((t) => /^\s*[a-zA-Z]\s*=\s*[-\d.,/ ()sqrtpi*+]+$/.test(t));
+        if (losungsform && !/<|>/.test(sb.letzte)) {
+          n = { titel: 'Rücksubstitution', warum: `Du suchst \\(${vs.aufgabe.match(/[a-zA-Z]/)?.[0] || 'x'}\\), nicht \\(${sb.n}\\). Setze für \\(${sb.n}\\) wieder \\(${tex(einlesen(sb.defText))}\\) ein und löse jede der Gleichungen.`, eingabe: teileZ.map((t) => `${sb.defText} = ${t.split('=')[1].trim()}`).join('; ') };
+        } else { try { n = naechsterSchritt(sb.letzte, vopt(), null); } catch { n = null; } }
+      } else { try { n = naechsterSchritt(vorher, vopt(), z.eingabe); } catch { n = null; } }
       if (!n) vs.tipp = 'Hier fällt mir kein Tipp ein – schau in den Lösungsweg.';
       else if (was === 'tipp') {
         // Tipp 1: was als Nächstes dran ist und warum; Tipp 2: die konkrete Umformung
@@ -272,6 +375,57 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     sichern();
   };
   weg.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) versuchAktion(b.dataset.v); });
+  // Statistik der Übungsaufgaben (nur Anzeige)
+  const stand = () => speicher.loeserStand || (speicher.loeserStand = { n: 0, ohne: 0 });
+  const standZeigen = () => { const st = speicher.loeserStand; q('#loStand').textContent = st?.n ? `${st.n} geschafft · ${st.ohne} ohne Hilfe` : ''; };
+  const zaehle = (vs) => {
+    if (!z.ueb || z.ueb.aufgabe !== vs.aufgabe || vs.gezaehlt) return;
+    vs.gezaehlt = true;
+    const st = stand(); st.n++; if (!vs.hilfe) st.ohne++;
+    standZeigen();
+  };
+
+  const pqAktion = (was) => {
+    const vs = z.versuch, st = vs.pq, pq = pqInfo(z.eingabe);
+    if (!pq || !st) return;
+    const i = st.stufe;
+    if (was === 'pq-tipp') { vs.hilfe = (vs.hilfe || 0) + 1; st.tippN = Math.min(2, st.tippN + 1); st.tipp = pqTipp(i, pq, st.tippN); st.meldung = ''; }
+    if (was === 'pq-zeigen') {
+      vs.hilfe = (vs.hilfe || 0) + 1;
+      let ende = '';
+      if (i === 3) { try { ende = pq.D.vz < 0 ? 'keine Lösung' : endeEingabe(z.eingabe, vopt()); } catch { ende = ''; } }
+      Object.assign(st.werte, pqLoesungWerte(i, pq, ende));
+      st.meldung = ''; st.tipp = '';
+    }
+    if (was === 'pq-pruefen') {
+      const res = pqPruefe(i, st.werte, pq, z.eingabe, vopt(), (t) => endePruefen(z.eingabe, t, vopt()));
+      st.meldung = res.meldung; st.ok = res.ok; st.tipp = '';
+      if (res.ok) { st.stufe++; st.tippN = 0; st.meldung = i === 3 ? '' : res.meldung; if (res.fertig || i === 3) { st.fertig = true; vs.fertig = true; zaehle(vs); } }
+    }
+    versuchZeichnen(analysiere(z.eingabe), true);
+    sichern();
+  };
+
+  q('#loTypen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-typ]');
+    if (!b) return;
+    z.eingabe = neueAufgabe(b.dataset.typ);
+    z.modus = 'versuch'; z.versuch = null; z.ueb = { typ: b.dataset.typ, aufgabe: z.eingabe };
+    ein.value = z.eingabe;
+    if (matchMedia('(max-width: 900px)').matches) { bib.hidden = true; q('#loBspKnopf').classList.remove('aktiv'); }
+    rechne();
+    if (matchMedia('(max-width: 900px)').matches) weg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  weg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vart]');
+    if (!b || !z.versuch) return;
+    z.versuch.art = b.dataset.vart;
+    versuchZeichnen(analysiere(z.eingabe));
+    sichern();
+  });
+  symbolleisteFuer(ein, GLEICHUNG_SYMBOLE);
+  standZeigen();
+
   q('#loModus').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { z.modus = b.dataset.m; rechne(); } });
 
   // Beispielbibliothek
