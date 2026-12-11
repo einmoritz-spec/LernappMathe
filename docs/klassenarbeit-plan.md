@@ -274,4 +274,5 @@ Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druc
 - Phase 4 (Anfang): alle 35 weiteren Themen mit Trainern haben Klassenarbeiten, automatisch aus den Trainern (`js/arbeit/themen/generisch.js`; Rechnen/Komplex/Text je Stufe, Kurzaufgaben aus Ein-Schritt-Aufgaben, Grafiken auch im Druck). Eigene Aufgabentypen bisher nur LGS und Vektoren.
 - Eigene Typen (Wahr/Falsch, Fehler, Begründen, Zuordnen) zusätzlich für Prozentrechnung, quadratische Gleichungen und Funktionen, Pythagoras, lineare Funktionen (`themen/extra/<thema>.js`, in `generisch.js` eingetragen).
 - Eigene Typen (Wahr/Falsch, Fehler finden, Begründen, Zuordnen) zusätzlich für Gleichungen/Ungleichungen, Brüche, Trigonometrie, Wahrscheinlichkeit, Differentialrechnung.
+Außerdem (Fabrik `extra/_fabrik.js`): Potenzen/Logarithmen, Kreise, Körper, Integralrechnung, Ähnlichkeit.
 Offen: eigene Typen für die übrigen Themen (gleiche Vorlage), 3D-Bilder im Druck.

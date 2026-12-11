@@ -13,6 +13,11 @@ const EXTRA = {
   trigonometrie: () => import('./extra/trigonometrie.js'),
   wahrscheinlichkeit: () => import('./extra/wahrscheinlichkeit.js'),
   differentialrechnung: () => import('./extra/differentialrechnung.js'),
+  'potenzen-und-logarithmen': () => import('./extra/potenzen-und-logarithmen.js'),
+  'kreise': () => import('./extra/kreise.js'),
+  'koerper': () => import('./extra/koerper.js'),
+  'integralrechnung': () => import('./extra/integralrechnung.js'),
+  'aehnlichkeit': () => import('./extra/aehnlichkeit.js'),
 };
 
 export const hatGenerisch = (id) => !!GENERISCH[id];
