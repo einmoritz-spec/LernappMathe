@@ -6,6 +6,12 @@ import { bewerte, empfehlungen } from './bewertung.js';
 import { TYPEN } from './bausteine.js';
 import { texZeilen } from './ansicht.js';
 
+const balken = (titel, p, max) => `<div><span>${titel}</span><i style="--w:${max ? (100 * p) / max : 0}%"></i><small>${pText(p)} / ${pText(max)}</small></div>`;
+function gruppen(aufgaben, schluessel, filter = () => true) {
+  const m = new Map();
+  for (const a of aufgaben.filter(filter)) { const k = schluessel(a); const g = m.get(k) || { p: 0, max: 0 }; g.p += a.p; g.max += a.max; m.set(k, g); }
+  return [...m];
+}
 const BUCH = 'abcdefghijkl';
 const pText = (p) => `${String(p).replace('.', ',')} P`;
 const AFB = ['Wiedergeben', 'Zusammenhänge herstellen', 'Verallgemeinern und Reflektieren'];
@@ -15,8 +21,11 @@ function rueckmeldung(e) {
   const schwach = e.afb.map((a, i) => ({ i, q: a.max ? a.p / a.max : null })).filter((x) => x.q != null);
   const tief = schwach.sort((x, y) => x.q - y.q)[0];
   const kopf = pr >= 90 ? 'Sehr sicher – das Thema sitzt.' : pr >= 75 ? 'Solide Leistung mit kleinen Lücken.' : pr >= 50 ? 'Die Grundlagen sitzen, es gibt noch Lücken.' : 'Hier ist noch viel Luft nach oben – mit gezieltem Üben holst du schnell auf.';
+  const nt = new Map(); for (const a of e.aufgaben) { const g = nt.get(a.typ) || [0, 0]; g[0] += a.p; g[1] += a.max; nt.set(a.typ, g); }
+  const tt = [...nt].filter(([, g]) => g[1] >= 3).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1])[0];
+  const typ = nt.size > 1 && tt && tt[1][0] / tt[1][1] < 0.5 ? ` Besonders schwach: ${TYPEN[tt[0]]}.` : '';
   const zusatz = tief && tief.q < 0.6 ? ` Am meisten Punkte fehlen bei „${AFB[tief.i]}“.` : '';
-  return kopf + zusatz;
+  return kopf + zusatz + typ;
 }
 
 const antwortText = (t, a) => {
@@ -40,6 +49,10 @@ export function auswertung(host, b, eintrag, ktx) {
       <div class="arb-kopftext"><b>${pText(e.p)} von ${pText(e.max)}</b><p>${rueckmeldung(e)}</p><small>${min} min gebraucht · ${b.d} min vorgesehen</small></div>
     </div>
     <div class="arb-profil">${e.afb.map((a, i) => `<div><span>${AFB[i]}</span><i style="--w:${a.max ? (100 * a.p) / a.max : 0}%"></i><small>${a.max ? `${pText(a.p)} / ${pText(a.max)}` : '–'}</small></div>`).join('')}</div>
+    ${(() => {
+      const nt = gruppen(e.aufgaben, (a) => TYPEN[a.typ] || a.typ), th = gruppen(e.aufgaben, (a) => ktx.themaTitel(a.thema), (a) => a.typ !== 'kurz');
+      return `<div class="arb-profil2"><div class="arb-profil"><h2>Nach Aufgabentyp</h2>${nt.map(([k, g]) => balken(k, g.p, g.max)).join('')}</div>${th.length > 1 ? `<div class="arb-profil"><h2>Nach Thema</h2>${th.map(([k, g]) => balken(k, g.p, g.max)).join('')}</div>` : ''}</div>`;
+    })()}
     ${rest.length ? `<div class="arb-empf"><h2>Üben empfohlen</h2>${rest.map((r) => `<a class="knopf" href="#/ueben/${r.trainer}/${r.stufe}">${icon('trainer')}${ktx.modulTitel(r.trainer)}</a>`).join('')}</div>` : ''}
     <div class="arb-details">${e.aufgaben.map((a, i) => `<details class="arb-karte ${a.p === a.max ? 'voll' : a.p === 0 ? 'null' : 'teils'}" ${a.p < a.max ? 'open' : ''}>
       <summary><b>Aufgabe ${i + 1}</b><span class="arb-typ">${TYPEN[a.typ] || ''}</span><span class="arb-p">${pText(a.p)} / ${pText(a.max)}</span></summary>

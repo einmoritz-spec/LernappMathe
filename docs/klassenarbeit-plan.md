@@ -270,4 +270,5 @@ Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druc
 
 - Phase 1 umgesetzt: Kern (`js/arbeit/`), Pilotthemen Lineare Gleichungssysteme und Vektoren (Typen Kurz, Rechnen, Komplex, Text), Konfigurator, Vorschau (neu würfeln, tauschen, entfernen, Link), Arbeitsansicht (Klassenarbeit- und Übungsmodus, Timer, Autospeichern, Rechner-Sperre), Auswertung (Punkte, Prozent, AFB-Profil, Rückmeldung, Empfehlungen), Verlauf-Eintrag, ☰-Menü, Modul auf Themenseiten, `tests/arbeit.js`.
 - Phase 2 umgesetzt: Typen Wahr/Falsch, Zuordnen, Fehler finden, Begründen, Beispiel angeben, Bewerten für beide Pilotthemen (Reihen-Eingabe, eigene Prüfung bei Beispielaufgaben, Teilpunkte bei Reihen).
-- Offen: Druck mit Lösungsblatt, Profil nach Thema und Typ, weitere Themen und Jahrgänge.
+- Phase 3 umgesetzt: Druckansicht (Aufgabenblatt und Lösungsblatt, DIN A4 hoch, Name/Datum/Punkte) unter `#/arbeit/<code>/druck`; Auswertung mit Profil nach Aufgabentyp und Thema.
+- Offen: weitere Themen und Jahrgänge.

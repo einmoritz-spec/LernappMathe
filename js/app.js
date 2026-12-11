@@ -597,7 +597,7 @@ function leseRoute() {
   return { seite: 'start' };
 }
 
-const arbeitKtx = { speicher, sichern, inVerlauf, neueEid, alleThemen, BEREICHE, flash: (t) => flash(t), modulTitel: (id) => modulInfo(id)?.titel || id };
+const arbeitKtx = { speicher, sichern, inVerlauf, neueEid, alleThemen, BEREICHE, flash: (t) => flash(t), themaTitel: (id) => thema(id)?.titel || id, modulTitel: (id) => modulInfo(id)?.titel || id };
 let letzteSeite = null;
 async function zeige() {
   aufraeumen?.(); aufraeumen = null;

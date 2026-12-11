@@ -6,6 +6,7 @@ import { plane, zuCode, ausCode, baue, DAUER, NIVEAU, STANDARD } from './zusamme
 import { hatArbeit, katalog, TYPEN, istKurz, lieseKurzId, kurzId } from './bausteine.js';
 import { arbeitAnsicht, texZeilen } from './ansicht.js';
 import { auswertung } from './auswertung.js';
+import { druckSeite } from './druck.js';
 
 const OPT = {
   d: [[30, '30 min'], [45, '45 min'], [90, '90 min']],
@@ -37,6 +38,7 @@ export async function arbeitSeite(host, teile, ktx) {
     sichern();
     return arbeitAnsicht(host, gebaut, ktx, { code: a, laufend: l });
   }
+  if (b === 'druck') return druckSeite(host, gebaut, a);
   return vorschau(host, gebaut, a, ktx);
 }
 
@@ -113,6 +115,7 @@ function vorschau(host, b, code, ktx) {
     </article>`).join('')}</div>
     <div class="arb-aktionen">
       <a class="knopf haupt gross" href="#/arbeit/${code}/start">${icon('play')}Starten</a>
+      <a class="knopf" href="#/arbeit/${code}/druck">${icon('tabelle')}Drucken</a>
       <button class="knopf" id="arbTeilen">${icon('share')}Link kopieren</button>
       <button class="knopf" id="arbNeuAlles">${icon('reset')}Neu zusammenstellen</button>
     </div>
