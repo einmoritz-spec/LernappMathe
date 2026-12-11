@@ -1,3 +1,4 @@
+import { merkeArbeit } from '../lernstand.js';
 // Arbeitsansicht: alle Aufgaben untereinander, Timer, Autospeichern, Abgabe
 
 import { formel, mitFormeln } from '../ui/formel.js';
@@ -162,7 +163,10 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
     clearTimeout(sicher);
     const erg = bewerte(b, antworten);
     const eid = neueEid();
-    inVerlauf({ eid, art: 'arbeit', zeit: laufend.start, ende: Date.now(), code, antworten: JSON.parse(JSON.stringify(antworten)), p: erg.p, max: erg.max, prozent: erg.prozent, dauer: Math.round((Date.now() - laufend.start) / 1000), themen: b.themen, d: b.d, modus: b.m });
+    const th = {};
+    for (const x of erg.aufgaben) for (const t of [].concat(x.thema || [])) { const z = (th[t] ||= [0, 0]); z[0] += x.p; z[1] += x.max; }
+    merkeArbeit(speicher, erg);
+    inVerlauf({ eid, art: 'arbeit', zeit: laufend.start, ende: Date.now(), code, antworten: JSON.parse(JSON.stringify(antworten)), p: erg.p, max: erg.max, prozent: erg.prozent, dauer: Math.round((Date.now() - laufend.start) / 1000), themen: b.themen, th, d: b.d, modus: b.m });
     delete speicher.arbeiten.laufend; sichern();
     location.hash = `#/arbeit/ergebnis/${eid}`;
   };

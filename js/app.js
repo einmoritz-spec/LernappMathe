@@ -9,6 +9,7 @@ import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 import { KURZ } from './trainer/kurz.js';
 import { taschenrechner } from './ui/taschenrechner.js';
 import { hatArbeit } from './arbeit/bausteine.js';
+import { merkeAufgabe, faellige } from './lernstand.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -60,7 +61,7 @@ function reiterPruefen() {
 function baueKopf(route) {
   const aktivB = route.bereich;
   $('#reiter').innerHTML = BEREICHE.map((b) =>
-    `<a href="#/b/${b.id}" class="${b.id === aktivB ? 'aktiv' : ''}" style="--farbe:${b.farbe}"><span class="lang">${b.titel}</span><span class="kurz">${b.kurz}</span></a>`).join('');
+    `<a href="#/b/${b.id}" class="${b.id === aktivB ? 'aktiv' : ''}" style="--farbe:${b.farbe}"><span class="lang">${b.titel}</span><span class="kurz">${b.kurz}</span><span class="mini">${b.mini || b.kurz}</span></a>`).join('');
   reiterPruefen();
   const ub = $('#unterleiste');
   if (aktivB && route.jahrgang) {
@@ -113,6 +114,7 @@ function start() {
   const zuletzt = speicher.zuletzt.map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
   const werkzeugLink = (m) => WERKZEUGE[m.titel]?.href || null;
   const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
+  const faellig = faellige(speicher);
   ansicht.innerHTML = `
     <section class="start-kopf">
       <div class="start-innen">
@@ -122,8 +124,12 @@ function start() {
       </div>
     </section>
     <div class="start-inhalt">
+      ${faellig.length ? `<section class="start-block">
+        <h2>Wiederholen<a href="#/lernstand">${icon('flagge')}Lernstand</a></h2>
+        <div class="weiter-raster">${faellig.slice(0, 4).map((x) => { const b = BEREICHE.find((y) => y.id === x.thema.bereich); return `<a class="weiter-karte wdh" href="#/ueben/${x.id}/${x.st || 'mittel'}" style="--farbe:${b.farbe}"><span class="weiter-titel">${x.titel}</span><span class="weiter-info">${x.ka ? 'aus der Klassenarbeit' : x.s ? `${x.s + 1}. Wiederholung` : 'Fehler beim letzten Mal'}</span>${icon('nochmal')}</a>`; }).join('')}</div>
+      </section>` : ''}
       ${zuletzt.length ? `<section class="start-block">
-        <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2>
+        <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a>${faellig.length ? '' : `<a href="#/lernstand">${icon('flagge')}Lernstand</a>`}</h2>
         <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}</a>`; }).join('')}</div>
       </section>` : ''}
       <section class="start-block">
@@ -523,7 +529,9 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
       if (nurMelden) {
         const f = (speicher.fortschritt[id] ||= { geloest: 0, ohneHilfe: 0 });
         f.geloest++; if (ohneHilfe) f.ohneHilfe++;
+        const meldung = rb ? null : merkeAufgabe(speicher, id, stufe, ohneHilfe);
         sichern(); zaehler();
+        if (meldung) flash(meldung);
         return;
       }
       neu();
@@ -591,6 +599,8 @@ function leseRoute() {
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
   if (teile[0] === 'arbeit') return { seite: 'arbeit', teile: teile.slice(1) };
+  if (teile[0] === 'lernstand') return { seite: 'lernstand' };
+  if (teile[0] === 'stand' && teile[1]) return { seite: 'stand', code: teile[1] };
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
   if (teile[0] === 'werkzeug' && (teile[1] === 'terme' || teile[1] === 'quadratisch')) teile[1] = 'loeser';
   if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
@@ -611,6 +621,8 @@ async function zeige() {
   if (r.seite === 'thema') themaSeite(r.id);
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe, { samen: r.samen });
   if (r.seite === 'verlauf') await verlaufSeite();
+  if (r.seite === 'lernstand') await (await import('./lernstand.js')).lernstandSeite(ansicht, { speicher, flash });
+  if (r.seite === 'stand') await (await import('./lernstand.js')).geteilteSeite(ansicht, r.code);
   if (r.seite === 'arbeit') { const m = await import('./arbeit/index.js'); const f = await m.arbeitSeite(ansicht, r.teile, arbeitKtx); aufraeumen = f || null; }
   if (r.seite === 'rueckblick') {
     const e = speicher.verlauf.find((x) => x.eid === r.eid);

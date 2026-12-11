@@ -201,3 +201,11 @@ body[data-rechner-sperre="1"] #knopfRechner { opacity: .4; }
 .dr-tab { border-collapse: collapse; margin: 6px 0 0 26px; font-size: 13px; }
 .dr-tab th, .dr-tab td { border: 1px solid #111; padding: 4px 12px; min-width: 64px; height: 24px; text-align: center; }
 .dr-tab th { background: #f1f5f9; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .arb-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .arb-seg button { white-space: normal; line-height: 1.25; padding: 8px 4px; font-size: 13px; }
+}@media (max-width: 640px) {
+  .arb-konfig .arb-karte-gross { padding: 14px 12px; }
+  .arb-seg button { font-size: 12.5px; padding: 8px 3px; }
+}

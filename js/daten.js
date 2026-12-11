@@ -4,7 +4,7 @@ export const BEREICHE = [
   { id: 'zahlen', kurz: 'Zahlen', farbe: '#d97706' },
   { id: 'raum', kurz: 'Geometrie', farbe: '#0d9488' },
   { id: 'funktionen', kurz: 'Funktionen', farbe: '#2563eb' },
-  { id: 'daten', kurz: 'Daten und Zufall', farbe: '#7c3aed' },
+  { id: 'daten', kurz: 'Daten und Zufall', mini: 'Daten', farbe: '#7c3aed' },
 ];
 
 export const JAHRGAENGE = [
