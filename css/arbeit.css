@@ -194,3 +194,10 @@ body[data-rechner-sperre="1"] #knopfRechner { opacity: .4; }
 .dr-bild .g-werkzeuge, .dr-bild button { display: none !important; }
 .arb-vbild { height: 220px; position: relative; overflow: hidden; border: 1px solid var(--linie); border-radius: 10px; margin: 6px 0 10px; }
 .arb-vbild .g-werkzeuge, .arb-vbild button { display: none !important; }
+.dr-felder .lang { width: 220px; }
+.dr-vek u { text-decoration: none; display: inline-flex; flex-direction: column; gap: 4px; border-left: 1.3px solid #111; border-right: 1.3px solid #111; border-radius: 6px; padding: 3px 6px; }
+.dr-vek u i { width: 44px; }
+.dr-felder small { align-self: flex-end; color: #64748b; font-size: 11px; }
+.dr-tab { border-collapse: collapse; margin: 6px 0 0 26px; font-size: 13px; }
+.dr-tab th, .dr-tab td { border: 1px solid #111; padding: 4px 12px; min-width: 64px; height: 24px; text-align: center; }
+.dr-tab th { background: #f1f5f9; font-weight: 600; }
