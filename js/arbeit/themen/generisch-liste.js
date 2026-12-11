@@ -93,7 +93,9 @@ export const GENERISCH = {
   ],
   "quadratische-gleichungen-und-funktionen": [
     "quadratische-gleichungen",
+    "scheitelform",
     "parabeln",
+    "parabelgerade",
     "text-quadratisch"
   ],
   "funktionsklassen": [

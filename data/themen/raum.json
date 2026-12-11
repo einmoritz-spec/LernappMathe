@@ -185,6 +185,11 @@
           "id": "vektorprodukt"
         },
         {
+          "titel": "Skalarprodukt und Winkel",
+          "art": "trainer",
+          "id": "skalarprodukt"
+        },
+        {
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-vektoren"

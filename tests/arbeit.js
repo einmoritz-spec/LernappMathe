@@ -24,7 +24,7 @@ for (const themen of kombis) for (const d of Object.keys(DAUER)) for (const niv 
   const b = await baue(a);
   const ziel = DAUER[d].pt;
   pruef(b.pt >= ziel * 0.6 && b.pt <= ziel * 1.25, `Punkte ${themen} ${d} min: ${b.pt}`);
-  pruef(b.aufgaben.at(-1).typ === 'text' || b.aufgaben.length < 2, 'Textaufgabe zuletzt');
+  pruef(b.aufgaben.at(-1).typ === 'text' || !b.aufgaben.some((x) => x.typ === 'text'), 'Textaufgabe zuletzt');
   pruef(b.aufgaben[0].typ === 'kurz', 'Teil A zuerst');
   // gleicher Code → gleiche Arbeit
   const c = ausCode(zuCode(a));

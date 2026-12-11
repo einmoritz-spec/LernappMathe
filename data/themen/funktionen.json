@@ -63,9 +63,19 @@
           "id": "quadratische-gleichungen"
         },
         {
+          "titel": "Quadratische Ergänzung und Scheitelform",
+          "art": "trainer",
+          "id": "scheitelform"
+        },
+        {
           "titel": "Parabeln",
           "art": "trainer",
           "id": "parabeln"
+        },
+        {
+          "titel": "Parabel und Gerade",
+          "art": "trainer",
+          "id": "parabelgerade"
         },
         {
           "titel": "Textaufgaben",

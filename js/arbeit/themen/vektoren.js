@@ -200,9 +200,12 @@ export const bausteine = [
   { id: 'vek:kreuz-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'vektorprodukt', stufe: 'leicht' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'vektorprodukt', stufe: 'mittel' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-schwer', typ: 'rechnen', afb: 3, min: 9, quelle: { trainer: 'vektorprodukt', stufe: 'schwer' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
+  { id: 'vek:skalar-leicht', typ: 'rechnen', afb: 1, min: 4, quelle: { trainer: 'skalarprodukt', stufe: 'leicht' }, trainer: 'skalarprodukt', teil: 'skalarprodukt' },
+  { id: 'vek:skalar-mittel', typ: 'rechnen', afb: 2, min: 6, quelle: { trainer: 'skalarprodukt', stufe: 'mittel' }, trainer: 'skalarprodukt', teil: 'skalarprodukt' },
+  { id: 'vek:skalar-schwer', typ: 'rechnen', afb: 3, min: 7, quelle: { trainer: 'skalarprodukt', stufe: 'schwer' }, trainer: 'skalarprodukt', teil: 'skalarprodukt' },
   { id: 'vek:lagerhalle', typ: 'text', afb: [1, 2, 2, 2, 3, 3], min: 22, pt: 14, erzeuge: lagerhalle },
 ];
 for (const b of bausteine) b.teil ??= ["vek:text-trainer", "vek:lagerhalle"].includes(b.id) ? 'text-vektoren' : 'vektoren';
 kurz.forEach((f) => { f.teil = 'vektoren'; });
-export const trainer = ['vektoren', 'linabh', 'vektorprodukt', 'text-vektoren'];
+export const trainer = ['vektoren', 'linabh', 'vektorprodukt', 'skalarprodukt', 'text-vektoren'];
 void add; void zt; void wurzel;
