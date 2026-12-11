@@ -76,6 +76,7 @@ async function kurzVersuch(id, samen, orig) {
   if (!pool.length) throw new Error('Keine Kurzaufgaben');
   const teile = [];
   const gemerkt = new Set();
+  const gesehen = new Set();
   for (let k = 0; k < n; k++) {
     let wahl;
     mitSamen((samen + k * 7919) >>> 0, () => { wahl = pool[Math.floor(Math.random() * pool.length)]; });
@@ -84,11 +85,12 @@ async function kurzVersuch(id, samen, orig) {
       mitSamen((samen + k * 7919 + z * 104729) >>> 0, () => { wahl = pool[Math.floor(Math.random() * pool.length)]; });
     gemerkt.add(`${wahl[0]}${wahl[1]}`);
     let step = mitSamen((samen + k * 31 + 5) >>> 0, wahl[2]);
-    for (let z = 1; !step && z < 25; z++) {
+    for (let z = 1; (!step || (gesehen.has(step.frage) && z < 25)) && z < 25; z++) {
       mitSamen((samen + k * 7919 + z * 31337) >>> 0, () => { wahl = pool[Math.floor(Math.random() * pool.length)]; });
       step = mitSamen((samen + k * 31 + z * 17) >>> 0, wahl[2]);
     }
     if (!step) continue;
+    gesehen.add(step.frage);
     step.id = `k${k}`;
     teile.push({ step, p: 1, afb: 1, ctx: { antworten: {}, nr: 0, tipps: 0 } });
   }

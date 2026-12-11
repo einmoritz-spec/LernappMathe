@@ -185,7 +185,7 @@ export const kurz = [
   },
   () => {
     const k = wahl([2, 3, 4]), x = zufall(1, 5), y = zufall(1, 5);
-    return zahl(`Ein System hat die Lösung \\((${x}\\mid ${y})\\). Wie lautet die Lösung, wenn man beide Gleichungen mit ${k} multipliziert? \\(x + y = {?}\\)`, [{ label: 'x + y =', soll: x + y }], { loesung: 'Äquivalenzumformung: die Lösung bleibt gleich.' });
+    return zahl(`Ein System hat die Lösung \\((${x}\\mid ${y})\\). Beide Gleichungen werden mit ${k} multipliziert. Wie groß ist \\(x + y\\) in der Lösung des neuen Systems?`, [{ label: 'x + y =', soll: x + y }], { loesung: 'Äquivalenzumformung: die Lösung bleibt gleich.' });
   },
 ];
 function kurz0() { return kurz[1](); }

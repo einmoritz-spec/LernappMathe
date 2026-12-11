@@ -11,6 +11,7 @@ export const NIVEAU = {
 };
 export const STANDARD = { themen: [], d: 45, n: 'standard', h: 'tr', m: 'arbeit' };
 
+const KURZMAX = { 30: 9, 45: 15, 90: 22 }; // mehr Kurzaufgaben, wenn das Thema zu wenige große Aufgaben hat
 const MAXN = { 30: 5, 45: 9, 90: 14 }; // Aufgaben außer Teil A
 const RANG = { kurz: 0, wahrfalsch: 1, zuordnen: 1, rechnen: 2, fehler: 2.5, begruenden: 2.6, bewerten: 2.7, beispiel: 2.8, komplex: 3, text: 4 };
 
@@ -56,8 +57,15 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
       + (wahl.some((b) => b.typ === 'text') || !rest.some((b) => b.typ === 'text') ? 0 : 20) - new Set(wahl.map((b) => b.typ)).size * 3;
     if (wert < besteWert) { besteWert = wert; beste = wahl; }
   }
+  // Fehlende Punkte mit zusätzlichen Kurzaufgaben auffüllen
+  let nK = nKurz;
+  if (nKurz) {
+    const bisher = (beste || []).reduce((x, b) => x + b.pt, 0) + nKurz;
+    const fehlt = ziel - bisher;
+    if (fehlt >= 3) nK = Math.min(KURZMAX[d], nKurz + fehlt);
+  }
   const sortiert = [...(beste || [])].sort((a, b) => RANG[a.typ] - RANG[b.typ] || Math.min(...a.afb) - Math.min(...b.afb));
-  const p = [...(nKurz ? [[kurzId(themen, nKurz), Math.floor(rng() * 2 ** 31)]] : []), ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
+  const p = [...(nK ? [[kurzId(themen, nK), Math.floor(rng() * 2 ** 31)]] : []), ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
   return { ...konfig, p, seed };
 }
 

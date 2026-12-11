@@ -277,4 +277,5 @@ Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druc
 Außerdem (Fabrik `extra/_fabrik.js`): Potenzen/Logarithmen, Kreise, Körper, Integralrechnung, Ähnlichkeit.
 Ebenso: Rationale Zahlen/Wurzeln, Variablen, Winkel, Dreiecke/Vierecke, Proportionalität, Funktionsklassen, Binomialverteilung, Daten darstellen.
 Eigene Typen jetzt für alle Themen.
+Kurzaufgaben werden bei kleinem Aufgabenpool automatisch aufgestockt (Teil A bis 15 Pkt. bei 45 min); Pools aller Themen aus Aussagen/Zuordnungen ergänzt.
 3D-Bilder, Grafiken und Balken erscheinen auch in Vorschau und Druck.
