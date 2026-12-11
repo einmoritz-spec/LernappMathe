@@ -136,6 +136,11 @@
           "titel": "Dezimalbrüche",
           "art": "trainer",
           "id": "dezimal"
+        },
+        {
+          "titel": "Stellenwerte und Runden",
+          "art": "trainer",
+          "id": "stellenwert"
         }
       ]
     },

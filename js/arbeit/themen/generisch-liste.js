@@ -30,6 +30,7 @@ export const GENERISCH = {
     "massstab"
   ],
   "dezimalbrueche": [
+    "stellenwert",
     "dezimal"
   ],
   "prozentrechnung": [
@@ -63,6 +64,8 @@ export const GENERISCH = {
     "expgleichungen"
   ],
   "umfang-flaeche-volumen": [
+    "prisma56",
+    "parallelogramm",
     "flaechen56",
     "koerper56"
   ],
@@ -117,6 +120,7 @@ export const GENERISCH = {
     "kugel"
   ],
   "proportionalitaet": [
+    "zuordnungen",
     "dreisatz"
   ],
   "lineare-funktionen": [
@@ -173,6 +177,7 @@ export const GENERISCH = {
     "text-integral"
   ],
   "daten-darstellen": [
+    "kreisdiagramm",
     "diagramme",
     "kenngroessen"
   ],

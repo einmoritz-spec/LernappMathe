@@ -49,6 +49,16 @@
           "titel": "Körper und Netze",
           "art": "trainer",
           "id": "koerper56"
+        },
+        {
+          "titel": "Parallelogramm und Trapez",
+          "art": "trainer",
+          "id": "parallelogramm"
+        },
+        {
+          "titel": "Prisma",
+          "art": "trainer",
+          "id": "prisma56"
         }
       ]
     },

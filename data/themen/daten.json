@@ -19,6 +19,11 @@
           "id": "kenngroessen"
         },
         {
+          "titel": "Kreisdiagramm",
+          "art": "trainer",
+          "id": "kreisdiagramm"
+        },
+        {
           "titel": "Statistik",
           "art": "werkzeug"
         }

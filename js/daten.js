@@ -158,6 +158,11 @@ export const TRAINER = {
   zahlenfolgen: () => import('./trainer/zahlenfolgen/index.js'),
   koordinaten: () => import('./trainer/koordinaten/index.js'),
   gemischtezahlen: () => import('./trainer/gemischtezahlen/index.js'),
+  stellenwert: () => import('./trainer/stellenwert/index.js'),
+  parallelogramm: () => import('./trainer/parallelogramm/index.js'),
+  prisma56: () => import('./trainer/prisma56/index.js'),
+  zuordnungen: () => import('./trainer/zuordnungen/index.js'),
+  kreisdiagramm: () => import('./trainer/kreisdiagramm/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
