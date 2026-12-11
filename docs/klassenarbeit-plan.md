@@ -265,3 +265,8 @@ Für jedes Thema mit Bausteinen × Dauer × Niveau × 25 Samen und 40 zufällige
 | **7 Feinschliff** | Folgefehler optional, Verlaufs-Statistik je Thema, Halbjahres-Vorschläge | |
 
 Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druck-PDF ab Phase 2), Commit ohne Claude-Zeilen, Push prüfen (`git ls-remote origin main` = `HEAD`), Screenshots an Moritz schicken, Stand oben in diesem Dokument aktualisieren.
+
+## Stand
+
+- Phase 1 umgesetzt: Kern (`js/arbeit/`), Pilotthemen Lineare Gleichungssysteme und Vektoren (Typen Kurz, Rechnen, Komplex, Text), Konfigurator, Vorschau (neu würfeln, tauschen, entfernen, Link), Arbeitsansicht (Klassenarbeit- und Übungsmodus, Timer, Autospeichern, Rechner-Sperre), Auswertung (Punkte, Prozent, AFB-Profil, Rückmeldung, Empfehlungen), Verlauf-Eintrag, ☰-Menü, Modul auf Themenseiten, `tests/arbeit.js`.
+- Offen: Typen wahrfalsch/fehler/zuordnen/begruenden/beispiel/bewerten, Druck, weitere Themen.

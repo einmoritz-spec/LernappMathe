@@ -8,6 +8,7 @@ const einlesenSicher = (t) => einlesen(t);
 import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 import { KURZ } from './trainer/kurz.js';
 import { taschenrechner } from './ui/taschenrechner.js';
+import { hatArbeit } from './arbeit/bausteine.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -158,6 +159,7 @@ function kennzahlen(e) {
   return { fehl: sch.reduce((a, p) => a + (p.fehl?.length || 0), 0), tipps: sch.reduce((a, p) => a + (p.tipps || 0) + (p.erklaert ? 1 : 0), 0), auf: sch.filter((p) => p.aufgedeckt).length, n: sch.length };
 }
 function statusVon(e) {
+  if (e.art === 'arbeit') return { klasse: 'arbeit', text: `${e.p} von ${e.max} Punkten` };
   if (e.art !== 'aufgabe') return { klasse: 'wz', text: e.art === 'grafik' ? 'Grafik' : '3D' };
   const k = kennzahlen(e);
   const teile = [k.fehl ? `${k.fehl} ${k.fehl === 1 ? 'Fehler' : 'Fehler'}` : '', k.tipps ? `${k.tipps} ${k.tipps === 1 ? 'Hilfe' : 'Hilfen'}` : '', k.auf ? `${k.auf} aufgedeckt` : ''].filter(Boolean);
@@ -218,6 +220,15 @@ function verlaufKarte(e) {
       <button class="vl-weg" data-weg="${e.eid}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button>
     </a>`;
   }
+  if (e.art === 'arbeit') {
+    const th = (e.themen || []).map((id) => thema(id)?.titel).filter(Boolean).join(', ');
+    return `<a class="vl-karte arbeit-karte" href="#/arbeit/ergebnis/${e.eid}" style="--farbe:#7c3aed">
+      <span class="vl-oben"><span class="vl-titel">${icon('liste')}Klassenarbeit</span><span class="vl-zeit">${zeitText(e.zeit)}</span></span>
+      <span class="vl-text">${th}</span>
+      <span class="vl-unten"><span class="vl-status arbeit">${e.p} von ${e.max} P · ${e.prozent} %</span></span>
+      <button class="vl-weg" data-weg="${e.eid}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button>
+    </a>`;
+  }
   return `<a class="vl-karte werkzeug-karte" href="#/verlauf/${e.eid}" style="--farbe:${e.art === 'grafik' ? '#2563eb' : '#0d9488'}">
     <span class="vl-oben"><span class="vl-titel">${icon(e.art === 'grafik' ? 'grafik' : 'raum3d')}${e.art === 'grafik' ? 'Grafik' : '3D'}</span><span class="vl-zeit">${zeitText(e.zeit)}</span></span>
     <span class="vl-formel vl-werkzeug">${werkzeugInhalt(e)}</span>
@@ -248,7 +259,7 @@ async function verlaufSeite() {
       <div class="vl-kacheln">${kacheln.map(([a, b, c]) => `<div class="vl-kachel"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>
     </div>
     <div class="vl-filter">
-      ${seg('art', [['alle', 'Alles'], ['aufgabe', 'Aufgaben'], ['grafik', 'Grafik'], ['raum', '3D']])}
+      ${seg('art', [['alle', 'Alles'], ['aufgabe', 'Aufgaben'], ['arbeit', 'Arbeiten'], ['grafik', 'Grafik'], ['raum', '3D']])}
       ${seg('status', [['alle', 'Alle'], ['perfekt', 'Ohne Hilfe'], ['fehler', 'Mit Fehlern'], ['hilfe', 'Mit Hilfe'], ['offen', 'Offen']])}
       <div class="vl-bereiche" data-f="bereich"><button data-v="alle" class="${f.bereich === 'alle' ? 'aktiv' : ''}">Alle Bereiche</button>${BEREICHE.map((b) => `<button data-v="${b.id}" style="--farbe:${b.farbe}" class="${f.bereich === b.id ? 'aktiv' : ''}"><i></i>${b.kurz}</button>`).join('')}</div>
       <label class="vl-suche">${icon('suche')}<input type="search" placeholder="Suchen …" value="${f.q.replace(/"/g, '')}"></label>
@@ -335,7 +346,7 @@ const WERKZEUGE = {
   'Löser': { href: '#/werkzeug/loeser', icon: 'loeser', text: 'Gleichungen & Terme' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
-const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter((w, i, l) => w && l.findIndex((x) => x?.href === w.href) === i);
+const werkzeugeVon = (t) => [...t.module.map((m) => WERKZEUGE[m.titel]).filter((w, i, l) => w && l.findIndex((x) => x?.href === w.href) === i), ...(hatArbeit(t.id) ? [{ href: `#/arbeit/t/${t.id}`, icon: 'liste', text: 'Klassenarbeit' }] : [])];
 const stufeVon = (id) => speicher.stufen?.[id] || 'mittel';
 
 function fortschrittRing(t) {
@@ -579,12 +590,14 @@ function leseRoute() {
     const t = alleThemen().find((x) => x.module.some((m) => m.id === teile[1]));
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
+  if (teile[0] === 'arbeit') return { seite: 'arbeit', teile: teile.slice(1) };
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
   if (teile[0] === 'werkzeug' && (teile[1] === 'terme' || teile[1] === 'quadratisch')) teile[1] = 'loeser';
   if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
   return { seite: 'start' };
 }
 
+const arbeitKtx = { speicher, sichern, inVerlauf, neueEid, alleThemen, BEREICHE, flash: (t) => flash(t), modulTitel: (id) => modulInfo(id)?.titel || id };
 let letzteSeite = null;
 async function zeige() {
   aufraeumen?.(); aufraeumen = null;
@@ -598,9 +611,11 @@ async function zeige() {
   if (r.seite === 'thema') themaSeite(r.id);
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe, { samen: r.samen });
   if (r.seite === 'verlauf') await verlaufSeite();
+  if (r.seite === 'arbeit') { const m = await import('./arbeit/index.js'); const f = await m.arbeitSeite(ansicht, r.teile, arbeitKtx); aufraeumen = f || null; }
   if (r.seite === 'rueckblick') {
     const e = speicher.verlauf.find((x) => x.eid === r.eid);
     if (!e) location.hash = '#/verlauf';
+    else if (e.art === 'arbeit') { letzteSeite = null; location.replace(`#/arbeit/ergebnis/${e.eid}`); return; }
     else if (e.art === 'aufgabe') await uebenSeite(e.id, e.stufe, { samen: e.samen, rueckblick: e });
     else { if (e.art === 'grafik') speicher.grafikZustand = JSON.parse(JSON.stringify(e.zustand)); else speicher.raumZustand = JSON.parse(JSON.stringify(e.zustand)); sichern(); letzteSeite = null; location.replace(`#/werkzeug/${e.art === 'grafik' ? 'grafik' : '3d'}`); return; }
   }
@@ -663,7 +678,7 @@ async function init() {
   };
   menue.addEventListener('click', (e) => { if (e.target.closest('a, button')) menueZu(); });
   document.addEventListener('pointerdown', (e) => { if (!menue.hidden && !e.target.closest('#werkzeugMenue, #knopfMenue')) menueZu(); });
-  $('#knopfRechner').onclick = () => rechner.umschalten();
+  $('#knopfRechner').onclick = () => { if (document.body.dataset.rechnerSperre) { flash('Hier ohne Taschenrechner'); return; } rechner.umschalten(); };
   document.addEventListener('taschenrechner', (e) => $('#knopfRechner').classList.toggle('aktiv', e.detail));
   $('#knopfSuche').onclick = sucheOeffnen;
   $('#knopfKlasse').onclick = klasseWahl;
@@ -694,7 +709,7 @@ async function init() {
     if (tippt) return;
     const r = leseRoute();
     if (e.key === 'f') { e.preventDefault(); sucheOeffnen(); return; }
-    if (e.key === 'c') { e.preventDefault(); rechner.umschalten(); return; }
+    if (e.key === 'c') { e.preventDefault(); if (document.body.dataset.rechnerSperre) { flash('Hier ohne Taschenrechner'); return; } rechner.umschalten(); return; }
     if (e.key === 'v') { location.hash = '#/verlauf'; return; }
     if (e.key === 'h') { $('#kopf').classList.toggle('versteckt'); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && r.bereich) {

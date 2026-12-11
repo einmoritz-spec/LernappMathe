@@ -1,0 +1,64 @@
+// Klassenarbeiten: Zusammenstellung, Code, Musterantworten, Punkte
+import { plane, baue, zuCode, ausCode, DAUER, NIVEAU } from '../js/arbeit/zusammenstellen.js';
+import { bewerte } from '../js/arbeit/bewertung.js';
+import { THEMEN, ladeThema, materialisiere } from '../js/arbeit/bausteine.js';
+
+let fehler = 0, n = 0;
+const pruef = (ok, was) => { n++; if (!ok) { fehler++; if (fehler < 12) console.log('✗', was); } };
+const fmt = (v) => String(+(+v).toFixed(6)).replace('.', ',');
+const muster = (b) => {
+  const a = {};
+  b.aufgaben.forEach((x, i) => x.teile.forEach((t, j) => {
+    const s = t.step;
+    a[`${i}:${j}`] = Array.isArray(s._soll) ? Object.fromEntries(s._soll.map((v, k) => [`v${k}`, fmt(v)])) : s._soll;
+  }));
+  return a;
+};
+const schlecht = (s) => /NaN|undefined|Infinity/.test(s);
+
+const ids = Object.keys(THEMEN);
+const kombis = [...ids.map((t) => [t]), ids];
+for (const themen of kombis) for (const d of Object.keys(DAUER)) for (const niv of Object.keys(NIVEAU)) for (let seed = 1; seed <= 6; seed++) {
+  const k = { themen, d: +d, n: niv, h: 'tr', m: 'arbeit' };
+  const a = await plane(k, seed);
+  const b = await baue(a);
+  const ziel = DAUER[d].pt;
+  pruef(b.pt >= ziel * 0.6 && b.pt <= ziel * 1.25, `Punkte ${themen} ${d} min: ${b.pt}`);
+  pruef(b.aufgaben.at(-1).typ === 'text' || b.aufgaben.length < 2, 'Textaufgabe zuletzt');
+  pruef(b.aufgaben[0].typ === 'kurz', 'Teil A zuerst');
+  // gleicher Code → gleiche Arbeit
+  const c = ausCode(zuCode(a));
+  pruef(c && JSON.stringify(c.p) === JSON.stringify(a.p), 'Code-Rundreise');
+  const b2 = await baue(c);
+  pruef(b2.aufgaben.every((x, i) => x.text === b.aufgaben[i].text && x.teile.every((t, j) => t.step.frage === b.aufgaben[i].teile[j].step.frage)), 'gleicher Code, gleiche Aufgaben');
+  // Musterantworten = volle Punkte, leer = 0
+  const e = bewerte(b, muster(b));
+  pruef(e.p === e.max && e.max === b.pt, `Musterantworten ${themen} ${d}: ${e.p}/${e.max}`);
+  pruef(bewerte(b, {}).p === 0, 'leer = 0');
+  for (const x of b.aufgaben) {
+    pruef(!schlecht(`${x.text}${JSON.stringify(x.tex)}`), `Text ${x.id}`);
+    for (const t of x.teile) pruef(!schlecht(`${t.step.frage}${t.step.loesung}${(t.step.tipps || []).join()}`) && t.p > 0, `Teil ${x.id}`);
+  }
+}
+
+// Nominelle Punkte der eigenen Bausteine stimmen
+for (const id of ids) {
+  const m = await ladeThema(id);
+  for (const bst of m.bausteine) if (bst.pt) for (let s = 1; s <= 30; s++) {
+    const e = await materialisiere(bst.id, s * 977);
+    pruef(e.pt === bst.pt, `Punkte ${bst.id}: ${e.pt} ≠ ${bst.pt}`);
+    pruef(bst.afb.length === undefined || !Array.isArray(bst.afb) || bst.afb.length === e.teile.length, `AFB-Liste ${bst.id}`);
+  }
+}
+
+// Teilpunkte bei mehreren Feldern
+{
+  const e = await materialisiere('lgs:2x2', 4);
+  const b = { aufgaben: [e], pt: e.pt };
+  const s = e.teile[0].step;
+  const r = bewerte(b, { '0:0': { v0: fmt(s._soll[0]), v1: '999' } });
+  pruef(r.p > 0 && r.p < r.max, `Teilpunkte: ${r.p}/${r.max}`);
+}
+
+console.log(fehler ? `Klassenarbeiten: ${fehler} von ${n} Prüfungen fehlgeschlagen` : `Klassenarbeiten: ${n} Prüfungen ✓`);
+if (fehler) process.exitCode = 1;

@@ -1,0 +1,152 @@
+// Arbeitsansicht: alle Aufgaben untereinander, Timer, Autospeichern, Abgabe
+
+import { formel, mitFormeln } from '../ui/formel.js';
+import { icon } from '../ui/icons.js';
+import { baueEingabe, leseTeil, setzeTeil } from '../ui/eingaben.js';
+import { bewerteTeil, bewerte } from './bewertung.js';
+import { TYPEN } from './bausteine.js';
+
+const BUCH = 'abcdefghijkl';
+const mmss = (s) => `${s < 0 ? '+' : ''}${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
+const pText = (p) => `${String(p).replace('.', ',')} P`;
+
+export function texZeilen(tex) {
+  if (!tex) return '';
+  const l = Array.isArray(tex) ? tex : [tex];
+  return `<div class="arb-tex">${l.map((t) => formel(t, { block: true })).join('')}</div>`;
+}
+
+export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
+  const { speicher, sichern, inVerlauf, neueEid } = ktx;
+  const uebung = b.m === 'ueben';
+  const antworten = laufend.antworten;
+  const geprueft = laufend.geprueft ||= {};
+  host.innerHTML = `<section class="arb arb-lauf ${uebung ? 'ueben-modus' : ''}">
+    <header class="arb-leiste">
+      <a class="zurueck" href="#/arbeit/${code}">${icon('zurueck')}Vorschau</a>
+      <h1>${uebung ? 'Übungsarbeit' : 'Klassenarbeit'}</h1>
+      <span class="arb-pt">${b.pt} Punkte</span>
+      <span class="arb-timer" id="arbTimer"></span>
+      <button class="knopf haupt" id="arbAbgeben">${icon('check')}Abgeben</button>
+    </header>
+    <div class="arb-rumpf">
+      <nav class="arb-seite" id="arbSeite"><button class="arb-zu" id="arbZu" aria-label="Einklappen">‹</button>
+        ${b.aufgaben.map((a, i) => `<a href="#arb${i}" data-i="${i}"><i class="punkt"></i><span>Aufgabe ${i + 1}</span><small>${a.pt} P</small></a>`).join('')}
+      </nav>
+      <div class="arb-aufgaben" id="arbListe"></div>
+    </div>
+  </section>`;
+  const liste = host.querySelector('#arbListe');
+  const teilEls = {};
+
+  b.aufgaben.forEach((a, i) => {
+    const el = document.createElement('article');
+    el.className = 'arb-aufgabe'; el.id = `arb${i}`;
+    el.innerHTML = `<header><h2>Aufgabe ${i + 1}</h2><span class="arb-typ">${TYPEN[a.typ] || ''}</span><span class="arb-p">${pText(a.pt)}</span></header>
+      <p class="arb-text">${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<div class="arb-raum" hidden></div><div class="arb-teile"></div>`;
+    liste.append(el);
+    if (a.raum) {
+      const r = el.querySelector('.arb-raum'); r.hidden = false;
+      import('../ui/raum.js').then(({ Raum3D }) => { const R = new Raum3D(r); R.setze(a.raum.objekte, { bereich: a.raum.bereich }); }).catch(() => { r.hidden = true; });
+    }
+    const teile = el.querySelector('.arb-teile');
+    a.teile.forEach((t, j) => {
+      const s = t.step, schl = `${i}:${j}`;
+      const mehr = a.teile.length > 1;
+      const marke = a.typ === 'kurz' ? `${j + 1}.` : `${BUCH[j]})`;
+      const d = document.createElement('div');
+      d.className = 'arb-teil';
+      d.innerHTML = `<div class="arb-frage">${mehr ? `<b>${marke}</b>` : ''}<span>${mitFormeln(s.frage)}</span><em>${pText(t.p)}</em></div><div class="arb-ein"></div>
+        ${uebung ? `<div class="arb-pruef"><button class="knopf mini" data-pruef>${icon('check')}Prüfen</button><button class="knopf mini leise" data-loes>${icon('tipp')}Lösung</button><span class="arb-rueck"></span></div>` : ''}`;
+      teile.append(d);
+      const ein = d.querySelector('.arb-ein');
+      baueEingabe(s, ein, null);
+      setzeTeil(s.eingabe, ein, antworten[schl]);
+      teilEls[schl] = { d, ein, t, s };
+    });
+  });
+
+  // Auswahl anklicken
+  liste.addEventListener('click', (e) => {
+    const o = e.target.closest('.option');
+    if (o) { o.parentElement.querySelectorAll('.option').forEach((x) => x.classList.remove('gewaehlt')); o.classList.add('gewaehlt'); lesen(); }
+    const pr = e.target.closest('[data-pruef]'), lo = e.target.closest('[data-loes]');
+    if (pr || lo) {
+      const k = Object.keys(teilEls).find((x) => teilEls[x].d.contains(e.target));
+      const { d, t, s } = teilEls[k];
+      const rueck = d.querySelector('.arb-rueck');
+      if (pr) {
+        lesen();
+        const r = bewerteTeil(t, antworten[k]);
+        geprueft[k] = true; sichern();
+        d.classList.toggle('richtig', r.voll); d.classList.toggle('falsch', !r.voll);
+        rueck.innerHTML = r.voll ? `${icon('check')}Richtig` : antworten[k] == null ? 'Noch keine Antwort.' : r.p > 0 ? `${pText(r.p)} von ${pText(t.p)}` : `${icon('close')}Noch nicht richtig`;
+      } else rueck.innerHTML = `<span class="arb-loesung">${mitFormeln(s.loesung || '')}</span>`;
+    }
+  });
+
+  let speicherTimer = 0;
+  const lesen = () => {
+    for (const [k, { s, ein }] of Object.entries(teilEls)) {
+      const w = leseTeil(s.eingabe, ein);
+      if (w == null) delete antworten[k]; else antworten[k] = w;
+    }
+    fortschritt();
+    clearTimeout(speicherTimer);
+    speicherTimer = setTimeout(() => { sichern(); }, 400);
+  };
+  const fortschritt = () => {
+    b.aufgaben.forEach((a, i) => {
+      const n = a.teile.filter((_, j) => antworten[`${i}:${j}`] != null).length;
+      const link = host.querySelector(`#arbSeite a[data-i="${i}"]`);
+      link.classList.toggle('fertig', n === a.teile.length); link.classList.toggle('teils', n > 0 && n < a.teile.length);
+    });
+  };
+  liste.addEventListener('input', lesen);
+  fortschritt();
+
+  // Seitenleiste einklappen
+  const rumpf = host.querySelector('.arb-rumpf');
+  host.querySelector('#arbZu').onclick = () => rumpf.classList.toggle('zu');
+  host.querySelector('#arbSeite').addEventListener('click', (e) => {
+    const a = e.target.closest('a'); if (!a) return;
+    e.preventDefault(); document.getElementById(`arb${a.dataset.i}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Hilfsmittel: Taschenrechner sperren
+  const sperre = () => { document.body.dataset.rechnerSperre = b.h === 'ohne' ? '1' : ''; };
+  const sperreTeilA = (e) => { document.body.dataset.rechnerSperre = b.h === 'ohne' || (b.h === 'teilA' && e.target.closest('#arb0')) ? '1' : ''; };
+  sperre();
+  if (b.h === 'teilA') liste.addEventListener('focusin', sperreTeilA);
+
+  // Timer
+  const timer = host.querySelector('#arbTimer');
+  const tick = () => {
+    const s = Math.floor((Date.now() - laufend.start) / 1000);
+    if (uebung) timer.textContent = mmss(s);
+    else { const rest = b.d * 60 - s; timer.textContent = mmss(rest); timer.classList.toggle('knapp', rest < 300 && rest >= 0); timer.classList.toggle('vorbei', rest < 0); }
+  };
+  tick();
+  const iv = setInterval(tick, 1000);
+
+  // Abgeben
+  const knopf = host.querySelector('#arbAbgeben');
+  let sicher = 0;
+  knopf.onclick = () => {
+    lesen();
+    const offen = b.aufgaben.reduce((n, a, i) => n + a.teile.filter((_, j) => antworten[`${i}:${j}`] == null).length, 0);
+    if (!sicher && offen) {
+      knopf.classList.add('warn'); knopf.innerHTML = `${offen} ${offen === 1 ? 'Teil' : 'Teile'} offen – wirklich abgeben?`;
+      sicher = setTimeout(() => { sicher = 0; knopf.classList.remove('warn'); knopf.innerHTML = `${icon('check')}Abgeben`; }, 4000);
+      return;
+    }
+    clearTimeout(sicher);
+    const erg = bewerte(b, antworten);
+    const eid = neueEid();
+    inVerlauf({ eid, art: 'arbeit', zeit: laufend.start, ende: Date.now(), code, antworten: JSON.parse(JSON.stringify(antworten)), p: erg.p, max: erg.max, prozent: erg.prozent, dauer: Math.round((Date.now() - laufend.start) / 1000), themen: b.themen, d: b.d, modus: b.m });
+    delete speicher.arbeiten.laufend; sichern();
+    location.hash = `#/arbeit/ergebnis/${eid}`;
+  };
+
+  return () => { clearInterval(iv); clearTimeout(speicherTimer); sichern(); document.body.dataset.rechnerSperre = ''; };
+}
