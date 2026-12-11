@@ -164,6 +164,11 @@
           "titel": "Änderungsraten",
           "art": "trainer",
           "id": "aenderungsraten"
+        },
+        {
+          "titel": "Differentialquotient (h-Methode)",
+          "art": "trainer",
+          "id": "differentialquotient"
         }
       ]
     },
@@ -182,6 +187,11 @@
           "titel": "Nullstellen bestimmen",
           "art": "trainer",
           "id": "nullstellen"
+        },
+        {
+          "titel": "Newton-Verfahren",
+          "art": "trainer",
+          "id": "newton"
         },
         {
           "titel": "Kurvendiskussion",

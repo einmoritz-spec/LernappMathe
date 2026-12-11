@@ -231,6 +231,11 @@
           "id": "lagebeziehungen"
         },
         {
+          "titel": "Schnittgerade zweier Ebenen",
+          "art": "trainer",
+          "id": "schnittgerade"
+        },
+        {
           "titel": "Abstände",
           "art": "trainer",
           "id": "abstaende"
@@ -260,6 +265,16 @@
           "titel": "Kreisgleichung",
           "art": "trainer",
           "id": "kreisgleichung"
+        },
+        {
+          "titel": "Kugeln im Raum",
+          "art": "trainer",
+          "id": "kugel"
+        },
+        {
+          "titel": "Tangenten an Kreise",
+          "art": "trainer",
+          "id": "kreistangente"
         }
       ]
     }

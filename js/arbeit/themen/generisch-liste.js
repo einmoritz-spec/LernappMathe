@@ -80,11 +80,14 @@ export const GENERISCH = {
   ],
   "geraden-und-ebenen": [
     "lagebeziehungen",
+    "schnittgerade",
     "abstaende",
     "ebenenformen"
   ],
   "kreise-in-koordinaten": [
-    "kreisgleichung"
+    "kreisgleichung",
+    "kreistangente",
+    "kugel"
   ],
   "proportionalitaet": [
     "dreisatz"
@@ -115,11 +118,13 @@ export const GENERISCH = {
   "grenzwerte-und-aenderungsraten": [
     "grenzwerte",
     "stetigkeit",
-    "aenderungsraten"
+    "aenderungsraten",
+    "differentialquotient"
   ],
   "differentialrechnung": [
     "ableiten",
     "nullstellen",
+    "newton",
     "kurvendiskussion",
     "tangente",
     "extremwert",

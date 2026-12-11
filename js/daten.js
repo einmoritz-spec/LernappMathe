@@ -116,6 +116,11 @@ export const TRAINER = {
   'formeln': () => import('./trainer/formeln/index.js'),
   'kathetensatz': () => import('./trainer/kathetensatz/index.js'),
   'streckung': () => import('./trainer/streckung/index.js'),
+  'differentialquotient': () => import('./trainer/differentialquotient/index.js'),
+  'newton': () => import('./trainer/newton/index.js'),
+  'kreistangente': () => import('./trainer/kreistangente/index.js'),
+  'kugel': () => import('./trainer/kugel/index.js'),
+  'schnittgerade': () => import('./trainer/schnittgerade/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
