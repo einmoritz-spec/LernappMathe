@@ -99,7 +99,9 @@ export function loesePoly(P, methode = 'passend', tiefe = 0, { isoliert = false 
 
     // pq / abc / qe aus dem bewährten Rechenweg
     const alt = quadAlt(a, b, c, m);
-    alt.schritte.slice(1).forEach((s) => schritte.push({ titel: s.titel, zeilen: s.text ? [umbenennen(s.text, v)] : [], tex: s.tex ? umbenennen(s.tex, v) : undefined }));
+    const aKl = a.vz < 0 || !a.ganz ? `\\left(${a.tex()}\\right)` : a.tex();
+    const opVon = (t) => (/^Normalform/.test(t) && !a.eq(1) ? `: ${aKl}` : undefined);
+    alt.schritte.slice(1).forEach((s) => schritte.push({ titel: s.titel, op: opVon(s.titel), zeilen: s.text ? [umbenennen(s.text, v)] : [], tex: s.tex ? umbenennen(s.tex, v) : undefined }));
     const n = P.normiert();
     return { schritte, loesungen: sammle(pq(n.koef(1), n.koef(0)).loesungen.map(exakt)), merk };
   }

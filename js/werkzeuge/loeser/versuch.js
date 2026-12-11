@@ -1,6 +1,8 @@
 // „Selbst versuchen“: Der Schüler schreibt den nächsten Schritt, die App prüft, ob er gleichwertig ist.
 
-import { einlesen, alsPoly, ausPoly, tex, echteVariablen, wertZahl, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { einlesen, alsPoly, ausPoly, polyTex, tex, echteVariablen, wertZahl, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { mitWarum, warumVon } from './warum.js';
+import { Bruch } from '../../core/bruch.js';
 import { texZuEingabe } from '../../core/texzueingabe.js';
 import { loeseGleichung } from './gleichung.js';
 import { vereinfache } from './vereinfachen.js';
@@ -190,6 +192,35 @@ const intervallEingabe = (v, ivs) => ivs.map((iv) => {
   return `${lo}${v}${hi}`;
 }).join('; ');
 
+// Welche Umformung steckt zwischen zwei Zeilen?  Ergebnis wie auf Papier: '- 2x', ': 3', '\\cdot 6', 'Seiten getauscht'
+export function umformung(vorher, nachher) {
+  try {
+    if (teile(vorher).length !== 1 || teile(nachher).length !== 1) return null;
+    const A = einlesen(vorher), B = einlesen(nachher);
+    if (A.t !== 'gl' || B.t !== 'gl' || A.rel || B.rel) return null;
+    const [Lp, Rp, Ln, Rn] = [A.l, A.r, B.l, B.r].map(alsPoly);
+    if (!Lp || !Rp || !Ln || !Rn) return null;
+    if (Ln.gleich(Lp) && Rn.gleich(Rp)) return null; // nur vereinfacht
+    if (Ln.gleich(Rp) && Rn.gleich(Lp)) return { op: '\\text{Seiten tauschen}', art: 'tausch' };
+    const dl = Ln.sub(Lp), dr = Rn.sub(Rp);
+    if (dl.gleich(dr)) {
+      const t = polyTex(dl);
+      return { op: t.startsWith('-') ? `- ${t.slice(1).trim()}` : `+ ${t}`, art: 'plus' };
+    }
+    // Multiplikation / Division mit einer Zahl
+    const ref = Lp.null ? Rp : Lp, neu = Lp.null ? Rn : Ln;
+    const t0 = ref.terme[0];
+    if (!t0) return null;
+    const gegen = neu.terme.find((t) => JSON.stringify(t.e) === JSON.stringify(t0.e));
+    if (!gegen) return null;
+    const k = gegen.c.div(t0.c);
+    if (k.eq(1) || !Ln.gleich(Lp.skal(k)) || !Rn.gleich(Rp.skal(k))) return null;
+    const kl = (b) => (b.vz < 0 ? `(${b.tex()})` : b.tex());
+    if (!k.ganz && Math.abs(k.z) === 1) return { op: `: ${kl(new Bruch(k.n * k.z))}`, art: 'mal' };
+    return { op: `\\cdot ${kl(k)}`, art: 'mal' };
+  } catch { return null; }
+}
+
 // Nächster Musterschritt ab dem aktuellen Stand (für Tipp und „Schritt zeigen“)
 export function naechsterSchritt(text, opt = {}, aufgabe = null) {
   const teileT = teile(text);
@@ -212,9 +243,11 @@ export function naechsterSchritt(text, opt = {}, aufgabe = null) {
     if (ok) return { ...erster, eingabe: k };
     return endLoesung(aufgabe, text, opt, erster);
   } else return null;
+  const v = echteVariablen(einlesen(teileT[0]))[0] || 'x';
+  mitWarum(schritte, v);
   const erster = schritte.find((x) => x.tex && x.tex !== aktuellTex) || schritte[0];
   if (!erster) return aufgabe ? endLoesung(aufgabe, text, opt, null) : null;
-  const ergebnis = { titel: erster.titel, zeilen: erster.zeilen || [], tex: erster.tex, op: erster.op, eingabe: null };
+  const ergebnis = { titel: erster.titel, zeilen: erster.zeilen || [], tex: erster.tex, op: erster.op, warum: erster.warum || warumVon(erster, v), eingabe: null };
   const pruefeKand = (k) => {
     if (!aufgabe) return true;
     try { const p = pruefe(aufgabe, text, k, opt); return p.ok; } catch { return false; }
@@ -247,7 +280,7 @@ function endLoesung(aufgabe, text, opt, basis) {
     if (r.intervalle) k = intervallEingabe(r.variable, r.intervalle);
     else if (r.art === 'keine') k = 'keine Lösung';
     else if (r.loesungen?.length) k = r.loesungen.map((l) => `${r.variable} = ${texZuEingabe(l.tex) || Math.round(l.wert * 1e4) / 1e4}`).join('; ');
-    if (k && pruefe(aufgabe, text, k, opt).ok) return { titel: basis?.titel || 'Lösungen aufschreiben', zeilen: basis?.zeilen || [], op: basis?.op, tex: basis?.tex, eingabe: k };
+    if (k && pruefe(aufgabe, text, k, opt).ok) return { titel: basis?.titel || 'Lösungen aufschreiben', zeilen: basis?.zeilen || [], op: basis?.op, tex: basis?.tex, warum: basis?.warum || 'Die Rechnung ist so weit, dass man die Lösungen direkt hinschreiben kann.', eingabe: k };
   } catch { /* nichts */ }
   return basis;
 }

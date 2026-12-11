@@ -11,7 +11,8 @@ import { faktorisiere, polynomdivision, horner } from '../terme/index.js';
 import { MERK } from './merk.js';
 import { BEISPIELE } from './beispiele.js';
 import { graphHtml } from './graph.js';
-import { pruefe, naechsterSchritt } from './versuch.js';
+import { pruefe, naechsterSchritt, umformung } from './versuch.js';
+import { mitWarum } from './warum.js';
 import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
 
@@ -92,6 +93,7 @@ export function loese(z) {
 function schritteHtml(schritte, lang) {
   return `<ol class="rw-schritte lo-schritte">${schritte.map((s, i) => `<li>
     <div class="rw-s-kopf"><span class="schritt-nr">${i + 1}</span><b>${s.titel}</b>${s.op ? `<span class="lo-op">${formel(`\\mid\\ ${s.op}`)}</span>` : ''}</div>
+    ${lang && s.warum ? `<p class="lo-warum"><b class="lo-warum-l">Warum?</b>${mitFormeln(s.warum)}</p>` : ''}
     ${lang && s.zeilen?.length ? `<ul class="lo-zeilen">${s.zeilen.map((z) => `<li>${mitFormeln(z)}</li>`).join('')}</ul>` : ''}
     ${s.tex ? `<div class="rw-tex">${formel(s.tex, { block: true })}</div>` : ''}
   </li>`).join('')}</ol>`;
@@ -191,6 +193,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       const r = loese(z);
       const lang = z.tiefe === 'lang';
       const v = r.variable || r.analyse.vars?.[0] || 'x';
+      mitWarum(r.schritte, v);
       weg.innerHTML = `<div class="lo-typ"><span class="lo-chip">${r.typ}</span>${merkHtml(r.merk)}</div>
         ${schritteHtml(r.schritte, lang)}
         <div class="rw-ergebnis ${r.art}"><span>${r.text}</span>${formel(r.tex, { block: true })}</div>
@@ -208,9 +211,13 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     if (a.formel || (a.art === 'term' && a.bruch)) { weg.innerHTML = `<p class="rw-leer">${a.formel ? 'Formeln stellst du am besten mit dem Lösungsweg um.' : 'Bruchterme gibt es hier nur als Lösungsweg.'}</p>`; return; }
     if (!z.versuch || z.versuch.aufgabe !== z.eingabe) z.versuch = { aufgabe: z.eingabe, schritte: [], fertig: false };
     const vs = z.versuch;
-    const zeilen = [z.eingabe, ...vs.schritte].map((t, i) => {
+    const alle = [z.eingabe, ...vs.schritte];
+    const opHtml = (o) => (o ? formel(`\\mid\\ ${o.op}`) : '');
+    const zeilen = alle.map((t, i) => {
       let f = t; try { f = formel(t.split(/;|\boder\b/).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { /* roh */ }
-      return `<li class="${i ? 'ok' : 'start'}"><span class="lo-v-nr">${i ? '✓' : ''}</span>${f}</li>`;
+      const letzte = i === alle.length - 1;
+      const o = letzte ? null : umformung(t, alle[i + 1]);
+      return `<li class="${i ? 'ok' : 'start'}"><span class="lo-v-nr">${i ? '✓' : ''}</span><span class="lo-v-f">${f}</span><span class="lo-v-op${letzte ? ' entwurf' : ''}"${letzte ? ' id="loVOp"' : ''}>${opHtml(o)}</span></li>`;
     }).join('');
     const ziel = a.art === 'term' ? 'Vereinfache Schritt für Schritt.' : a.ungleichung ? 'Forme um, bis die Variable allein steht (z. B. x < 3).' : 'Forme um, bis die Variable allein steht. Mehrere Lösungen mit „;“ trennen.';
     weg.innerHTML = `<div class="lo-versuch">
@@ -221,11 +228,15 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       <div class="lo-v-vorschau" id="loVVor"></div>
       ${vs.meldung ? `<div class="lo-v-meldung ${vs.warnung ? 'warnung' : vs.meldungOk ? 'ok' : 'falsch'}">${mitFormeln(vs.meldung)}</div>` : ''}
       ${vs.tipp ? `<div class="lo-v-tipp">${mitFormeln(vs.tipp)}</div>` : ''}
-      <div class="lo-v-knoepfe"><button class="rw-chip" data-v="tipp">${icon('tipp')}Tipp</button><button class="rw-chip" data-v="zeigen">${icon('pfeil')}Schritt zeigen</button>${vs.schritte.length ? `<button class="rw-chip" data-v="zurueck">${icon('undo')}Letzten Schritt löschen</button>` : ''}</div>`}
+      <div class="lo-v-knoepfe"><button class="rw-chip" data-v="tipp">${icon('tipp')}${vs.tippStufe ? 'Noch ein Tipp' : 'Tipp'}</button><button class="rw-chip" data-v="zeigen">${icon('pfeil')}Schritt zeigen</button>${vs.schritte.length ? `<button class="rw-chip" data-v="zurueck">${icon('undo')}Letzten Schritt löschen</button>` : ''}</div>`}
     </div>`;
     const vin = q('#loVEin');
     if (vin) {
-      const vor = () => { vs.entwurf = vin.value; let h = ''; try { if (vin.value.trim()) h = formel(vin.value.split(/;|\boder\b/).filter((s) => s.trim()).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { h = ''; } q('#loVVor').innerHTML = h; };
+      const vor = () => {
+        vs.entwurf = vin.value;
+        const opEl = q('#loVOp');
+        if (opEl) { let o = null; try { if (vin.value.trim()) o = umformung(alle.at(-1), vin.value); } catch { o = null; } opEl.innerHTML = opHtml(o); }
+        let h = ''; try { if (vin.value.trim()) h = formel(vin.value.split(/;|\boder\b/).filter((s) => s.trim()).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { h = ''; } q('#loVVor').innerHTML = h; };
       vin.addEventListener('input', () => { vor(); sichern(); });
       vin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); versuchAktion('pruefen'); } });
       vor();
@@ -237,18 +248,23 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
     const vorher = vs.schritte.at(-1) || z.eingabe;
     if (was === 'muster') { z.modus = 'loesen'; rechne(); return; }
     if (was === 'neu') { z.versuch = null; rechne(); return; }
-    if (was === 'zurueck') { vs.schritte.pop(); vs.meldung = vs.tipp = ''; }
+    if (was === 'zurueck') { vs.schritte.pop(); vs.meldung = vs.tipp = ''; vs.tippStufe = 0; }
     if (was === 'pruefen') {
       const t = (vs.entwurf || '').trim();
       if (!t) return;
       let res; try { res = pruefe(z.eingabe, vorher, t, vopt()); } catch (e) { res = { ok: false, meldung: e.message || 'Das kann ich nicht prüfen.' }; }
       vs.meldung = res.meldung; vs.meldungOk = res.ok; vs.warnung = !!res.warnung; vs.tipp = '';
-      if (res.ok) { vs.schritte.push(t); vs.entwurf = ''; vs.fertig = !!res.fertig; }
+      if (res.ok) { vs.schritte.push(t); vs.entwurf = ''; vs.fertig = !!res.fertig; vs.tippStufe = 0; }
     }
     if (was === 'tipp' || was === 'zeigen') {
       let n = null; try { n = naechsterSchritt(vorher, vopt(), z.eingabe); } catch { n = null; }
       if (!n) vs.tipp = 'Hier fällt mir kein Tipp ein – schau in den Lösungsweg.';
-      else if (was === 'tipp') vs.tipp = `<b>${n.titel}</b>${n.op ? ` \\(\\mid\\ ${n.op}\\)` : ''}${n.zeilen[0] ? `<br>${n.zeilen[0]}` : ''}`;
+      else if (was === 'tipp') {
+        // Tipp 1: was als Nächstes dran ist und warum; Tipp 2: die konkrete Umformung
+        vs.tippStufe = (vs.tippStufe || 0) + 1;
+        if (vs.tippStufe === 1) vs.tipp = `<b>Nächster Schritt: ${n.titel}</b>${n.warum ? `<br>${n.warum}` : ''}`;
+        else vs.tipp = `<b>${n.titel}</b>${n.op ? ` \\(\\mid\\ ${n.op}\\)` : ''}${n.zeilen?.[0] ? `<br>${n.zeilen[0]}` : n.warum ? `<br>${n.warum}` : ''}`;
+      }
       else if (n.eingabe) { vs.entwurf = n.eingabe; vs.tipp = `<b>${n.titel}</b> – prüfe den Schritt und mach dann weiter.`; }
       else vs.tipp = `<b>${n.titel}</b>${n.tex ? ` \\(${n.tex}\\)` : ''}`;
     }
