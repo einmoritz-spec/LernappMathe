@@ -42,12 +42,34 @@ const EXTRA = {
   'normalverteilung-und-intervalle': () => import('./extra/normalverteilung-und-intervalle.js'),
 };
 
+// Zuordnung der zusätzlichen Aufgaben zu Unterthemen (Trainern); ohne Eintrag gelten sie als gemischt
+const TEIL_THEMA = {
+  prozentrechnung: 'prozent', koerper: 'koerper', trigonometrie: 'trigonometrie', 'daten-darstellen': 'kenngroessen',
+  'mehrstufige-zufallsversuche': 'baumdiagramm', zufallsgroessen: 'erwartungswert', binomialverteilung: 'binomial',
+  'normalverteilung-und-intervalle': 'normalverteilung', 'gleichungen-und-ungleichungen': 'gleichungen', 'arbeiten-mit-variablen': 'binomisch',
+};
+const TEIL = {
+  'natuerliche-zahlen': { fehler: 'rechenregeln', begruenden: 'teilbarkeit', zuordnen: 'ggtkgv' },
+  brueche: { fehler: 'bruchrechnen', begruenden: 'bruchrechnen', zuordnen: 'bruchdezimal' },
+  groessen: { fehler: 'einheiten', begruenden: 'massstab', zuordnen: 'einheiten' },
+  'rationale-zahlen-und-wurzeln': { fehler: 'wurzeln', begruenden: 'wurzeln', zuordnen: 'rationale' },
+  'potenzen-und-logarithmen': { fehler: 'potenzen', begruenden: 'potenzen', zuordnen: 'logarithmen' },
+  'geraden-und-ebenen': { wahrfalsch: 'lagebeziehungen', begruenden: 'lagebeziehungen', zuordnen: 'lagebeziehungen' },
+  'lineare-funktionen': { fehler: 'steigung', begruenden: 'schnittpunkt', zuordnen: 'steigung' },
+  'quadratische-gleichungen-und-funktionen': { fehler: 'quadratische-gleichungen', begruenden: 'quadratische-gleichungen', zuordnen: 'parabeln' },
+  funktionsklassen: { fehler: 'exponentialfunktionen', begruenden: 'exponentialfunktionen' },
+  differentialrechnung: { fehler: 'ableiten', begruenden: 'kurvendiskussion', zuordnen: 'ableiten' },
+  integralrechnung: { fehler: 'flaechen', begruenden: 'flaechen', zuordnen: 'stammfunktionen' },
+  wahrscheinlichkeit: { fehler: 'laplace', begruenden: 'laplace', zuordnen: 'laplace' },
+};
+const teilVon = (thema, bid) => TEIL_THEMA[thema] || TEIL[thema]?.[bid.split(':').pop()];
+
 // Kurzaufgaben aus den Zeilen von Wahr/Falsch- und Zuordnungs-Aufgaben
 function kurzAusReihen(bs) {
   const res = [];
   for (const b of bs.filter((x) => x.typ === 'wahrfalsch' || x.typ === 'zuordnen')) {
     for (let i = 0; i < 3; i++) {
-      res.push(() => {
+      res.push(Object.assign(() => {
         const a = b.erzeuge();
         const st = a.naechster({ antworten: {}, nr: 0, tipps: 0 });
         const rs = st?.eingabe?.reihen;
@@ -58,7 +80,7 @@ function kurzAusReihen(bs) {
         if (b.typ === 'wahrfalsch') return { ...auswahl(`Wahr oder falsch? ${lab}`, ['wahr', 'falsch'], soll === 'w' ? 0 : 1, { mischen: false, loesung: o ? o.text : '' }), id: '', titel: '', p: 1, afb: 1 };
         const ops = r.optionen.map((x) => x.text); const idx = r.optionen.findIndex((x) => String(x.id) === String(soll));
         return { ...auswahl(`${(a.text || 'Ordne zu.').replace(' jeweils', '')} ${lab}`, ops, idx, { loesung: o ? o.text : '' }), id: '', titel: '', p: 1, afb: 1 };
-      });
+      }, { teil: b.teil }));
     }
   }
   return res;
@@ -69,8 +91,8 @@ export const hatGenerisch = (id) => !!GENERISCH[id];
 const einTex = (t) => (t ? `\\(${[].concat(t).join(',\\quad ')}\\)` : '');
 
 // Kurzaufgabe aus einer leichten Trainer-Aufgabe mit genau einem Schritt (ohne Bild)
-function mini(mod) {
-  return () => {
+function mini(mod, tid) {
+  return Object.assign(() => {
     for (let i = 0; i < 12; i++) {
       const a = mod.neueAufgabe(mod.stufen[0]);
       if (a.grafik || a.raum || a.balken) continue;
@@ -83,7 +105,7 @@ function mini(mod) {
       return { ...s, id: '', titel: '', frage: `${/gesucht\?$/.test(a.text || '') ? '' : a.text || ''} ${einTex(a.tex)} ${s.frage || ''}`.trim(), p: 1, afb: 1 };
     }
     return null;
-  };
+  }, { teil: tid });
 }
 
 export async function generischesThema(id) {
@@ -98,8 +120,15 @@ export async function generischesThema(id) {
       const afb = text ? Math.min(3, 2 + (n > 1 ? Math.round((i * 1) / (n - 1)) : 0)) : 1 + Math.round((i * 2) / Math.max(1, n - 1));
       bausteine.push({ id: `${id}:${tid}:${stufe}`, typ: text ? 'text' : 'rechnen', afb, generisch: true, quelle: { trainer: tid, stufe }, trainer: tid, titel: mod.titel });
     });
-    if (!text) kurz.push(mini(mod));
+    if (!text) kurz.push(mini(mod, tid));
   }
-  if (EXTRA[id]) { const x = await EXTRA[id](); bausteine.push(...x.bausteine); kurz.push(...(x.kurz || []), ...(x.bausteine.kurz || kurzAusReihen(x.bausteine))); }
+  if (EXTRA[id]) {
+    const x = await EXTRA[id]();
+    for (const b of x.bausteine) b.teil ??= teilVon(id, b.id);
+    const extraKurz = [...(x.kurz || []), ...(x.bausteine.kurz || [])];
+    if (TEIL_THEMA[id]) extraKurz.forEach((f) => { f.teil ??= TEIL_THEMA[id]; });
+    bausteine.push(...x.bausteine);
+    kurz.push(...extraKurz, ...(x.bausteine.kurz ? [] : kurzAusReihen(x.bausteine)));
+  }
   return { bausteine, kurz, trainer };
 }

@@ -3,7 +3,7 @@
 import { icon } from '../ui/icons.js';
 import { mitFormeln } from '../ui/formel.js';
 import { plane, zuCode, ausCode, baue, DAUER, NIVEAU, STANDARD } from './zusammenstellen.js';
-import { hatArbeit, katalog, TYPEN, istKurz, lieseKurzId, kurzId } from './bausteine.js';
+import { hatArbeit, katalog, TYPEN, istKurz, lieseKurzId, kurzId, unterthemen } from './bausteine.js';
 import { arbeitAnsicht, texZeilen, zeigeGrafik, zeigeBalken } from './ansicht.js';
 import { auswertung } from './auswertung.js';
 import { druckSeite } from './druck.js';
@@ -49,6 +49,18 @@ function konfigurator(host, ktx, vorThema) {
   if (vorThema && hatArbeit(vorThema)) k.themen = [vorThema];
   k.themen = (k.themen || []).filter(hatArbeit);
   const themen = alleThemen().filter((t) => hatArbeit(t.id));
+  k.teile ||= {};
+  const kurzTitel = (x) => x.replace(/\s+[–-]\s+.*$/, '');
+  const unter = (t) => {
+    const namen = Object.fromEntries(t.module.filter((m) => m.id).map((m) => [m.id, kurzTitel(m.titel)]));
+    return unterthemen(t.id).map((id) => [id, namen[id] || (id.startsWith('text-') ? 'Textaufgaben' : id)]);
+  };
+  const teileHTML = (t) => {
+    const u = unter(t);
+    if (u.length < 2) return '';
+    const wahl = k.teile[t.id];
+    return `<div class="arb-unter" data-t="${t.id}" ${k.themen.includes(t.id) ? '' : 'hidden'}><button type="button" data-u="*" class="alle${wahl ? '' : ' an'}">Alle</button>${u.map(([id, titel]) => `<button type="button" data-u="${id}" class="${wahl?.includes(id) ? 'an' : ''}">${titel}</button>`).join('')}</div>`;
+  };
   host.innerHTML = `<section class="arb arb-konfig">
     <header class="arb-leiste"><h1>Klassenarbeit erstellen</h1></header>
     <div class="arb-karte-gross">
@@ -58,7 +70,7 @@ function konfigurator(host, ktx, vorThema) {
         const ts = themen.filter((t) => t.bereich === b.id);
         if (!ts.length) return '';
         return `<details class="arb-gruppe" style="--farbe:${b.farbe}"><summary><i></i>${b.titel}<small data-z="${b.id}"></small></summary>
-          ${ts.map((t) => `<label class="arb-thema" data-q="${(t.titel + ' ' + t.inhalte).toLowerCase()}"><input type="checkbox" value="${t.id}" ${k.themen.includes(t.id) ? 'checked' : ''}><span><b>${t.titel}</b><small>Klasse ${t.jahrgang}</small></span></label>`).join('')}</details>`;
+          ${ts.map((t) => `<label class="arb-thema" data-q="${(t.titel + ' ' + t.inhalte).toLowerCase()}"><input type="checkbox" value="${t.id}" ${k.themen.includes(t.id) ? 'checked' : ''}><span><b>${t.titel}</b><small>Klasse ${t.jahrgang}</small></span></label>${teileHTML(t)}`).join('')}</details>`;
       }).join('')}</div>
       <div class="arb-reihen">
         <div><h3>Dauer</h3>${seg('d', k.d)}</div>
@@ -73,14 +85,28 @@ function konfigurator(host, ktx, vorThema) {
     k.themen = [...host.querySelectorAll('#arbThemen input:checked')].map((i) => i.value);
     host.querySelectorAll('[data-z]').forEach((s) => { const n = s.closest('details').querySelectorAll('input:checked').length; s.textContent = n ? `${n} gewählt` : ''; });
     host.querySelector('#arbBauen').disabled = !k.themen.length;
+    host.querySelectorAll('.arb-unter').forEach((d) => { d.hidden = !k.themen.includes(d.dataset.t); });
     sichern();
   };
+  host.querySelector('#arbThemen').addEventListener('click', (e) => {
+    const bt = e.target.closest('[data-u]'); if (!bt) return;
+    const box = bt.parentElement, t = box.dataset.t;
+    const alleK = box.querySelector('[data-u="*"]');
+    const einz = [...box.querySelectorAll('[data-u]:not([data-u="*"])')];
+    if (bt === alleK) einz.forEach((x) => x.classList.remove('an'));
+    else bt.classList.toggle('an');
+    let wahl = einz.filter((x) => x.classList.contains('an')).map((x) => x.dataset.u);
+    if (wahl.length === einz.length) { einz.forEach((x) => x.classList.remove('an')); wahl = []; }
+    alleK.classList.toggle('an', !wahl.length);
+    if (wahl.length) k.teile[t] = wahl; else delete k.teile[t];
+    sichern();
+  });
   host.querySelectorAll('.arb-gruppe').forEach((d) => { if (d.querySelector('input:checked')) d.open = true; });
   zaehle();
   host.querySelector('#arbThemen').addEventListener('change', zaehle);
   host.querySelector('#arbSuche').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
-    host.querySelectorAll('.arb-thema').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); });
+    host.querySelectorAll('.arb-thema').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); const tb = l.nextElementSibling; if (tb?.classList.contains('arb-unter')) tb.style.display = l.hidden ? 'none' : ''; });
     host.querySelectorAll('.arb-gruppe').forEach((d) => { const sicht = [...d.querySelectorAll('.arb-thema')].some((l) => !l.hidden); d.hidden = !sicht; if (q && sicht) d.open = true; });
   });
   host.querySelectorAll('.arb-seg').forEach((s) => s.addEventListener('click', (e) => {
@@ -89,7 +115,7 @@ function konfigurator(host, ktx, vorThema) {
     s.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('aktiv', x === bt));
   }));
   host.querySelector('#arbBauen').onclick = async () => {
-    const arbeit = await plane({ themen: k.themen, d: k.d, n: k.n, h: k.h, m: k.m });
+    const arbeit = await plane({ themen: k.themen, teile: Object.fromEntries(Object.entries(k.teile || {}).filter(([t]) => k.themen.includes(t))), d: k.d, n: k.n, h: k.h, m: k.m });
     location.hash = `#/arbeit/${zuCode(arbeit)}`;
   };
   return null;
@@ -132,7 +158,7 @@ function vorschau(host, b, code, ktx) {
     if (bt.dataset.akt === 'neu') p[i][1] = Math.floor(Math.random() * 2 ** 31);
     if (bt.dataset.akt === 'weg') { if (p.length < 3) { flash('Mindestens zwei Aufgaben nötig'); return; } p.splice(i, 1); }
     if (bt.dataset.akt === 'tausch') {
-      const kat = await katalog(b.themen);
+      const kat = await katalog(b.themen, b.teile || {});
       const typ = b.aufgaben[i].typ;
       const frei = kat.filter((x) => x.typ === typ && !p.some((q) => q[0] === x.id));
       const alt = frei.length ? frei : kat.filter((x) => x.typ === typ && x.id !== p[i][0]);

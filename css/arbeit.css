@@ -51,25 +51,12 @@
 .arb-tex { margin: 6px 0; overflow-x: auto; }
 
 /* Arbeitsansicht */
-.arb-lauf { max-width: 1280px; }
-.arb-lauf .arb-leiste { position: sticky; top: var(--kh, 60px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linie); margin: 0 -8px; padding: 10px 8px; }
+.arb-lauf { max-width: none; padding: 0 0 70px; }
+.arb-lauf .arb-leiste { position: sticky; top: var(--kh, 60px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--linie); margin: 0; padding: 10px 24px; }
 .arb-timer { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 18px; padding: 4px 12px; background: #fff; border: 1px solid var(--linie); border-radius: 10px; }
 .arb-timer.knapp { color: #b45309; border-color: #fbbf24; }
 .arb-timer.vorbei { color: var(--rot); border-color: #fda4af; }
 #arbAbgeben.warn { background: #b45309; }
-.arb-rumpf { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 22px; align-items: start; padding-top: 16px; }
-.arb-rumpf.zu { grid-template-columns: 22px minmax(0, 1fr); }
-.arb-seite { position: sticky; top: calc(var(--kh, 60px) + 72px); display: grid; gap: 2px; }
-.arb-seite a { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; color: #475569; font-weight: 650; font-size: 14px; }
-.arb-seite a:hover { background: var(--hell); }
-.arb-seite small { margin-left: auto; color: var(--grau); }
-.arb-seite .punkt { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #cbd5e1; flex: none; }
-.arb-seite a.teils .punkt { border-color: #f59e0b; background: #fde68a; }
-.arb-seite a.fertig .punkt { border-color: var(--gruen); background: var(--gruen); }
-.arb-zu { position: absolute; right: -6px; top: -4px; width: 24px; height: 24px; border: 0; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; color: var(--grau); }
-.arb-rumpf.zu .arb-seite a { display: none; }
-.arb-rumpf.zu .arb-zu { transform: rotate(180deg); right: auto; left: 0; }
-.arb-aufgaben { display: grid; gap: 16px; min-width: 0; }
 .arb-aufgabe { background: #fff; border: 1px solid var(--linie); border-radius: 16px; padding: 16px 18px; scroll-margin-top: calc(var(--kh, 60px) + 80px); }
 .arb-aufgabe > header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .arb-aufgabe h2 { margin: 0; font-size: 17px; font-weight: 800; }
@@ -209,3 +196,99 @@ body[data-rechner-sperre="1"] #knopfRechner { opacity: .4; }
   .arb-konfig .arb-karte-gross { padding: 14px 12px; }
   .arb-seg button { font-size: 12.5px; padding: 8px 3px; }
 }
+/* Unterthemen */
+.arb-unter { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 12px 43px; border-bottom: 1px solid var(--linie); }
+.arb-unter[hidden] { display: none; }
+.arb-unter button { border: 1px solid var(--linie-stark, #cbd5e1); background: #fff; color: #475569; border-radius: 99px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; line-height: 1.2; }
+.arb-unter button:hover { border-color: #94a3b8; color: var(--text); }
+.arb-unter button.an { background: var(--text); border-color: var(--text); color: #fff; }
+.arb-thema:has(+ .arb-unter:not([hidden])) { border-bottom: 0; }
+@media (max-width: 640px) { .arb-unter { padding-left: 14px; } }
+
+/* Arbeitsansicht: Seitenleiste ganz links, Inhalt über die volle Breite */
+.arb-rumpf { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
+.arb-rumpf.zu { grid-template-columns: minmax(0, 1fr); }
+.arb-seite { position: sticky; top: calc(var(--kh, 60px) + var(--al, 59px)); max-height: calc(100vh - var(--kh, 60px) - var(--al, 59px)); overflow-y: auto; scrollbar-width: thin; padding: 12px 8px 24px 10px; display: flex; flex-direction: column; gap: 1px; }
+.arb-rumpf.zu .arb-seite { display: none; }
+.arb-sz { display: flex; align-items: flex-start; }
+.arb-sz a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 9px; color: #475569; text-decoration: none; }
+.arb-sz a:hover { background: var(--hell); }
+.arb-sz a > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.arb-sz b { font-size: 13.5px; font-weight: 650; }
+.arb-sz small { font-size: 11.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arb-sz em { font-style: normal; font-size: 11.5px; font-weight: 650; color: #94a3b8; font-variant-numeric: tabular-nums; }
+.arb-sz a.aktiv { color: var(--text); background: #eef2f7; }
+.arb-sz a.aktiv b { color: var(--blau); }
+.arb-sz .punkt { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #cbd5e1; flex: none; }
+.arb-sz a.teils .punkt { border-color: #f59e0b; background: #fde68a; }
+.arb-sz a.fertig .punkt { border-color: var(--gruen); background: var(--gruen); }
+.arb-zu { flex: none; width: 24px; height: 32px; margin-left: 2px; border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: #94a3b8; border-radius: 7px; }
+.arb-zu:hover { background: var(--hell); color: var(--text); }
+.arb-auf { display: none; position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 15; width: 18px; height: 54px; border: 1px solid var(--linie); border-left: 0; border-radius: 0 9px 9px 0; background: #fff; color: #94a3b8; cursor: pointer; font-size: 15px; padding: 0; }
+.arb-auf:hover { color: var(--text); }
+.arb-rumpf.zu .arb-auf { display: block; }
+.arb-aufgaben { padding: 16px 24px 0; }
+.arb-rumpf.zu .arb-aufgaben { padding-left: 28px; }
+/* Kurzaufgaben als Raster */
+.arb-aufgabe.typ-kurz .arb-teile { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+.arb-aufgabe.typ-kurz .arb-teil { border: 1px solid var(--linie); border-radius: 12px; padding: 12px 14px; background: #fbfcfe; display: flex; flex-direction: column; }
+.arb-aufgabe.typ-kurz .arb-teil:first-child { padding-top: 12px; border-top: 1px solid var(--linie); }
+.arb-aufgabe.typ-kurz .arb-ein { margin-top: auto; }
+.arb-aufgabe.typ-kurz .arb-ein .auswahl { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+.arb-aufgabe.typ-kurz .arb-pruef { margin-top: 8px; }
+.arb-aufgabe.typ-kurz .arb-teil.richtig { border-color: #86efac; }
+.arb-aufgabe.typ-kurz .arb-teil.falsch { border-color: #fda4af; }
+@media (max-width: 900px) {
+  .arb-rumpf { grid-template-columns: minmax(0, 1fr); }
+  .arb-seite { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; }
+  .arb-sz a { padding: 5px 10px; background: #fff; border: 1px solid var(--linie); }
+  .arb-sz small, .arb-sz em, .arb-zu, .arb-auf { display: none !important; }
+  .arb-rumpf.zu .arb-seite { display: flex; }
+  .arb-aufgaben, .arb-rumpf.zu .arb-aufgaben { padding: 12px 14px 0; }
+  .arb-lauf .arb-leiste { padding: 8px 14px; }
+}
+.arb-aufgaben { display: grid; gap: 14px; min-width: 0; }
+/* mehrteilige Aufgaben: Teile als Karten nebeneinander */
+.arb-aufgabe .arb-teile:has(> .arb-teil:nth-child(2)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 10px; }
+.arb-aufgabe .arb-teile:has(> .arb-teil:nth-child(2)) > .arb-teil { border: 1px solid var(--linie); border-radius: 12px; padding: 12px 14px; background: #fbfcfe; min-width: 0; }
+.arb-aufgabe .arb-teil.richtig { border-color: #86efac !important; }
+.arb-aufgabe .arb-teil.falsch { border-color: #fda4af !important; }
+/* Aufgaben mit Bild: Bild links, Teilaufgaben rechts */
+.arb-aufgabe .arb-grafik, .arb-aufgabe .arb-balken { max-width: 760px; }
+@media (min-width: 1280px) {
+  .arb-aufgabe.mit-bild { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .arb-aufgabe.mit-bild > header, .arb-aufgabe.mit-bild > .arb-text, .arb-aufgabe.mit-bild > .arb-tex { grid-column: 1 / -1; }
+  .arb-aufgabe.mit-bild > .arb-raum, .arb-aufgabe.mit-bild > .arb-grafik, .arb-aufgabe.mit-bild > .arb-balken { grid-column: 1; max-width: none; margin-top: 10px; }
+  .arb-aufgabe.mit-bild > .arb-teile { grid-column: 2; grid-row: span 3; }
+  .arb-aufgabe.mit-bild .arb-teile:has(> .arb-teil:nth-child(2)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+}
+@media (min-width: 1280px) {
+  .arb-aufgabe.mit-bild > .arb-grafik, .arb-aufgabe.mit-bild > .arb-balken, .arb-aufgabe.mit-bild > .arb-raum { position: sticky; top: calc(var(--kh, 60px) + var(--al, 59px) + 12px); }
+}
+@media (max-width: 900px) {
+  .arb-lauf .arb-leiste { flex-wrap: nowrap; gap: 8px; }
+  .arb-lauf .arb-leiste .zurueck span, .arb-lauf .arb-pt { display: none; }
+  .arb-lauf .arb-leiste h1 { font-size: 17px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arb-lauf .arb-timer { font-size: 15px; padding: 3px 9px; }
+  .arb-lauf #arbAbgeben { height: 38px; padding: 0 12px; }
+  .arb-seite { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px; padding-bottom: 2px !important; }
+  .arb-sz .lang { display: none; }
+  .arb-sz a { padding: 5px 11px !important; gap: 7px; border-radius: 99px; }
+  .arb-sz { flex: none; }
+}
+@media (max-width: 640px) {
+  .arb-lauf .arb-aufgabe { padding: 12px; border-radius: 14px; }
+  .arb-aufgabe .arb-teile > .arb-teil { padding: 10px 11px !important; }
+  .arb-sz a { padding: 5px 9px !important; }
+}
+/* Konfigurator breit: Themen links, Einstellungen rechts */
+@media (min-width: 1100px) {
+  .arb-konfig { max-width: 1240px; }
+  .arb-konfig .arb-karte-gross { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 28px; align-items: start; }
+  .arb-konfig .arb-karte-gross > h2 { grid-column: 1; grid-row: 1; }
+  .arb-konfig .arb-karte-gross > .arb-suche { grid-column: 1; grid-row: 2; }
+  .arb-konfig .arb-karte-gross > .arb-themen { grid-column: 1; grid-row: 3 / 5; max-height: calc(100vh - 250px); overflow-y: auto; scrollbar-width: thin; }
+  .arb-konfig .arb-karte-gross > .arb-reihen { grid-column: 2; grid-row: 1 / 4; grid-template-columns: 1fr; position: sticky; top: calc(var(--kh, 60px) + 16px); }
+  .arb-konfig .arb-karte-gross > #arbBauen { grid-column: 2; grid-row: 4; align-self: end; }
+}
+.arb-gruppe summary small { white-space: nowrap; }

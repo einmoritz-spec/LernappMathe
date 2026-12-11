@@ -196,5 +196,7 @@ export const bausteine = [
   { id: 'vek:bewerten', typ: 'bewerten', afb: [3, 2], min: 4, pt: 3, erzeuge: vekBewerten },
   { id: 'vek:lagerhalle', typ: 'text', afb: [1, 2, 2, 2, 3, 3], min: 22, pt: 14, erzeuge: lagerhalle },
 ];
+for (const b of bausteine) b.teil ??= ["vek:text-trainer", "vek:lagerhalle"].includes(b.id) ? 'text-vektoren' : 'vektoren';
+kurz.forEach((f) => { f.teil = 'vektoren'; });
 export const trainer = ['vektoren', 'text-vektoren'];
 void add; void zt; void wurzel;

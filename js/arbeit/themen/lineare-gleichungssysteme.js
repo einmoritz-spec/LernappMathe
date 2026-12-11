@@ -304,5 +304,7 @@ export const bausteine = [
   { id: 'lgs:kino', typ: 'text', afb: [1, 2, 2, 2, 2, 3], min: 20, pt: 14, erzeuge: kino },
   { id: 'lgs:muesli', typ: 'text', afb: [1, 2, 2, 2, 3, 3], min: 22, pt: 14, erzeuge: muesli },
 ];
+for (const b of bausteine) b.teil ??= ["lgs:text-trainer", "lgs:kino", "lgs:muesli"].includes(b.id) ? 'text-lgs' : 'lgs';
+kurz.forEach((f) => { f.teil = 'lgs'; });
 export const trainer = ['lgs', 'text-lgs'];
 export { kurzAufgabe };

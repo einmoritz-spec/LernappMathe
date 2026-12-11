@@ -11,6 +11,12 @@ export const THEMEN = {
   ...Object.fromEntries(Object.keys(GENERISCH).map((id) => [id, () => import('./themen/generisch.js').then((m) => m.generischesThema(id))])),
 };
 export const hatArbeit = (themaId) => !!THEMEN[themaId];
+// Unterthemen = Übungs-Trainer eines Themas
+const UNTER = { ...GENERISCH, 'lineare-gleichungssysteme': ['lgs', 'text-lgs'], vektoren: ['vektoren', 'text-vektoren'] };
+export const unterthemen = (themaId) => UNTER[themaId] || [];
+// passt ein Baustein (oder eine Kurzaufgabe) zur Unterthemen-Auswahl? Ohne Auswahl passt alles;
+// Bausteine ohne Zuordnung (gemischte Aufgaben) gibt es nur ohne Einschränkung
+const passt = (b, wahl) => !wahl || wahl.includes(b.teil || b.trainer);
 
 const cache = {};
 export async function ladeThema(id) {
@@ -24,11 +30,13 @@ export const TYPEN = {
   wahrfalsch: 'Wahr oder falsch', fehler: 'Fehler finden', zuordnen: 'Zuordnen', begruenden: 'Begründen', beispiel: 'Beispiel angeben', bewerten: 'Bewerten',
 };
 
-const kurzId = (themen, n) => `K:${themen.join('+')}:${n}`;
+const kurzId = (themen, n, teile = {}) => `K:${themen.map((t) => (teile[t] ? `${t}@${teile[t].join('.')}` : t)).join('+')}:${n}`;
 export const istKurz = (id) => id.startsWith('K:');
 export function lieseKurzId(id) {
   const [, t, n] = id.split(':');
-  return { themen: t.split('+'), n: +n };
+  const teile = {};
+  const themen = t.split('+').map((x) => { const [th, u] = x.split('@'); if (u) teile[th] = u.split('.'); return th; });
+  return { themen, n: +n, teile };
 }
 export { kurzId };
 
@@ -70,9 +78,9 @@ async function kurzAufgaben(id, samen0) {
   for (let v = 0; v < 12; v++) { try { return await kurzVersuch(id, (samen0 + v * 99991) >>> 0, samen0); } catch (e) { if (v === 11) throw e; } }
 }
 async function kurzVersuch(id, samen, orig) {
-  const { themen, n } = lieseKurzId(id);
+  const { themen, n, teile: unter } = lieseKurzId(id);
   const pool = [];
-  for (const t of themen) { const m = await ladeThema(t); (m?.kurz || []).forEach((f, i) => pool.push([t, i, f])); }
+  for (const t of themen) { const m = await ladeThema(t); (m?.kurz || []).forEach((f, i) => { if (passt(f, unter[t])) pool.push([t, i, f]); }); }
   if (!pool.length) throw new Error('Keine Kurzaufgaben');
   const teile = [];
   const gemerkt = new Set();
@@ -119,16 +127,23 @@ export async function materialisiere(id, samen) {
 }
 
 // Nominelle Eckdaten aller Bausteine der Themen (für die Planung)
-export async function kurzVerfuegbar(themen) {
-  for (let sd = 1; sd <= 3; sd++) { try { await kurzAufgaben(kurzId(themen, 1), sd); return true; } catch { /* weiter */ } }
+// Größe des Kurzaufgaben-Pools (bei eingeschränkten Unterthemen oft klein)
+export async function kurzPool(themen, teile = {}) {
+  let n = 0;
+  for (const t of themen) { const m = await ladeThema(t); n += (m?.kurz || []).filter((f) => passt(f, teile[t])).length; }
+  return n;
+}
+export async function kurzVerfuegbar(themen, teile = {}) {
+  for (let sd = 1; sd <= 3; sd++) { try { await kurzAufgaben(kurzId(themen, 1, teile), sd); return true; } catch { /* weiter */ } }
   return false;
 }
 
-export async function katalog(themen) {
+export async function katalog(themen, teile = {}) {
   const liste = [];
   for (const t of themen) {
     const m = await ladeThema(t);
     for (const b of m?.bausteine || []) {
+      if (!passt(b, teile[t])) continue;
       let e;
       try { e = await materialisiere(b.id, 12345); } catch { continue; }
       if (!e.pt || e.pt > 40) continue;

@@ -1,7 +1,7 @@
 // Klassenarbeit zusammenstellen: Planer, Code (teilbar), Aufbau
 
 import { mulberry32 } from '../core/samen.js';
-import { katalog, kurzId, kurzVerfuegbar, materialisiere } from './bausteine.js';
+import { katalog, kurzId, kurzVerfuegbar, kurzPool, materialisiere } from './bausteine.js';
 
 export const DAUER = { 30: { pt: 25, kurz: 5 }, 45: { pt: 40, kurz: 8 }, 90: { pt: 80, kurz: 12 } };
 export const NIVEAU = {
@@ -29,10 +29,13 @@ function afbProzent(liste, kat) {
 
 export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) {
   const { themen, d, n } = konfig;
+  const teile = konfig.teile || {};
   const rng = mulberry32(seed);
-  const kat = await katalog(themen);
+  const kat = await katalog(themen, teile);
   const ziel = DAUER[d].pt;
-  const nKurz = (await kurzVerfuegbar(themen)) ? DAUER[d].kurz : 0;
+  // bei eingeschränkter Auswahl nicht mehr Kurzaufgaben als verschiedene Vorlagen
+  const kurzMax = Object.keys(teile).length ? await kurzPool(themen, teile) : Infinity;
+  const nKurz = (await kurzVerfuegbar(themen, teile)) ? Math.min(DAUER[d].kurz, kurzMax) : 0;
   const rest = kat.filter((b) => b.typ !== 'kurz');
   let beste = null, besteWert = Infinity;
   for (let versuch = 0; versuch < 120; versuch++) {
@@ -51,7 +54,7 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
       pt += b.pt; min += b.min;
     }
     if (!wahl.length) continue;
-    const afb = afbProzent([...(nKurz ? [{ id: kurzId(themen, nKurz), pt: nKurz }] : []), ...wahl], kat);
+    const afb = afbProzent([...(nKurz ? [{ id: kurzId(themen, nKurz, teile), pt: nKurz }] : []), ...wahl], kat);
     const abw = afb.reduce((s, a, i) => s + Math.abs(a - NIVEAU[n].ziel[i]), 0);
     const wert = Math.abs(pt - ziel) * 3 + abw * 0.5 + (min > d ? (min - d) * 2 : 0) + (dupe ? 15 : 0)
       + (wahl.some((b) => b.typ === 'text') || !rest.some((b) => b.typ === 'text') ? 0 : 20) - new Set(wahl.map((b) => b.typ)).size * 3;
@@ -62,10 +65,10 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
   if (nKurz) {
     const bisher = (beste || []).reduce((x, b) => x + b.pt, 0) + nKurz;
     const fehlt = ziel - bisher;
-    if (fehlt >= 3) nK = Math.min(KURZMAX[d], nKurz + fehlt);
+    if (fehlt >= 3) nK = Math.min(KURZMAX[d], kurzMax, nKurz + fehlt);
   }
   const sortiert = [...(beste || [])].sort((a, b) => RANG[a.typ] - RANG[b.typ] || Math.min(...a.afb) - Math.min(...b.afb));
-  const p = [...(nK ? [[kurzId(themen, nK), Math.floor(rng() * 2 ** 31)]] : []), ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
+  const p = [...(nK ? [[kurzId(themen, nK, teile), Math.floor(rng() * 2 ** 31)]] : []), ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
   return { ...konfig, p, seed };
 }
 
@@ -73,13 +76,13 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
 const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const ub64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 export function zuCode(a) {
-  return b64(JSON.stringify({ v: 1, t: a.themen, d: a.d, n: a.n, h: a.h, m: a.m, p: a.p }));
+  return b64(JSON.stringify({ v: 1, t: a.themen, ...(a.teile && Object.keys(a.teile).length ? { u: a.teile } : {}), d: a.d, n: a.n, h: a.h, m: a.m, p: a.p }));
 }
 export function ausCode(code) {
   try {
     const o = JSON.parse(ub64(code));
     if (o.v !== 1 || !Array.isArray(o.p) || !DAUER[o.d]) return null;
-    return { themen: o.t, d: o.d, n: o.n, h: o.h, m: o.m, p: o.p };
+    return { themen: o.t, teile: o.u || {}, d: o.d, n: o.n, h: o.h, m: o.m, p: o.p };
   } catch { return null; }
 }
 

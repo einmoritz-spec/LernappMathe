@@ -40,25 +40,28 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
   const geprueft = laufend.geprueft ||= {};
   host.innerHTML = `<section class="arb arb-lauf ${uebung ? 'ueben-modus' : ''}">
     <header class="arb-leiste">
-      <a class="zurueck" href="#/arbeit/${code}">${icon('zurueck')}Vorschau</a>
+      <a class="zurueck" href="#/arbeit/${code}">${icon('zurueck')}<span>Vorschau</span></a>
       <h1>${uebung ? 'Übungsarbeit' : 'Klassenarbeit'}</h1>
       <span class="arb-pt">${b.pt} Punkte</span>
       <span class="arb-timer" id="arbTimer"></span>
       <button class="knopf haupt" id="arbAbgeben">${icon('check')}Abgeben</button>
     </header>
     <div class="arb-rumpf">
-      <nav class="arb-seite" id="arbSeite"><button class="arb-zu" id="arbZu" aria-label="Einklappen">‹</button>
-        ${b.aufgaben.map((a, i) => `<a href="#arb${i}" data-i="${i}"><i class="punkt"></i><span>Aufgabe ${i + 1}</span><small>${a.pt} P</small></a>`).join('')}
+      <nav class="arb-seite" id="arbSeite">
+        ${b.aufgaben.map((a, i) => `<div class="arb-sz"><a href="#arb${i}" data-i="${i}"><i class="punkt"></i><span><b><span class="lang">Aufgabe </span>${i + 1}</b><small>${TYPEN[a.typ] || ''}</small></span><em>${a.pt} P</em></a>${i === 0 ? '<button class="arb-zu" id="arbZu" aria-label="Seitenleiste einklappen">‹</button>' : ''}</div>`).join('')}
       </nav>
+      <button class="arb-auf" id="arbAuf" aria-label="Seitenleiste zeigen">›</button>
       <div class="arb-aufgaben" id="arbListe"></div>
     </div>
   </section>`;
   const liste = host.querySelector('#arbListe');
+  const setzeAl = () => host.querySelector('.arb-lauf')?.style.setProperty('--al', `${host.querySelector('.arb-leiste').offsetHeight}px`);
+  setzeAl(); addEventListener('resize', setzeAl);
   const teilEls = {};
 
   b.aufgaben.forEach((a, i) => {
     const el = document.createElement('article');
-    el.className = 'arb-aufgabe'; el.id = `arb${i}`;
+    el.className = `arb-aufgabe typ-${a.typ}${a.grafik || a.raum || a.balken ? ' mit-bild' : ''}`; el.id = `arb${i}`;
     el.innerHTML = `<header><h2>Aufgabe ${i + 1}</h2><span class="arb-typ">${TYPEN[a.typ] || ''}</span><span class="arb-p">${pText(a.pt)}</span></header>
       <p class="arb-text">${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<div class="arb-raum" hidden></div><div class="arb-grafik" hidden></div><div class="arb-balken" hidden></div><div class="arb-teile"></div>`;
     liste.append(el);
@@ -127,7 +130,18 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
 
   // Seitenleiste einklappen
   const rumpf = host.querySelector('.arb-rumpf');
-  host.querySelector('#arbZu').onclick = () => rumpf.classList.toggle('zu');
+  const zuStand = (zu) => { rumpf.classList.toggle('zu', zu); try { localStorage.setItem('mathe:arbSeiteZu', zu ? '1' : ''); } catch { /* egal */ } };
+  try { if (localStorage.getItem('mathe:arbSeiteZu')) rumpf.classList.add('zu'); } catch { /* egal */ }
+  host.querySelector('#arbZu').onclick = () => zuStand(true);
+  host.querySelector('#arbAuf').onclick = () => zuStand(false);
+  // aktive Aufgabe in der Seitenleiste markieren
+  const beob = new IntersectionObserver((eintraege) => {
+    const sicht = eintraege.filter((x) => x.isIntersecting).map((x) => +x.target.id.slice(3));
+    if (!sicht.length) return;
+    const i = Math.min(...sicht);
+    host.querySelectorAll('#arbSeite a').forEach((l) => l.classList.toggle('aktiv', +l.dataset.i === i));
+  }, { rootMargin: '-140px 0px -55% 0px' });
+  liste.querySelectorAll('.arb-aufgabe').forEach((x) => beob.observe(x));
   host.querySelector('#arbSeite').addEventListener('click', (e) => {
     const a = e.target.closest('a'); if (!a) return;
     e.preventDefault(); document.getElementById(`arb${a.dataset.i}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -171,5 +185,5 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
     location.hash = `#/arbeit/ergebnis/${eid}`;
   };
 
-  return () => { clearInterval(iv); clearTimeout(speicherTimer); sichern(); document.body.dataset.rechnerSperre = ''; };
+  return () => { clearInterval(iv); removeEventListener('resize', setzeAl); beob.disconnect(); clearTimeout(speicherTimer); sichern(); document.body.dataset.rechnerSperre = ''; };
 }
