@@ -23,5 +23,7 @@ export function ausVorlagen(VORLAGEN, stufe) {
   const v = wahl(VORLAGEN[stufe])();
   const buchst = 'abcdefgh';
   v.teile.forEach((t, i) => { t.id = `t${i}`; t.titel = `${buchst[i]}) ${t.titel}`; });
-  return folge({ text: v.text, tex: v.tex || null, grafik: v.grafik || null, schritte: v.teile });
+  const a = folge({ text: v.text, tex: v.tex || null, grafik: v.grafik || null, schritte: v.teile });
+  if (v.raum) a.raum = { objekte: v.raum };
+  return a;
 }

@@ -1,6 +1,6 @@
 // Alle Textaufgaben-Trainer: Musterantworten müssen akzeptiert werden, keine kaputten Texte
 let fehler = 0, n = 0;
-const IDS = ['text-funktionsklassen', 'text-lineare-funktionen', 'text-quadratisch', 'text-lgs', 'text-differential', 'text-integral', 'text-trigonometrie', 'text-gleichungen', 'text-koerper'];
+const IDS = ['text-funktionsklassen', 'text-lineare-funktionen', 'text-quadratisch', 'text-lgs', 'text-differential', 'text-integral', 'text-trigonometrie', 'text-gleichungen', 'text-koerper', 'text-prozent', 'text-vektoren'];
 for (const id of IDS) {
   const m = await import(`../js/trainer/${id}/index.js`);
   for (const s of m.stufen) for (let i = 0; i < 300; i++) {

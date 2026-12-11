@@ -111,6 +111,11 @@
           "id": "prozent"
         },
         {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-prozent"
+        },
+        {
           "titel": "Prozentrechner",
           "art": "werkzeug"
         }

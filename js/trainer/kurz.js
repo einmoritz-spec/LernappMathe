@@ -16,6 +16,8 @@ export const KURZ = {
   'text-trigonometrie': 'Turmhöhe, Rampe, Leiter, Entfernung über einen See',
   'text-gleichungen': 'Zahlenrätsel, Alter, Rechteck, Treffpunkt, Budget',
   'text-koerper': 'Schwimmbecken, Dose, Ball, Zelt',
+  'text-prozent': 'Rabatt, Mehrwertsteuer, Zinsen, Zinseszins, Prozentpunkte',
+  'text-vektoren': 'Drohne, Flugzeug, Dach, Schatten, Zelt',
   rechenregeln: 'Punkt vor Strich, Klammern, Rechengesetze',
   teilbarkeit: 'Teilbarkeitsregeln und Primfaktorzerlegung',
   ggtkgv: 'größter gemeinsamer Teiler, kleinstes gemeinsames Vielfaches',

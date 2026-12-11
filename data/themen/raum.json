@@ -160,6 +160,11 @@
           "id": "vektoren"
         },
         {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-vektoren"
+        },
+        {
           "titel": "3D",
           "art": "werkzeug"
         },
