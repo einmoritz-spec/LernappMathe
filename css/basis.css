@@ -286,3 +286,11 @@ body:has(.symbolleiste.an) { padding-bottom: 72px; }
 .symbolleiste.schwebend button:hover { background: #e2e8f0; }
 body:has(.symbolleiste.schwebend.an) { padding-bottom: 0; }
 .ff:not(.formel) { display: contents; }
+
+/* Desktop in Aufgaben: Leiste als eigene Zeile unter den Feldern */
+.symbolleiste.inline { position: static; display: none; flex-wrap: wrap; justify-content: flex-start; width: fit-content; max-width: 100%; margin-top: 8px; padding: 0; gap: 4px; background: none; border: 0; }
+.symbolleiste.inline.an { display: flex; }
+.symbolleiste.inline button { min-width: 34px; height: 30px; border-radius: 8px; background: var(--hell); box-shadow: none; font-size: 13.5px; }
+.symbolleiste.inline button:hover { background: #e2e8f0; }
+body:has(.symbolleiste.inline.an) { padding-bottom: 0; }
+.schritt:not(.aktiv) .symbolleiste.inline { display: none; }

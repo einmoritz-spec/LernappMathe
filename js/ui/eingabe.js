@@ -40,6 +40,7 @@ function symbolleiste(satz = SYMBOLE) {
     leiste.addEventListener('pointerdown', klick);
     document.body.append(leiste);
   }
+  if (!leiste.isConnected) document.body.append(leiste);
   if (satzNr !== satz) {
     satzNr = satz;
     leiste.innerHTML = satz.map((s) => `<button type="button" data-ein="${s.ein}" tabindex="-1">${formel(s.t)}</button>`).join('');
@@ -63,19 +64,33 @@ function klick(e) {
 // Symbolleiste an ein beliebiges Eingabefeld hängen (nur Touchgeräte)
 export function symbolleisteFuer(input, satz = SYMBOLE) {
   if (!matchMedia('(pointer: coarse)').matches) {
-    // Desktop: kleine Leiste direkt unter dem Feld
+    // Desktop: in Aufgaben eigene Zeile direkt unter den Eingabefeldern (verdeckt nichts), sonst schwebend neben/unter dem Feld
     input.addEventListener('focus', () => {
       aktiv = input;
-      const l = symbolleiste(satz), r = input.getBoundingClientRect();
+      const l = symbolleiste(satz), reihe = input.closest('.felder, .menge');
+      if (reihe) {
+        l.classList.remove('schwebend'); l.classList.add('an', 'inline');
+        l.style.left = l.style.top = '';
+        if (l.previousElementSibling !== reihe) reihe.after(l);
+        return;
+      }
+      if (l.classList.contains('inline')) { l.classList.remove('inline'); document.body.append(l); }
+      const r = input.getBoundingClientRect();
       l.classList.add('an', 'schwebend');
-      const rechts = r.right + 10 + l.offsetWidth < innerWidth - 8;
+      const rechts = !input.closest('.feld')?.parentElement?.querySelectorAll('input')[1] && r.right + 10 + l.offsetWidth < innerWidth - 8;
       l.style.left = `${rechts ? r.right + scrollX + 10 : Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - l.offsetWidth - 8))}px`;
       l.style.top = `${rechts ? r.top + scrollY + (r.height - l.offsetHeight) / 2 : r.bottom + scrollY + 6}px`;
     });
-    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input && aktiv !== document.activeElement) leiste?.classList.remove('an'); }, 60));
+    input.addEventListener('blur', () => setTimeout(() => {
+      const neu = document.activeElement;
+      if (neu === input || aktiv === neu) return;
+      // inline bleibt stehen, damit „Prüfen“ beim Klicken nicht wegrutscht
+      if (leiste?.classList.contains('inline') && !(neu?.tagName === 'INPUT' && !leiste.previousElementSibling?.contains(neu))) return;
+      leiste?.classList.remove('an');
+    }, 60));
     return;
   }
-  input.addEventListener('focus', () => { aktiv = input; symbolleiste(satz).classList.add('an'); leiste.classList.remove('schwebend'); leiste.style.left = leiste.style.top = ''; });
+  input.addEventListener('focus', () => { aktiv = input; const l = symbolleiste(satz); if (l.classList.contains('inline')) { l.classList.remove('inline'); document.body.append(l); } l.classList.add('an'); l.classList.remove('schwebend'); leiste.style.left = leiste.style.top = ''; });
   input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input && document.activeElement?.tagName !== 'INPUT') leiste?.classList.remove('an'); }, 60));
 }
 
