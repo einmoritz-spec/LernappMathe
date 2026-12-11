@@ -146,7 +146,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
 
   huelle.innerHTML = `<section class="rw lo">
     <div class="rw-eingabe">
-      <div class="rw-kopf"><h1>Gleichungen &amp; Terme</h1></div>
+      <div class="rw-kopf"><h1>Gleichungen &amp; Terme</h1><a class="rw-chip lo-weg" href="#/werkzeug/wegweiser">${icon('pfeil')}Welcher Lösungsweg? – Wegweiser</a></div>
       <label class="rw-feld lo-haupt"><span>Term oder Gleichung</span><div><input id="loEin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. 3(x − 2) + 4 = 2x − 1"></div></label>
       <div class="lo-vorschau" id="loVorschau"></div>
       <div class="lo-optionen" id="loOpt"></div>

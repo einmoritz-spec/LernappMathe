@@ -897,3 +897,4 @@ body[data-seite="start"] .bereich-karte { background: rgba(255, 255, 255, .85); 
 .spick-karte ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
 @media print { #kopf, .spick-kopf .ul-knopf, .ts-zurueck { display: none !important; } .spick-raster { display: block; columns: 2; } .spick-karte { margin-bottom: 12px; } }
 .fit-ende h1, .fit-ende p { margin: 0; }
+.lo-weg { gap: 6px; text-decoration: none; color: var(--akzent, #4338ca); border-color: currentColor; } .lo-weg svg { width: 15px; height: 15px; }

@@ -723,7 +723,7 @@ function leseRoute() {
   if (teile[0] === 'stand' && teile[1]) return { seite: 'stand', code: teile[1] };
   if (teile[0] === 'verlauf') return { seite: teile[1] ? 'rueckblick' : 'verlauf', eid: teile[1] };
   if (teile[0] === 'werkzeug' && (teile[1] === 'terme' || teile[1] === 'quadratisch')) teile[1] = 'loeser';
-  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
+  if (teile[0] === 'werkzeug') return { seite: (teile[1] || '').startsWith('3d') ? 'raum' : (teile[1] || '').startsWith('ableiten') ? 'ableiten' : teile[1] === 'wegweiser' ? 'wegweiser' : RECHNER[teile[1]] ? 'rechner' : 'grafik', rechner: teile[1] };
   return { seite: 'start' };
 }
 
@@ -757,6 +757,7 @@ async function zeige() {
   if (r.seite === 'grafik') await grafikSeite();
   if (r.seite === 'raum') await raumSeite();
   if (r.seite === 'rechner') { const start = await RECHNER[r.rechner](); aufraeumen = start(ansicht, { speicher, sichern }); }
+  if (r.seite === 'wegweiser') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/wegweiser/index.html" title="Gleichungen lösen – Wegweiser"></iframe>';
   if (r.seite === 'ableiten') ansicht.innerHTML = '<iframe class="app-rahmen" src="apps/ableiten/index.html" title="Grafisches Ableiten" allow="fullscreen"></iframe>';
   ansicht.querySelectorAll('[data-icon]').forEach((el) => { if (!el.querySelector('.ic')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); });
   window.scrollTo(0, 0);
@@ -773,6 +774,7 @@ const SUCHE_EXTRA = [
   { titel: 'Gleichungen & Terme', stich: 'loeser gleichung gleichungen term terme loesen umformen vereinfachen faktorisieren ausklammern pq formel umstellen bruchterm', href: '#/werkzeug/loeser', icon: 'loeser' },
   { titel: 'Grafik', stich: 'funktionsplotter plotter graph funktion zeichnen koordinatensystem', href: '#/werkzeug/grafik', icon: 'grafik' },
   { titel: '3D', stich: 'raum vektoren ebenen geraden koerper dreidimensional', href: '#/werkzeug/3d', icon: 'raum3d' },
+  { titel: 'Wegweiser: Gleichungen lösen', stich: 'wegweiser schaubild flussdiagramm entscheidungsbaum welches verfahren gleichung loesen loesungsweg', href: '#/werkzeug/wegweiser', icon: 'pfeil' },
   { titel: 'Grafisches Ableiten', stich: 'ableiten ableitung steigung tangente', href: '#/werkzeug/ableiten', icon: 'tangent' },
   { titel: 'Klassenarbeit', stich: 'klassenarbeit uebungsarbeit test pruefung klausur', href: '#/arbeit', icon: 'liste' },
   { titel: 'Lernstand', stich: 'fortschritt wiederholung wiederholen schwaechen', href: '#/lernstand', icon: 'flagge' },
