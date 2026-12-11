@@ -47,8 +47,11 @@ const modulKarte = (() => {
   };
 })();
 
+export const VERFALL_TAGE = 21; // überfällige Wiederholungen verfallen nach drei Wochen
 export function faellige(speicher) {
   const heute = tagNr(), mk = modulKarte();
+  const w = speicher.wdh || {};
+  for (const id of Object.keys(w)) if (w[id].f < heute - VERFALL_TAGE) delete w[id];
   return Object.entries(speicher.wdh || {}).filter(([id, e]) => e.f <= heute && mk[id]).sort((a, b) => a[1].f - b[1].f).map(([id, e]) => ({ id, ...e, ...mk[id] }));
 }
 

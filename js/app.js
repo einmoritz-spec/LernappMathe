@@ -19,6 +19,9 @@ const speicher = (() => { try { return JSON.parse(localStorage.getItem(SPEICHER)
 speicher.klasse ??= 10;
 speicher.fortschritt ??= {};
 speicher.zuletzt ??= [];
+speicher.zuletztZeit ??= {};
+const WEITER_TAGE = 14; // „Weitermachen“ verfällt nach zwei Wochen
+for (const id of speicher.zuletzt) speicher.zuletztZeit[id] ??= Date.now();
 speicher.verlauf ??= [];
 const VERLAUF_MAX = 400;
 const neueEid = () => `v${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
@@ -111,7 +114,8 @@ function modulKarte({ m, t }) {
 function start() {
   const jg = jahrgangVon(speicher.klasse);
   const meine = alleThemen().filter((t) => t.jahrgang === jg);
-  const zuletzt = speicher.zuletzt.map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
+  const frist = Date.now() - WEITER_TAGE * 864e5;
+  const zuletzt = speicher.zuletzt.filter((id) => (speicher.zuletztZeit[id] || 0) > frist).map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
   const werkzeugLink = (m) => WERKZEUGE[m.titel]?.href || null;
   const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
   const faellig = faellige(speicher);
@@ -126,11 +130,11 @@ function start() {
     <div class="start-inhalt">
       ${faellig.length ? `<section class="start-block">
         <h2>Wiederholen<a href="#/lernstand">${icon('flagge')}Lernstand</a></h2>
-        <div class="weiter-raster">${faellig.slice(0, 4).map((x) => { const b = BEREICHE.find((y) => y.id === x.thema.bereich); return `<a class="weiter-karte wdh" href="#/ueben/${x.id}/${x.st || 'mittel'}" style="--farbe:${b.farbe}"><span class="weiter-titel">${x.titel}</span><span class="weiter-info">${x.ka ? 'aus der Klassenarbeit' : x.s ? `${x.s + 1}. Wiederholung` : 'Fehler beim letzten Mal'}</span>${icon('nochmal')}</a>`; }).join('')}</div>
+        <div class="weiter-raster">${faellig.slice(0, 4).map((x) => { const b = BEREICHE.find((y) => y.id === x.thema.bereich); return `<a class="weiter-karte wdh" href="#/ueben/${x.id}/${x.st || 'mittel'}" style="--farbe:${b.farbe}"><span class="weiter-titel">${x.titel}</span><span class="weiter-info">${x.ka ? 'aus der Klassenarbeit' : x.s ? `${x.s + 1}. Wiederholung` : 'Fehler beim letzten Mal'}</span>${icon('nochmal')}<button class="weiter-weg" data-wdh-weg="${x.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
       </section>` : ''}
       ${zuletzt.length ? `<section class="start-block">
         <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a>${faellig.length ? '' : `<a href="#/lernstand">${icon('flagge')}Lernstand</a>`}</h2>
-        <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}</a>`; }).join('')}</div>
+        <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}<button class="weiter-weg" data-weiter-weg="${z.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
       </section>` : ''}
       <section class="start-block">
         <h2>Klasse ${speicher.klasse}</h2>
@@ -437,7 +441,7 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
   if (!laden) return start();
   const tr = await laden();
   const t = alleThemen().find((x) => x.module.some((m) => m.id === id));
-  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); (speicher.stufen ||= {})[id] = stufe; sichern(); }
+  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); speicher.zuletztZeit[id] = Date.now(); (speicher.stufen ||= {})[id] = stufe; sichern(); }
   const rb = rueckblick;
 
   const f0 = speicher.fortschritt[id];
@@ -589,6 +593,34 @@ function flash(text) {
   flash.t = setTimeout(() => el.classList.remove('an'), 1600);
 }
 
+
+// ---------- Zurücksetzen ----------
+function zuruecksetzen() {
+  const box = document.createElement('div');
+  box.className = 'overlay reset-box';
+  const OPT = [
+    ['verlauf', 'Verlauf leeren', 'Alle gerechneten Aufgaben, Grafiken und Klassenarbeiten im Verlauf.'],
+    ['wdh', 'Wiederholung leeren', 'Die Liste „Wiederholen“ und „Weitermachen“ auf der Startseite.'],
+    ['alles', 'Alles zurücksetzen', 'Verlauf, Fortschritt, Lernstand, Einstellungen – die App ist danach wie neu.'],
+  ];
+  box.innerHTML = `<div class="reset-dialog"><h2>Zurücksetzen</h2>${OPT.map(([k, t, b]) => `<button class="reset-opt${k === 'alles' ? ' gefahr' : ''}" data-k="${k}"><b>${t}</b><span>${b}</span></button>`).join('')}<button class="knopf leise" data-zu>Abbrechen</button></div>`;
+  document.body.append(box);
+  box.addEventListener('click', (e) => {
+    if (e.target === box || e.target.closest('[data-zu]')) { box.remove(); return; }
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    if (!b.classList.contains('sicher')) { box.querySelectorAll('.sicher').forEach((x) => { x.classList.remove('sicher'); x.querySelector('b').textContent = OPT.find(([k]) => k === x.dataset.k)[1]; }); b.classList.add('sicher'); b.querySelector('b').textContent = 'Wirklich? Noch einmal tippen'; return; }
+    const k = b.dataset.k;
+    if (k === 'verlauf') speicher.verlauf = [];
+    if (k === 'wdh') { speicher.wdh = {}; speicher.zuletzt = []; speicher.zuletztZeit = {}; }
+    if (k === 'alles') {
+      try { Object.keys(localStorage).filter((x) => x.startsWith('mathe:')).forEach((x) => localStorage.removeItem(x)); } catch { /* egal */ }
+      location.hash = '#/'; location.reload(); return;
+    }
+    sichern(); box.remove(); flash("Zurückgesetzt"); zeige();
+  });
+}
+
 // ---------- Router ----------
 function leseRoute() {
   const teile = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -701,6 +733,15 @@ async function init() {
   };
   menue.addEventListener('click', (e) => { if (e.target.closest('a, button')) menueZu(); });
   document.addEventListener('pointerdown', (e) => { if (!menue.hidden && !e.target.closest('#werkzeugMenue, #knopfMenue')) menueZu(); });
+  ansicht.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-weiter-weg]'), b = e.target.closest('[data-wdh-weg]');
+    if (!a && !b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (a) { speicher.zuletzt = speicher.zuletzt.filter((x) => x !== a.dataset.weiterWeg); delete speicher.zuletztZeit[a.dataset.weiterWeg]; }
+    if (b) delete (speicher.wdh || {})[b.dataset.wdhWeg];
+    sichern(); start();
+  }, true);
+  $('#knopfReset').onclick = () => { $('#werkzeugMenue').hidden = true; zuruecksetzen(); };
   $('#knopfRechner').onclick = () => { if (document.body.dataset.rechnerSperre) { flash('Hier ohne Taschenrechner'); return; } rechner.umschalten(); };
   document.addEventListener('taschenrechner', (e) => $('#knopfRechner').classList.toggle('aktiv', e.detail));
   $('#knopfSuche').onclick = sucheOeffnen;

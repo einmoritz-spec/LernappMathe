@@ -211,7 +211,7 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 .vl-punkte .p-g { background: #f59e0b; }
 .vl-punkte .p-a { background: #94a3b8; }
 .vl-punkte .p-o { background: #fff; border: 1.5px solid #cbd5e1; }
-.vl-weg { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid var(--linie); color: var(--grau); opacity: 0; transition: opacity .15s; }
+.vl-weg { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid var(--linie); color: var(--grau); opacity: .55; transition: opacity .15s; }
 .vl-weg .ic { width: 13px; height: 13px; }
 .vl-karte:hover .vl-weg { opacity: 1; }
 .vl-weg:hover { color: var(--rot); border-color: #fecdd3; }
@@ -754,3 +754,19 @@ a.ls-modul:hover { background: #f1f5f9; }
   .lo-pq-liste li.ok .lo-v-f { flex-basis: 100%; }
   .lo-pq-liste li.aktiv { padding: 12px; gap: 10px; }
 }
+
+/* Startseite: Karten wegklicken; Zurücksetzen */
+.weiter-karte .ic:not(.weiter-weg .ic) { top: auto; bottom: 14px; transform: none; }
+.weiter-weg { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #94a3b8; opacity: .65; transition: opacity .15s, background .15s; }
+.weiter-weg .ic { position: static; transform: none; width: 13px; height: 13px; color: inherit; }
+.weiter-karte:hover .weiter-weg { opacity: 1; }
+.weiter-weg:hover { background: #fee2e2; color: var(--rot); }
+.reset-dialog { align-self: flex-start; width: min(440px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 18px; background: #fff; box-shadow: var(--schatten-gross); }
+.reset-dialog h2 { margin: 0 0 4px; font-size: 19px; }
+.reset-opt { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linie); background: #fff; }
+.reset-opt:hover { background: var(--hell); }
+.reset-opt b { font-size: 14.5px; }
+.reset-opt span { font-size: 13px; color: var(--grau); line-height: 1.45; }
+.reset-opt.gefahr { border-color: #fecdd3; }
+.reset-opt.sicher { background: #fff1f2; border-color: #f43f5e; }
+.reset-opt.sicher b { color: #be123c; }
