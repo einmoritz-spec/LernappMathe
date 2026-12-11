@@ -75,6 +75,7 @@ export const GENERISCH = {
     "kreistangenten"
   ],
   "koerper": [
+    "pyramidenstumpf",
     "koerper",
     "text-koerper"
   ],
@@ -113,6 +114,7 @@ export const GENERISCH = {
     "text-lineare-funktionen"
   ],
   "quadratische-gleichungen-und-funktionen": [
+    "bruchgl2",
     "parabelformen",
     "vieta",
     "quadratische-gleichungen",
@@ -160,6 +162,7 @@ export const GENERISCH = {
     "kenngroessen"
   ],
   "wahrscheinlichkeit": [
+    "montecarlo",
     "ereignisse",
     "haeufigkeiten",
     "laplace"

@@ -46,6 +46,11 @@
           "id": "ereignisse"
         },
         {
+          "titel": "Monte-Carlo-Simulation",
+          "art": "trainer",
+          "id": "montecarlo"
+        },
+        {
           "titel": "Wahrscheinlichkeit",
           "art": "werkzeug"
         }

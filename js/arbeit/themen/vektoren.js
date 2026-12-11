@@ -197,6 +197,12 @@ export const bausteine = [
   { id: 'vek:linabh-leicht', typ: 'rechnen', afb: 1, min: 4, quelle: { trainer: 'linabh', stufe: 'leicht' }, trainer: 'linabh', teil: 'linabh' },
   { id: 'vek:linabh-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'linabh', stufe: 'mittel' }, trainer: 'linabh', teil: 'linabh' },
   { id: 'vek:linabh-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'linabh', stufe: 'schwer' }, trainer: 'linabh', teil: 'linabh' },
+  { id: 'vek:determinante-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'determinante', stufe: 'leicht' }, trainer: 'determinante', teil: 'determinante' },
+  { id: 'vek:determinante-mittel', typ: 'rechnen', afb: 2, min: 6, quelle: { trainer: 'determinante', stufe: 'mittel' }, trainer: 'determinante', teil: 'determinante' },
+  { id: 'vek:determinante-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'determinante', stufe: 'schwer' }, trainer: 'determinante', teil: 'determinante' },
+  { id: 'vek:strecketeilen-leicht', typ: 'rechnen', afb: 1, min: 4, quelle: { trainer: 'strecketeilen', stufe: 'leicht' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
+  { id: 'vek:strecketeilen-mittel', typ: 'rechnen', afb: 2, min: 6, quelle: { trainer: 'strecketeilen', stufe: 'mittel' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
+  { id: 'vek:strecketeilen-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'strecketeilen', stufe: 'schwer' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
   { id: 'vek:kreuz-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'vektorprodukt', stufe: 'leicht' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'vektorprodukt', stufe: 'mittel' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-schwer', typ: 'rechnen', afb: 3, min: 9, quelle: { trainer: 'vektorprodukt', stufe: 'schwer' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
@@ -207,5 +213,5 @@ export const bausteine = [
 ];
 for (const b of bausteine) b.teil ??= ["vek:text-trainer", "vek:lagerhalle"].includes(b.id) ? 'text-vektoren' : 'vektoren';
 kurz.forEach((f) => { f.teil = 'vektoren'; });
-export const trainer = ['vektoren', 'linabh', 'vektorprodukt', 'skalarprodukt', 'text-vektoren'];
+export const trainer = ['vektoren', 'determinante', 'strecketeilen', 'linabh', 'vektorprodukt', 'skalarprodukt', 'text-vektoren'];
 void add; void zt; void wurzel;

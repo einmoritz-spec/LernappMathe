@@ -93,6 +93,11 @@
           "id": "text-quadratisch"
         },
         {
+          "titel": "Bruchgleichungen (quadratisch)",
+          "art": "trainer",
+          "id": "bruchgl2"
+        },
+        {
           "titel": "Löser",
           "art": "werkzeug"
         },

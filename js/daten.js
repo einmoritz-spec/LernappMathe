@@ -138,6 +138,11 @@ export const TRAINER = {
   beschraenkt: () => import('./trainer/beschraenkt/index.js'),
   ereignisse: () => import('./trainer/ereignisse/index.js'),
   ganzrational: () => import('./trainer/ganzrational/index.js'),
+  bruchgl2: () => import('./trainer/bruchgl2/index.js'),
+  pyramidenstumpf: () => import('./trainer/pyramidenstumpf/index.js'),
+  determinante: () => import('./trainer/determinante/index.js'),
+  strecketeilen: () => import('./trainer/strecketeilen/index.js'),
+  montecarlo: () => import('./trainer/montecarlo/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

@@ -118,6 +118,11 @@
           "id": "text-koerper"
         },
         {
+          "titel": "Pyramidenstumpf",
+          "art": "trainer",
+          "id": "pyramidenstumpf"
+        },
+        {
           "titel": "3D",
           "art": "werkzeug"
         }
@@ -221,6 +226,16 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-vektoren"
+        },
+        {
+          "titel": "Fläche mit Determinante",
+          "art": "trainer",
+          "id": "determinante"
+        },
+        {
+          "titel": "Strecken teilen",
+          "art": "trainer",
+          "id": "strecketeilen"
         },
         {
           "titel": "3D",
