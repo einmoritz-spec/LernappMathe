@@ -10,6 +10,8 @@ import { istTranszendent } from './transzendent.js';
 import { faktorisiere, polynomdivision, horner } from '../terme/index.js';
 import { MERK } from './merk.js';
 import { BEISPIELE } from './beispiele.js';
+import { graphHtml } from './graph.js';
+import { pruefe, naechsterSchritt } from './versuch.js';
 import { formel, mitFormeln } from '../../ui/formel.js';
 import { icon } from '../../ui/icons.js';
 
@@ -112,7 +114,7 @@ function probeHtml(probe, v) {
 // ---------- Werkzeug ----------
 export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const z = speicher.loeserZustand || (speicher.loeserZustand = {});
-  Object.assign(z, { eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'passend', winkel: 'bogen', bereich: 'intervall', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
+  Object.assign(z, { modus: 'loesen', eingabe: '3(x - 2) + 4 = 2x - 1', methodeT: 'vereinfachen', methodeG: 'passend', winkel: 'bogen', bereich: 'intervall', tiefe: 'lang', grund: 'R', divisor: 'x - 1', stelle: '2', ...z });
 
   huelle.innerHTML = `<section class="rw lo">
     <div class="rw-eingabe">
@@ -131,7 +133,10 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
         <div class="lo-bib-liste" id="loBibListe"></div>
       </div>
     </div>
-    <div class="rw-weg" id="loWeg"></div>
+    <div class="rw-weg lo-rechts">
+      <div class="segment lo-modus" id="loModus"><button data-m="loesen">Lösungsweg</button><button data-m="versuch">Selbst versuchen</button></div>
+      <div id="loWeg"></div>
+    </div>
   </section>`;
 
   const q = (s) => huelle.querySelector(s);
@@ -179,6 +184,9 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       const w = z.methodeT === 'division' ? z.divisor : z.stelle;
       if (zweit.value !== w) zweit.value = w;
     }
+    q('#loModus').querySelectorAll('button').forEach((b) => b.classList.toggle('aktiv', b.dataset.m === z.modus));
+    q('#loTiefe').hidden = z.modus === 'versuch';
+    if (z.modus === 'versuch') { versuchZeichnen(a); sichern(); return; }
     try {
       const r = loese(z);
       const lang = z.tiefe === 'lang';
@@ -186,12 +194,69 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
       weg.innerHTML = `<div class="lo-typ"><span class="lo-chip">${r.typ}</span>${merkHtml(r.merk)}</div>
         ${schritteHtml(r.schritte, lang)}
         <div class="rw-ergebnis ${r.art}"><span>${r.text}</span>${formel(r.tex, { block: true })}</div>
+        ${graphHtml(r, r.analyse.baum, { grad: z.winkel === 'grad' })}
         ${probeHtml(r.probe, v)}`;
     } catch (e) {
       weg.innerHTML = `<p class="rw-leer">${e instanceof EingabeFehler || e.message ? e.message : 'Das kann der Löser noch nicht.'}</p>`;
     }
     sichern();
   };
+
+  // Selbst versuchen
+  const vopt = () => ({ grund: z.grund, winkel: z.winkel, bereich: 'intervall' });
+  const versuchZeichnen = (a, fokus = false) => {
+    if (a.formel || (a.art === 'term' && a.bruch)) { weg.innerHTML = `<p class="rw-leer">${a.formel ? 'Formeln stellst du am besten mit dem Lösungsweg um.' : 'Bruchterme gibt es hier nur als Lösungsweg.'}</p>`; return; }
+    if (!z.versuch || z.versuch.aufgabe !== z.eingabe) z.versuch = { aufgabe: z.eingabe, schritte: [], fertig: false };
+    const vs = z.versuch;
+    const zeilen = [z.eingabe, ...vs.schritte].map((t, i) => {
+      let f = t; try { f = formel(t.split(/;|\boder\b/).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { /* roh */ }
+      return `<li class="${i ? 'ok' : 'start'}"><span class="lo-v-nr">${i ? '✓' : ''}</span>${f}</li>`;
+    }).join('');
+    const ziel = a.art === 'term' ? 'Vereinfache Schritt für Schritt.' : a.ungleichung ? 'Forme um, bis die Variable allein steht (z. B. x < 3).' : 'Forme um, bis die Variable allein steht. Mehrere Lösungen mit „;“ trennen.';
+    weg.innerHTML = `<div class="lo-versuch">
+      <p class="lo-v-ziel">${ziel}</p>
+      <ol class="lo-v-liste">${zeilen}</ol>
+      ${vs.fertig ? `<div class="rw-ergebnis eindeutig"><span>Geschafft!</span><p class="lo-v-lob">Alles richtig umgeformt.</p></div><div class="lo-v-knoepfe"><button class="rw-chip" data-v="muster">${icon('buch')}Lösungsweg vergleichen</button><button class="rw-chip" data-v="neu">${icon('reset')}Neu beginnen</button></div>` : `
+      <div class="lo-v-ein"><input id="loVEin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nächster Schritt …" value="${(vs.entwurf || '').replace(/"/g, '&quot;')}"><button class="knopf haupt" data-v="pruefen">Prüfen</button></div>
+      <div class="lo-v-vorschau" id="loVVor"></div>
+      ${vs.meldung ? `<div class="lo-v-meldung ${vs.warnung ? 'warnung' : vs.meldungOk ? 'ok' : 'falsch'}">${mitFormeln(vs.meldung)}</div>` : ''}
+      ${vs.tipp ? `<div class="lo-v-tipp">${mitFormeln(vs.tipp)}</div>` : ''}
+      <div class="lo-v-knoepfe"><button class="rw-chip" data-v="tipp">${icon('tipp')}Tipp</button><button class="rw-chip" data-v="zeigen">${icon('pfeil')}Schritt zeigen</button>${vs.schritte.length ? `<button class="rw-chip" data-v="zurueck">${icon('undo')}Letzten Schritt löschen</button>` : ''}</div>`}
+    </div>`;
+    const vin = q('#loVEin');
+    if (vin) {
+      const vor = () => { vs.entwurf = vin.value; let h = ''; try { if (vin.value.trim()) h = formel(vin.value.split(/;|\boder\b/).filter((s) => s.trim()).map((s) => tex(einlesen(s))).join('\\quad\\text{oder}\\quad ')); } catch { h = ''; } q('#loVVor').innerHTML = h; };
+      vin.addEventListener('input', () => { vor(); sichern(); });
+      vin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); versuchAktion('pruefen'); } });
+      vor();
+      if (fokus) vin.focus();
+    }
+  };
+  const versuchAktion = (was) => {
+    const vs = z.versuch, a = analysiere(z.eingabe);
+    const vorher = vs.schritte.at(-1) || z.eingabe;
+    if (was === 'muster') { z.modus = 'loesen'; rechne(); return; }
+    if (was === 'neu') { z.versuch = null; rechne(); return; }
+    if (was === 'zurueck') { vs.schritte.pop(); vs.meldung = vs.tipp = ''; }
+    if (was === 'pruefen') {
+      const t = (vs.entwurf || '').trim();
+      if (!t) return;
+      let res; try { res = pruefe(z.eingabe, vorher, t, vopt()); } catch (e) { res = { ok: false, meldung: e.message || 'Das kann ich nicht prüfen.' }; }
+      vs.meldung = res.meldung; vs.meldungOk = res.ok; vs.warnung = !!res.warnung; vs.tipp = '';
+      if (res.ok) { vs.schritte.push(t); vs.entwurf = ''; vs.fertig = !!res.fertig; }
+    }
+    if (was === 'tipp' || was === 'zeigen') {
+      let n = null; try { n = naechsterSchritt(vorher, vopt(), z.eingabe); } catch { n = null; }
+      if (!n) vs.tipp = 'Hier fällt mir kein Tipp ein – schau in den Lösungsweg.';
+      else if (was === 'tipp') vs.tipp = `<b>${n.titel}</b>${n.op ? ` \\(\\mid\\ ${n.op}\\)` : ''}${n.zeilen[0] ? `<br>${n.zeilen[0]}` : ''}`;
+      else if (n.eingabe) { vs.entwurf = n.eingabe; vs.tipp = `<b>${n.titel}</b> – prüfe den Schritt und mach dann weiter.`; }
+      else vs.tipp = `<b>${n.titel}</b>${n.tex ? ` \\(${n.tex}\\)` : ''}`;
+    }
+    versuchZeichnen(a, true);
+    sichern();
+  };
+  weg.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) versuchAktion(b.dataset.v); });
+  q('#loModus').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { z.modus = b.dataset.m; rechne(); } });
 
   // Beispielbibliothek
   const bib = q('#loBib'), bibListe = q('#loBibListe'), bibSuche = q('#loBibSuche');

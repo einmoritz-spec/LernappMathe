@@ -21,7 +21,7 @@ Grundmenge ℕ/ℤ/ℚ/ℝ; exakte Ergebnisse (Brüche, Wurzeln, π, ln) plus N�
 ## Technik
 Eigene symbolische Rechenmaschine: Termbaum mit Normalform, Regelsystem mit Schrittprotokoll. Jeder Schritt wird numerisch auf Gleichwertigkeit geprüft. Tests mit tausenden Zufallsaufgaben je Typ.
 
-## Phasen (Stand: 1–4 umgesetzt)
+## Phasen (Stand: alle 5 umgesetzt)
 1. Rechenkern, Terme vereinfachen, lineare Gleichungen
 2. Bruchterme/Bruchgleichungen, quadratisch und höhere Grade, Formeln umstellen
 3. Wurzel-, Betrags-, Exponential-, Logarithmusgleichungen

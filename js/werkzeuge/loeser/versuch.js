@@ -1,0 +1,253 @@
+// „Selbst versuchen“: Der Schüler schreibt den nächsten Schritt, die App prüft, ob er gleichwertig ist.
+
+import { einlesen, alsPoly, ausPoly, tex, echteVariablen, wertZahl, setzeDezimal, EingabeFehler } from '../../core/symbolik.js';
+import { texZuEingabe } from '../../core/texzueingabe.js';
+import { loeseGleichung } from './gleichung.js';
+import { vereinfache } from './vereinfachen.js';
+
+const fast = (a, b) => Math.abs(a - b) < 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
+const ohneKl = (k) => (k.t === 'kl' ? ohneKl(k.a) : k);
+
+// Eingabe in Teile zerlegen: „x = 2; x = 3“ oder „x = 2 oder x = 3“
+export function teile(text) {
+  return String(text).split(/;|\boder\b|∨|\|\|/).map((t) => t.trim()).filter(Boolean);
+}
+
+// Art der Aufgabe
+export function aufgabenArt(baum) {
+  if (baum.t !== 'gl') return 'term';
+  return baum.rel ? 'ungleichung' : 'gleichung';
+}
+
+// Lösungsmenge (für Vergleiche)
+function menge(baum, opt) {
+  const l = ohneKl(baum.l), r = ohneKl(baum.r);
+  const vs = echteVariablen(baum);
+  if (!vs.length) { const d = wertZahl(baum.l, { __grad: opt.winkel === 'grad' }) - wertZahl(baum.r, { __grad: opt.winkel === 'grad' }); return { art: Math.abs(d) < 1e-9 ? 'unendlich' : 'keine', werte: [] }; }
+  if (vs.length === 1 && ((l.t === 'v' && !echteVariablen(r).length) || (r.t === 'v' && !echteVariablen(l).length))) {
+    const w = wertZahl(l.t === 'v' ? r : l, { __grad: opt.winkel === 'grad' });
+    if (Number.isFinite(w)) return { art: 'eindeutig', werte: [w] };
+  }
+  const res = loeseGleichung(baum, { ...opt, bereich: 'intervall' });
+  if (res.typ === 'formel') throw new EingabeFehler('Für Formeln gibt es diesen Modus noch nicht.');
+  return { art: res.art, werte: (res.loesungen || []).map((x) => x.wert).sort((a, b) => a - b), r: res };
+}
+const gleicheMenge = (a, b) => a.art === b.art && a.werte.length === b.werte.length && a.werte.every((x, i) => fast(x, b.werte[i]));
+
+// Kette wie „-2 < x < 2“ in zwei Ungleichungen (beide müssen gelten)
+const REL = /(<=|>=|≤|≥|<|>)/;
+function kette(text) {
+  const t = text.split(REL);
+  if (t.length !== 5) return null;
+  return [einlesen(`${t[0]} ${t[1]} ${t[2]}`), einlesen(`${t[2]} ${t[3]} ${t[4]}`)];
+}
+
+// Wahrheitswert einer Ungleichung an Stellen
+const wahr = (baum, v, x, grad) => {
+  try {
+    const d = wertZahl(baum.l, { [v]: x, __grad: grad }) - wertZahl(baum.r, { [v]: x, __grad: grad });
+    if (!Number.isFinite(d)) return false;
+    return baum.rel === '<' ? d < -1e-12 : baum.rel === '>' ? d > 1e-12 : baum.rel === '≤' ? d <= 1e-12 : d >= -1e-12;
+  } catch { return false; }
+};
+
+// Fertig?  Gleichung: nur noch „x = Zahl“, Term: vereinfachte Form, Ungleichung: „x < Zahl“
+function istLoesungsform(baum, v) {
+  const l = ohneKl(baum.l), r = ohneKl(baum.r);
+  const zahl = (k) => !echteVariablen(k).length;
+  return (l.t === 'v' && l.n === v && zahl(r)) || (r.t === 'v' && r.n === v && zahl(l)) || (!echteVariablen(baum).length);
+}
+
+// Prüft einen Schritt.  aufgabe: Text der Aufgabe, vorher: zuletzt akzeptierter Text, eingabe: neuer Text
+export function pruefe(aufgabe, vorher, eingabe, opt = {}) {
+  const A = einlesen(aufgabe);
+  const art = aufgabenArt(A);
+  const grad = opt.winkel === 'grad';
+  let stuecke = teile(eingabe);
+  if (!stuecke.length) return { ok: false, meldung: 'Bitte etwas eingeben.' };
+  const LEER = /^(keine(\s+lösung(en)?)?|l\s*=\s*\{\s*\}|\{\s*\}|∅|l\s*=\s*∅)$/i;
+  if (stuecke.some((t) => LEER.test(t))) {
+    if (art === 'term') return { ok: false, meldung: 'Hier ist ein Term gesucht.' };
+    if (stuecke.length > 1) return { ok: false, meldung: '„Keine Lösung“ steht allein.' };
+    const r = loeseGleichung(A, { ...opt, bereich: 'intervall' });
+    return r.art === 'keine' ? { ok: true, fertig: true, meldung: 'Geschafft – die Gleichung hat wirklich keine Lösung!' } : { ok: false, meldung: 'Doch, es gibt Lösungen – rechne weiter.' };
+  }
+  setzeDezimal(/\d[.,]\d/.test(`${aufgabe} ${eingabe}`));
+  let baeume;
+  const ketten = [];
+  try {
+    baeume = stuecke.map((t, i) => { const k = art === 'ungleichung' ? kette(t) : null; if (k) { ketten[i] = k; return k[0]; } return einlesen(t); });
+  } catch (e) { return { ok: false, meldung: e.message }; }
+  const fremd = baeume.flatMap((b) => echteVariablen(b)).filter((x) => !echteVariablen(A).includes(x));
+  if (fremd.length) return { ok: false, meldung: `Bleib bei \\(${echteVariablen(A).join(', ')}\\) – eine neue Variable \\(${fremd[0]}\\) (Substitution) kann ich hier nicht prüfen.` };
+  if (art === 'term') {
+    if (baeume.length > 1 || baeume[0].t === 'gl') return { ok: false, meldung: 'Hier ist ein Term gesucht – ohne Gleichheitszeichen.' };
+    const B = baeume[0];
+    const pa = alsPoly(A), pb = alsPoly(B);
+    let gleich;
+    if (pa && pb) gleich = pa.gleich(pb);
+    else {
+      const vs = [...new Set([...echteVariablen(A), ...echteVariablen(B)])];
+      gleich = [0.37, 1.73, -2.41, 3.9].every((x) => { const env = Object.fromEntries(vs.map((v, i) => [v, x + i * 0.61])); const a = wertZahl(A, env), b = wertZahl(B, env); return (!Number.isFinite(a) && !Number.isFinite(b)) || fast(a, b); });
+    }
+    if (!gleich) {
+      const vs = echteVariablen(A);
+      let zusatz = '';
+      if (vs.length === 1 && pa && pb) { const x = 2; const a = pa.auswerten({ [vs[0]]: x }), b = pb.auswerten({ [vs[0]]: x }); zusatz = ` Probe mit \\(${vs[0]} = 2\\): Dein Term ergibt \\(${fmt(b)}\\), richtig wäre \\(${fmt(a)}\\).`; if (pa.neg().gleich(pb)) zusatz = ' Dein Term hat genau das umgekehrte Vorzeichen – prüfe die Minusklammern.'; }
+      return { ok: false, meldung: `Der Term hat einen anderen Wert als vorher.${zusatz}` };
+    }
+    let fertig = false;
+    if (pa && pb) { const ziel = tex(ausPoly(pa)); fertig = tex(B) === ziel || (tex(B).replace(/\s/g, '').length <= ziel.replace(/\s/g, '').length && !/\\left\(/.test(tex(B)) && pb.terme.length === pa.terme.length); }
+    return { ok: true, fertig, meldung: fertig ? 'Fertig vereinfacht!' : 'Richtig umgeformt.' };
+  }
+  if (baeume.some((b) => b.t !== 'gl')) return { ok: false, meldung: art === 'gleichung' ? 'Schreibe eine Gleichung, z. B. 2x = 6.' : 'Schreibe eine Ungleichung, z. B. x < 3.' };
+  const v = echteVariablen(A)[0];
+  if (art === 'ungleichung') {
+    if (baeume.some((b) => !b.rel && !istLoesungsform(b, v))) return { ok: false, meldung: 'Hier ist eine Ungleichung gesucht (<, >, ≤, ≥).' };
+    const ref = loeseGleichung(A, opt);
+    const pts = [];
+    for (let x = -30; x <= 30; x += 0.173) pts.push(x);
+    (ref.intervalle || []).forEach((iv) => [iv.lo, iv.hi].filter(Number.isFinite).forEach((g) => pts.push(g, g - 1e-6, g + 1e-6)));
+    const istWahr = (x) => baeume.some((b, i) => (ketten[i] ? ketten[i].every((k) => wahr(k, v, x, grad)) : b.rel ? wahr(b, v, x, grad) : false));
+    const sollWahr = (x) => wahr(A, v, x, grad);
+    const falsch = pts.filter((x) => istWahr(x) !== sollWahr(x));
+    if (falsch.length) {
+      const umgedreht = pts.filter((x) => !(ref.intervalle || []).some((iv) => fast(iv.lo, x) || fast(iv.hi, x))).every((x) => istWahr(x) !== sollWahr(x));
+      return { ok: false, meldung: umgedreht ? 'Genau verkehrt herum: Hast du beim Teilen oder Malnehmen mit einer negativen Zahl vergessen, das Zeichen umzudrehen?' : `Die Lösungsmenge stimmt nicht mehr, z. B. bei \\(${v} = ${fmt(falsch[0])}\\).` };
+    }
+    const fertig = baeume.every((b, i) => (ketten[i] ? ketten[i].every((k) => !echteVariablen(k.l).length || !echteVariablen(k.r).length) : (() => { const l = ohneKl(b.l); return l.t === 'v' && l.n === v && !echteVariablen(b.r).length; })()));
+    return { ok: true, fertig, meldung: fertig ? 'Geschafft – die Lösungsmenge ist richtig!' : 'Richtig umgeformt.' };
+  }
+  // Gleichung: Lösungsmengen vergleichen
+  let soll, ist;
+  try { soll = menge(A, opt); } catch (e) { return { ok: false, meldung: e.message }; }
+  try {
+    const ms = baeume.map((b) => menge(b, opt));
+    if (ms.some((m) => m.art === 'unendlich' && baeume.length > 1)) return { ok: false, meldung: 'Diese Eingabe kann ich nicht prüfen.' };
+    const werte = [...new Set(ms.flatMap((m) => m.werte))].sort((a, b) => a - b).filter((x, i, l) => i === 0 || !fast(x, l[i - 1]));
+    ist = { art: ms.some((m) => m.art === 'unendlich') ? 'unendlich' : werte.length ? 'eindeutig' : 'keine', werte };
+  } catch (e) { return { ok: false, meldung: `Das kann ich nicht prüfen: ${e.message}` }; }
+  const gerundet = !gleicheMenge(soll, ist) && soll.art === 'eindeutig' && ist.art === 'eindeutig' && soll.werte.length === ist.werte.length && soll.werte.every((x, i) => Math.abs(x - ist.werte[i]) <= 1e-3 * Math.max(1, Math.abs(x))) && baeume.every((b) => istLoesungsform(b, v));
+  if (gerundet) return { ok: true, fertig: true, meldung: 'Geschafft – die Lösungen stimmen (gerundet)!' };
+  const loesungsform = baeume.every((b) => istLoesungsform(b, v));
+  const obermenge = soll.art !== 'unendlich' && ist.art === 'eindeutig' && ist.werte.length > soll.werte.length && soll.werte.every((x) => ist.werte.some((y) => fast(x, y)));
+  if (obermenge && /sqrt|√|\^\s*\(?\s*\d+\s*\/|\|/.test(aufgabe)) {
+    const zuviel = ist.werte.filter((y) => !soll.werte.some((x) => fast(x, y)));
+    if (!loesungsform) return { ok: true, fertig: false, warnung: true, meldung: 'Richtig gerechnet. Achtung: Das war keine Äquivalenzumformung – am Ende ist eine Probe nötig.' };
+    return { ok: true, fertig: false, warnung: true, meldung: `Richtig gerechnet – jetzt fehlt die Probe: \\(${v} = ${fmt(zuviel[0])}\\) erfüllt die Ausgangsgleichung nicht. Schreib nur die echten Lösungen auf.` };
+  }
+  if (!gleicheMenge(soll, ist)) {
+    let m = 'Diese Gleichung hat andere Lösungen als die Zeile davor – im letzten Schritt steckt ein Fehler.';
+    const s = soll.werte, i2 = ist.werte;
+    if (s.length === 1 && i2.length === 1 && fast(s[0], -i2[0])) m = 'Fast! Die Lösung hat aber das falsche Vorzeichen. Beim Bringen auf die andere Seite dreht sich das Vorzeichen um.';
+    else if (i2.length > s.length && s.every((x) => i2.some((y) => fast(x, y)))) m = 'Deine Gleichung hat zusätzliche Lösungen. Das passiert z. B. beim Quadrieren – war das eine Äquivalenzumformung?';
+    else if (i2.length < s.length && i2.every((x) => s.some((y) => fast(x, y)))) m = 'Dabei sind Lösungen verloren gegangen. Hast du durch einen Term mit der Variablen geteilt? Besser ausklammern.';
+    else if (soll.art === 'unendlich' || ist.art === 'unendlich') m = 'Die Anzahl der Lösungen stimmt nicht mehr überein.';
+    return { ok: false, meldung: m };
+  }
+  const fertig = loesungsform && (soll.art !== 'eindeutig' || baeume.length === soll.werte.length);
+  return { ok: true, fertig, meldung: fertig ? (soll.art === 'unendlich' ? 'Geschafft – die Aussage ist immer wahr, jede Zahl ist Lösung!' : soll.art === 'keine' ? 'Geschafft – die Aussage ist falsch, es gibt keine Lösung!' : 'Geschafft – alle Lösungen stimmen!') : 'Richtig umgeformt.' };
+}
+const fmt = (x) => (Number.isInteger(x) ? String(x).replace('-', '-') : String(Math.round(x * 1000) / 1000).replace('.', '{,}'));
+
+// Kandidaten für eine eingebbare Form eines Musterschritts
+function kandidaten(t) {
+  if (!t) return [];
+  const raus = [];
+  const roh = texZuEingabe(t);
+  if (roh) raus.push(roh);
+  let u = t.replace(/\;?\\checkmark/g, '').replace(/\\q?quad\s*\\text\{\s*\((wahr|falsch)\)\s*\}/g, '').replace(/\\qquad.*$/, '');
+  if (u.includes('\\Rightarrow')) u = u.split('\\Rightarrow').at(-1);
+  const stuecke = u.split(/\\quad\s*\\text\{\s*oder\s*\}\s*\\quad|\\text\{\s*oder\s*\}|,\s*\\quad|;\s*\\quad|\\quad/).map((x) => x.trim()).filter(Boolean);
+  const teileE = [];
+  for (let st of stuecke) {
+    st = st.replace(/_\{[^}]*\}/g, '');
+    if (st.includes('\\approx')) { const lhs = st.split(/=|\\approx/)[0]; st = `${lhs} = ${st.split('\\approx').at(-1)}`; }
+    const glieder = st.split(/(?<![<>\\le\\ge])=/);
+    if (glieder.length > 2) st = `${glieder[0]} = ${glieder.at(-1)}`;
+    const [l, r] = st.split('=');
+    if (r !== undefined && /^\s*\\pm/.test(r)) {
+      const w = texZuEingabe(r.replace(/^\s*\\pm/, ''));
+      const le = texZuEingabe(l);
+      if (!w || !le) { teileE.length = 0; break; }
+      teileE.push(`${le} = -(${w})`.replace(/-\((\w+)\)$/, '-$1'), `${le} = ${w}`);
+      continue;
+    }
+    const e = texZuEingabe(st);
+    if (!e) { teileE.length = 0; break; }
+    teileE.push(e);
+  }
+  if (teileE.length) raus.push(teileE.join('; '));
+  return [...new Set(raus)];
+}
+
+const intervallEingabe = (v, ivs) => ivs.map((iv) => {
+  const z = (w, t) => (t ? texZuEingabe(t) : String(w)) || String(Math.round(w * 1e4) / 1e4);
+  if (iv.lo === iv.hi) return `${v} = ${z(iv.lo, iv.loT)}`;
+  const lo = Number.isFinite(iv.lo) ? `${z(iv.lo, iv.loT)} ${iv.loIn ? '<=' : '<'} ` : '';
+  const hi = Number.isFinite(iv.hi) ? ` ${iv.hiIn ? '<=' : '<'} ${z(iv.hi, iv.hiT)}` : '';
+  if (lo && !hi) return `${v} ${iv.loIn ? '>=' : '>'} ${z(iv.lo, iv.loT)}`;
+  return `${lo}${v}${hi}`;
+}).join('; ');
+
+// Nächster Musterschritt ab dem aktuellen Stand (für Tipp und „Schritt zeigen“)
+export function naechsterSchritt(text, opt = {}, aufgabe = null) {
+  const teileT = teile(text);
+  let schritte = [], r = null, aktuellTex = null;
+  if (teileT.length === 1) {
+    const B = einlesen(teileT[0]);
+    aktuellTex = tex(B);
+    if (B.t !== 'gl') schritte = vereinfache(B).schritte;
+    else { r = loeseGleichung(B, { ...opt, bereich: 'intervall' }); schritte = r.schritte.slice(1); }
+  } else if (aufgabe) {
+    // mehrere Teilgleichungen: jede einzeln weiterführen
+    const neu = [];
+    let erster = null;
+    for (const t of teileT) {
+      let n = null; try { n = naechsterSchritt(t, opt, null); } catch { n = null; }
+      if (n?.eingabe) { neu.push(n.eingabe); erster ||= n; } else neu.push(t);
+    }
+    const k = neu.join('; ');
+    let ok = false; try { ok = erster && pruefe(aufgabe, text, k, opt).ok; } catch { ok = false; }
+    if (ok) return { ...erster, eingabe: k };
+    return endLoesung(aufgabe, text, opt, erster);
+  } else return null;
+  const erster = schritte.find((x) => x.tex && x.tex !== aktuellTex) || schritte[0];
+  if (!erster) return aufgabe ? endLoesung(aufgabe, text, opt, null) : null;
+  const ergebnis = { titel: erster.titel, zeilen: erster.zeilen || [], tex: erster.tex, op: erster.op, eingabe: null };
+  const pruefeKand = (k) => {
+    if (!aufgabe) return true;
+    try { const p = pruefe(aufgabe, text, k, opt); return p.ok; } catch { return false; }
+  };
+  const norm = (t) => teile(t).map((x) => { try { return tex(einlesen(x)); } catch { return x.replace(/\s/g, ''); } }).join(';');
+  const gleichWieJetzt = (k) => norm(k) === norm(text);
+  for (const st of schritte) {
+    for (const k of kandidaten(st.tex)) {
+      if (!gleichWieJetzt(k) && pruefeKand(k)) { ergebnis.eingabe = k; if (st !== erster) ergebnis.titel = erster.titel; return ergebnis; }
+    }
+  }
+  if (r?.intervalle && r.variable) { const k = intervallEingabe(r.variable, r.intervalle); if (k && !gleichWieJetzt(k) && pruefeKand(k)) ergebnis.eingabe = k; }
+  if (!ergebnis.eingabe && r?.art === 'keine' && pruefeKand('keine Lösung')) ergebnis.eingabe = 'keine Lösung';
+  if (!ergebnis.eingabe && r?.art === 'unendlich' && !r.intervalle && pruefeKand('0 = 0')) ergebnis.eingabe = '0 = 0';
+  if (!ergebnis.eingabe && r?.loesungen?.length && r.variable) {
+    const k = r.loesungen.map((l) => `${r.variable} = ${texZuEingabe(l.tex) || Math.round(l.wert * 1e4) / 1e4}`).join('; ');
+    if (!gleichWieJetzt(k) && pruefeKand(k)) ergebnis.eingabe = k;
+  }
+  if (!ergebnis.eingabe && aufgabe) return endLoesung(aufgabe, text, opt, ergebnis);
+  return ergebnis;
+}
+
+// Rückfall: die fertigen Lösungen der Aufgabe vorschlagen
+function endLoesung(aufgabe, text, opt, basis) {
+  try {
+    const A = einlesen(aufgabe);
+    const r = A.t === 'gl' ? loeseGleichung(A, { ...opt, bereich: 'intervall' }) : null;
+    if (!r) return basis;
+    let k = null;
+    if (r.intervalle) k = intervallEingabe(r.variable, r.intervalle);
+    else if (r.art === 'keine') k = 'keine Lösung';
+    else if (r.loesungen?.length) k = r.loesungen.map((l) => `${r.variable} = ${texZuEingabe(l.tex) || Math.round(l.wert * 1e4) / 1e4}`).join('; ');
+    if (k && pruefe(aufgabe, text, k, opt).ok) return { titel: basis?.titel || 'Lösungen aufschreiben', zeilen: basis?.zeilen || [], op: basis?.op, tex: basis?.tex, eingabe: k };
+  } catch { /* nichts */ }
+  return basis;
+}

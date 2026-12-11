@@ -9,7 +9,8 @@ import { icon } from './icons.js';
 const INDEX = '₁₂₃₄₅₆₇₈₉';
 
 export class SchrittAnsicht {
-  constructor(huelle, { onGrafik, onFertig, onProtokoll, erklaerung = null, titel = '', mitLeiste = true } = {}) {
+  constructor(huelle, { onGrafik, onFertig, onProtokoll, loeserLink = null, erklaerung = null, titel = '', mitLeiste = true } = {}) {
+    this.loeserLink = loeserLink;
     this.mitLeiste = mitLeiste;
     this.huelle = huelle;
     this.onProtokoll = onProtokoll;
@@ -151,6 +152,18 @@ export class SchrittAnsicht {
       </div>
       <div class="schritt-erklaerung" hidden></div>`;
     this.liste.append(li);
+    // „Im Löser“: nur, wenn der Löser diese Aufgabe kann
+    if (this.loeserLink && !this.rueckblick) {
+      const aufg = this.aufgabe;
+      this.loeserLink(s, aufg).then((ziel) => {
+        if (!ziel || aufg !== this.aufgabe || !li.classList.contains('aktiv')) return;
+        const b = document.createElement('button');
+        b.className = 'sk'; b.dataset.a = 'loeser';
+        b.innerHTML = `${icon('loeser')}<span>Im Löser</span>`;
+        b.addEventListener('click', ziel);
+        li.querySelector('.neben-knoepfe').append(b);
+      }).catch(() => {});
+    }
     const ein = li.querySelector('.schritt-eingabe');
     const holen = this.baueEingabe(s, ein, li);
     let tippNr = 0;

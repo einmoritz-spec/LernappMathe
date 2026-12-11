@@ -591,3 +591,42 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
 @media (max-width: 700px) { .lo-op { margin-left: 34px; } .lo-tiefe { margin-left: 0; } }
 .lo-schritte .rw-tex, .lo .rw-ergebnis { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .lo-schritte .rw-tex .katex-display { margin: .4em 0; }
+
+/* Löser: Modus, Selbst versuchen, Graph */
+.lo-modus { display: flex; margin-bottom: 14px; }
+.lo-modus button { flex: 1; }
+.lo-versuch { display: flex; flex-direction: column; gap: 12px; }
+.lo-v-ziel { margin: 0; font-size: 14px; color: var(--grau); }
+.lo-v-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lo-v-liste li { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--linie); font-size: 17px; overflow-x: auto; }
+.lo-v-liste li.start { background: #f8fafc; }
+.lo-v-liste li.ok { border-color: #bbf7d0; }
+.lo-v-nr { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 800; }
+.lo-v-liste li.ok .lo-v-nr { background: #dcfce7; color: #15803d; }
+.lo-v-ein { display: flex; gap: 8px; }
+.lo-v-ein input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1.5px solid var(--linie-stark); border-radius: 12px; font: 500 16px Inter, sans-serif; outline: none; background: #fff; }
+.lo-v-ein input:focus { border-color: var(--blau); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.lo-v-ein .knopf { height: 46px; padding: 0 18px; }
+.lo-v-vorschau:empty { display: none; }
+.lo-v-meldung.warnung { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+.lo-v-vorschau { min-height: 24px; padding: 0 4px; font-size: 16px; overflow-x: auto; }
+.lo-v-meldung, .lo-v-tipp { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; }
+.lo-v-meldung.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.lo-v-meldung.falsch { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
+.lo-v-tipp { background: #fffbeb; color: #78350f; border: 1px solid #fde68a; }
+.lo-v-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.lo-v-knoepfe .rw-chip { gap: 6px; }
+.lo-v-knoepfe .rw-chip .ic { width: 15px; height: 15px; }
+.lo-v-lob { margin: 4px 0 0; font-size: 14px; }
+.lo-graph { margin-top: 18px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; overflow: hidden; }
+.lo-graph summary { padding: 10px 14px; font-size: 15px; font-weight: 800; cursor: pointer; list-style: none; display: flex; align-items: center; }
+.lo-graph summary::-webkit-details-marker { display: none; }
+.lo-graph summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; transform: rotate(45deg); transition: transform .15s; }
+.lo-graph[open] summary::after { transform: rotate(-135deg); }
+.lo-graph-svg { display: block; width: 100%; height: auto; }
+.lo-graph-svg .beschr text { font: 500 11px Inter, sans-serif; fill: #64748b; }
+.lo-graph-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 14px 0; font-size: 14px; }
+.lo-graph-leg > span { display: inline-flex; align-items: center; gap: 8px; }
+.lo-graph-leg i { width: 18px; height: 3px; border-radius: 2px; }
+.lo-graph-hinweis { margin: 6px 14px 12px; font-size: 13px; color: var(--grau); }
+@media (max-width: 700px) { .lo-graph-svg .beschr text { font-size: 19px; } }

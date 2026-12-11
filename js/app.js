@@ -459,8 +459,36 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
     $('#zaehler').innerHTML = f.geloest ? `${icon('check')}<span>${f.geloest}</span>` : '';
   };
   const { ERKLAERUNGEN } = await import('./trainer/erklaerungen.js');
+  // „Im Löser“-Knopf je Schritt: Aufgabe (oder Teilaufgabe) in den Löser übernehmen
+  const loeserCache = new Map();
+  const loeserLink = async (s, a) => {
+    const f = s.eingabe?.art === 'felder' && s.eingabe.felder?.length === 1 ? s.eingabe.felder[0].label : null;
+    let roh = null;
+    if (f && /(=|\\Rightarrow[^=]*)\s*$/.test(f.trim()) && !/^\s*[a-zA-Z]\s*(=|\\approx)\s*$/.test(f.trim())) roh = f.split('\\Rightarrow')[0].replace(/=\s*$/, '');
+    else if (!f || !/[a-z]/i.test(f)) roh = Array.isArray(a.tex) ? (a.tex.length === 1 ? a.tex[0] : null) : a.tex;
+    if (!roh || typeof roh !== 'string') return null;
+    if (!loeserCache.has(roh)) {
+      loeserCache.set(roh, (async () => {
+        const [{ texZuEingabe }, lo] = await Promise.all([import('./core/texzueingabe.js'), import('./werkzeuge/loeser/index.js')]);
+        const e = texZuEingabe(roh);
+        if (!e || /^\s*[a-zA-Z]\s*(\(|_)/.test(e) || /[a-zA-Z]{3,}/.test(e.replace(/sqrt|sin|cos|tan|ln|lg|log|exp|abs|pi/g, '')) || !/[\d+\-*/^=]/.test(e)) return null;
+        const an = lo.analysiere(e);
+        if (!an.vars?.length || an.formel) return null;
+        lo.loese({ eingabe: e, methodeT: 'vereinfachen', methodeG: 'passend', grund: 'R', winkel: 'bogen', bereich: 'intervall', divisor: 'x - 1', stelle: '2' });
+        return e;
+      })().catch(() => null));
+    }
+    const e = await loeserCache.get(roh);
+    if (!e) return null;
+    return () => {
+      const z = (speicher.loeserZustand ||= {});
+      Object.assign(z, { eingabe: e, methodeT: 'vereinfachen', versuch: null });
+      sichern();
+      location.hash = '#/werkzeug/loeser';
+    };
+  };
   const ansichtSchritte = new SchrittAnsicht($('#schritte'), {
-    erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel, mitLeiste: false,
+    erklaerung: ERKLAERUNGEN[id] || null, titel: tr.titel, mitLeiste: false, loeserLink,
     onProtokoll: (p) => {
       if (rb) return;
       if (!eintrag) {
