@@ -9,7 +9,8 @@ import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 import { KURZ } from './trainer/kurz.js';
 import { taschenrechner } from './ui/taschenrechner.js';
 import { hatArbeit } from './arbeit/bausteine.js';
-import { merkeAufgabe, faellige, standDaten } from './lernstand.js';
+import { merkeAufgabe, faellige, standDaten, tagNr } from './lernstand.js';
+import { ERKLAERUNGEN as ERKL } from './trainer/erklaerungen.js';
 import { sucheIndex, finde } from './suche.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -162,6 +163,7 @@ function start() {
           <span class="woche-link">Lernstand ansehen →</span>
         </a>
       </section>
+      <a class="fit-karte${speicher.fit?.tag === tagNr() ? ' fertig' : ''}" href="#/fit/1"><span class="fit-icon">${icon(speicher.fit?.tag === tagNr() ? 'check' : 'shuffle')}</span><span class="fit-text"><b>Fit bleiben</b><small>${speicher.fit?.tag === tagNr() ? 'Heute geschafft – gern noch einmal' : `${FIT_N} gemischte Aufgaben aus Klasse ${JAHRGAENGE.find((j) => j.id === jg).titel} und davor`}</small></span>${icon('pfeil')}</a>
       ${weiter.length ? `<section class="start-block">
         <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2>
         <div class="weiter-raster">${weiter.map((z) => { const b = bOf(z.t); const f = speicher.fortschritt[z.id]; const [n, ok] = sd.q[z.id] || [0, 0]; const pz = n ? Math.round((ok / n) * 100) : 0; return `<a class="weiter-karte p-${b.id}" href="#/ueben/${z.id}" title="${pz} % ohne Fehler"><span class="weiter-bereich">${b.mini || b.kurz}</span><span class="weiter-titel">${modTitel(z.id)}</span><span class="weiter-balken"><i style="width:${pz}%"></i></span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span><button class="weiter-weg" data-weiter-weg="${z.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
@@ -436,7 +438,8 @@ function themaSeite(id) {
   const t = thema(id);
   if (!t) return start();
   const b = BEREICHE.find((x) => x.id === t.bereich);
-  const u = uebungenVon(t), w = werkzeugeVon(t), ka = arbeitVon(t);
+  const u = uebungenVon(t), ka = arbeitVon(t);
+  const w = [...(u.some((m) => ERKL[m.id]) ? [{ href: `#/spick/${t.id}`, icon: 'buch', text: 'Spickzettel' }] : []), ...werkzeugeVon(t)];
   const anwenden = u.filter((m) => m.id.startsWith('text-')), lernen = u.filter((m) => !m.id.startsWith('text-'));
   const ids = new Set(u.map((m) => m.id));
   const zuletzt = speicher.verlauf.filter((e) => e.art === 'aufgabe' && ids.has(e.id)).slice(0, 6);
@@ -471,33 +474,33 @@ function tagText(ms) {
   return d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== h.getFullYear() ? { year: 'numeric' } : {}) });
 }
 
-async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueckblick = null } = {}) {
+async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueckblick = null, fit = null } = {}) {
   const laden = TRAINER[id];
   if (!laden) return start();
   const tr = await laden();
   const t = alleThemen().find((x) => x.module.some((m) => m.id === id));
-  if (!rueckblick) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); speicher.zuletztZeit[id] = Date.now(); (speicher.stufen ||= {})[id] = stufe; sichern(); }
+  if (!rueckblick && !fit) { speicher.zuletzt = [id, ...speicher.zuletzt.filter((z) => z !== id)].slice(0, 5); speicher.zuletztZeit[id] = Date.now(); (speicher.stufen ||= {})[id] = stufe; sichern(); }
   const rb = rueckblick;
 
   const f0 = speicher.fortschritt[id];
-  const zurueckZiel = rb ? '#/verlauf' : `#/t/${t.id}`;
+  const zurueckZiel = rb ? '#/verlauf' : fit ? '#/' : `#/t/${t.id}`;
   ansicht.innerHTML = `<section class="ueben${rb ? ' rueckblick' : ''}" style="--farbe:${BEREICHE.find((x) => x.id === t.bereich).farbe}">
     <div class="ueben-leiste">
       <div class="ul-links">
         <a class="ul-zurueck" href="${zurueckZiel}" aria-label="Zurück" data-tip="Zurück (Esc)">${icon('zurueck')}</a>
         <div class="ul-titel">
-          <span class="ul-ober">${rb ? `Verlauf · ${tagText(rb.zeit)}, ${zeitText(rb.zeit)}` : t.titel}</span>
+          <span class="ul-ober">${rb ? `Verlauf · ${tagText(rb.zeit)}, ${zeitText(rb.zeit)}` : fit ? `Fit bleiben · ${fit.n} von ${FIT_N}` : t.titel}</span>
           <h1>${tr.titel}${rb ? `<span class="rb-status ${statusVon(rb).klasse}">${statusVon(rb).text}</span>` : `<span class="zaehler" id="zaehler"></span>`}</h1>
         </div>
       </div>
-      <div class="ul-mitte">${rb ? `<span class="ul-stufe">${STUFE[stufe]}</span>` : `<div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${STUFE[s]}</a>`).join('')}</div>`}</div>
+      <div class="ul-mitte">${rb ? `<span class="ul-stufe">${STUFE[stufe]}</span>` : fit ? `<span class="ul-stufe">${t.titel}</span>` : `<div class="segment">${tr.stufen.map((s) => `<a href="#/ueben/${id}/${s}" class="${s === stufe ? 'aktiv' : ''}">${STUFE[s]}</a>`).join('')}</div>`}</div>
       <div class="ul-rechts">
         <button class="ul-knopf" id="knopfWie" data-tip="Vorgehen mit Beispiel">${icon('buch')}<span>Wie geht das?</span></button>
         ${rb ? '' : `<button class="ul-knopf" id="knopfMuster" data-tip="Alle Schritte mit Lösung zeigen">${icon('liste')}<span>Musterlösung</span></button>`}
         <span class="ul-trenner"></span>
         ${rb ? `<a class="ul-knopf" href="#/ueben/${id}/${stufe}">${icon('shuffle')}<span>Neue Aufgabe</span></a>
         <a class="ul-knopf haupt" href="#/ueben/${id}/${stufe}/${rb.samen}">${icon('nochmal')}<span>Nochmal rechnen</span></a>`
-        : `<button class="ul-knopf haupt" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>`}
+        : fit ? `<a class="ul-knopf haupt" href="#/fit/${fit.n + 1}">${icon('pfeil')}<span>${fit.n < FIT_N ? 'Weiter' : 'Fertig'}</span></a>` : `<button class="ul-knopf haupt" id="neueAufgabe">${icon('shuffle')}<span>Neue Aufgabe</span></button>`}
       </div>
     </div>
     <div class="ueben-flaeche">
@@ -605,9 +608,57 @@ async function uebenSeite(id, stufe = 'mittel', { samen: festSamen = null, rueck
   const wie = $('#knopfWie');
   if (ERKLAERUNGEN[id]) wie.onclick = () => ansichtSchritte.zeigeErklaerung(); else wie.remove();
   $('#knopfMuster')?.addEventListener('click', () => ansichtSchritte.musterloesung());
-  if (!rb) $('#neueAufgabe').onclick = () => { if (festSamen != null) { location.hash = `#/ueben/${id}/${stufe}`; return; } neu(); };
+  if (!rb && !fit) $('#neueAufgabe').onclick = () => { if (festSamen != null) { location.hash = `#/ueben/${id}/${stufe}`; return; } neu(); };
   zaehler();
   neu();
+}
+
+// ---------- Fit bleiben: täglich fünf gemischte Aufgaben ----------
+const FIT_N = 5;
+function fitAufgaben(runde) {
+  const jgs = JAHRGAENGE.map((j) => j.id), i = jgs.indexOf(jahrgangVon(speicher.klasse));
+  const erlaubt = new Set(jgs.slice(Math.max(0, i - 1), i + 1));
+  const themen = alleThemen().filter((t) => erlaubt.has(t.jahrgang)).map((t) => ({ t, m: t.module.filter((m) => istFertig(m) && !m.id.startsWith('text-')) })).filter((x) => x.m.length);
+  let z = (tagNr() * 7919 + runde * 104729) >>> 0;
+  const rnd = () => { z = (z + 0x6D2B79F5) >>> 0; let x = z; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const mischen = (l) => l.map((v) => [rnd(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  // Fällige Wiederholungen zuerst, dann je ein Thema nur einmal
+  const wdh = new Set(faellige(speicher).map((x) => x.id));
+  const aus = [], benutzt = new Set();
+  for (const x of mischen(themen)) {
+    if (aus.length >= FIT_N) break;
+    if (benutzt.has(x.t.id)) continue;
+    const bevorzugt = x.m.find((m) => wdh.has(m.id));
+    const m = bevorzugt || mischen(x.m)[0];
+    benutzt.add(x.t.id);
+    aus.push({ id: m.id, stufe: speicher.stufen?.[m.id] || 'mittel' });
+  }
+  return aus;
+}
+async function fitSeite(n) {
+  const f = (speicher.fit ||= { tag: 0, runde: 0 });
+  if (f.rtag !== tagNr()) { f.rtag = tagNr(); f.runde = 0; }
+  if (n > FIT_N) {
+    f.tag = tagNr(); sichern();
+    ansicht.innerHTML = `<section class="fit-ende"><span class="fit-haken">${icon('check')}</span><h1>Fit für heute</h1><p>${FIT_N} gemischte Aufgaben geschafft.</p><div><a class="knopf haupt" href="#/">Zur Startseite</a><a class="knopf" href="#/fit/1" id="fitNochmal">Noch einmal fünf</a></div></section>`;
+    $('#fitNochmal').onclick = () => { f.runde++; sichern(); };
+    return;
+  }
+  const liste = fitAufgaben(f.runde || 0);
+  const x = liste[n - 1];
+  if (!x) { location.hash = '#/'; return; }
+  await uebenSeite(x.id, x.stufe, { samen: ((tagNr() % 100000) * 100 + (f.runde || 0) * 10 + n) % 2147483647, fit: { n } });
+}
+
+// ---------- Spickzettel: alle Merkkästen eines Themas auf einer Seite ----------
+function spickSeite(id) {
+  const t = thema(id), b = BEREICHE.find((x) => x.id === t.bereich);
+  const karten = t.module.filter((m) => istFertig(m) && ERKL[m.id]).map((m) => `<article class="spick-karte"><h2><a href="#/ueben/${m.id}">${m.titel}</a></h2><ul>${ERKL[m.id].punkte.map((p) => `<li>${mitFormeln(p)}</li>`).join('')}</ul>${ERKL[m.id].beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(ERKL[m.id].beispiel)}</div>` : ''}</article>`).join('');
+  ansicht.innerHTML = `<section class="spick" style="--farbe:${b.farbe}">
+    <div class="spick-kopf"><a class="ts-zurueck" href="#/t/${t.id}">${icon('zurueck')}${t.titel}</a><div><h1>Spickzettel</h1><button class="ul-knopf" id="spickDruck" data-tip="Drucken">${icon('liste')}<span>Drucken</span></button></div><p>${t.titel}</p></div>
+    ${karten ? `<div class="spick-raster">${karten}</div>` : '<p class="leer">Für dieses Thema gibt es noch keinen Spickzettel.</p>'}
+  </section>`;
+  $('#spickDruck').onclick = () => window.print();
 }
 
 async function raumSeite() {
@@ -665,6 +716,8 @@ function leseRoute() {
     const t = alleThemen().find((x) => x.module.some((m) => m.id === teile[1]));
     return { seite: 'ueben', id: teile[1], stufe: teile[2] || 'mittel', samen: /^\d+$/.test(teile[3] || '') ? +teile[3] : null, bereich: t?.bereich };
   }
+  if (teile[0] === 'fit') return { seite: 'fit', n: +teile[1] || 1 };
+  if (teile[0] === 'spick' && thema(teile[1])) return { seite: 'spick', id: teile[1] };
   if (teile[0] === 'arbeit') return { seite: 'arbeit', teile: teile.slice(1) };
   if (teile[0] === 'lernstand') return { seite: 'lernstand' };
   if (teile[0] === 'stand' && teile[1]) return { seite: 'stand', code: teile[1] };
@@ -687,6 +740,8 @@ async function zeige() {
   if (r.seite === 'bereich') bereichSeite(r.bereich, r.jahrgang);
   if (r.seite === 'thema') themaSeite(r.id);
   if (r.seite === 'ueben') await uebenSeite(r.id, r.stufe, { samen: r.samen });
+  if (r.seite === 'fit') await fitSeite(r.n);
+  if (r.seite === 'spick') spickSeite(r.id);
   if (r.seite === 'verlauf') await verlaufSeite();
   if (r.seite === 'lernstand') await (await import('./lernstand.js')).lernstandSeite(ansicht, { speicher, flash });
   if (r.seite === 'stand') await (await import('./lernstand.js')).geteilteSeite(ansicht, r.code);

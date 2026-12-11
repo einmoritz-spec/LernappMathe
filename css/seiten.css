@@ -868,3 +868,32 @@ body[data-seite="start"] .bereich-karte { background: rgba(255, 255, 255, .85); 
 .ts-test span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ts-test small { color: var(--grau); font-size: 13px; }
 .ts-titel .wz-knoepfe { margin-left: 12px; }
+
+/* Fit bleiben */
+.fit-karte { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 16px 20px; border-radius: 20px; background: #0f172a; color: #fff; text-decoration: none; }
+.fit-karte:hover { background: #1e293b; }
+.fit-karte.fertig { background: #ecfdf5; color: #065f46; }
+.fit-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, .14); flex: none; }
+.fit-karte.fertig .fit-icon { background: #d1fae5; }
+.fit-icon svg { width: 20px; height: 20px; }
+.fit-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.fit-text b { font-size: 1.02rem; }
+.fit-text small { opacity: .75; font-size: .84rem; }
+.fit-karte > svg { width: 18px; height: 18px; opacity: .7; flex: none; }
+.fit-ende { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 64px 20px; text-align: center; }
+.fit-ende > div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.fit-haken { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #d1fae5; color: #059669; }
+.fit-haken svg { width: 32px; height: 32px; }
+
+/* Spickzettel */
+.spick { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+.spick-kopf > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.spick-kopf h1 { margin: 0; }
+.spick-kopf p { margin: 4px 0 18px; color: #64748b; }
+.spick-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.spick-karte { padding: 16px 18px; border-radius: 18px; background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--farbe, #4338ca); break-inside: avoid; }
+.spick-karte h2 { margin: 0 0 8px; font-size: 1.02rem; }
+.spick-karte h2 a { color: inherit; text-decoration: none; }
+.spick-karte ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+@media print { #kopf, .spick-kopf .ul-knopf, .ts-zurueck { display: none !important; } .spick-raster { display: block; columns: 2; } .spick-karte { margin-bottom: 12px; } }
+.fit-ende h1, .fit-ende p { margin: 0; }
