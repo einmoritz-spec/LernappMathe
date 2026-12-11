@@ -726,7 +726,7 @@ function sucheZeigen(q) {
   let liste = q.trim() ? finde(sucheDocs, q, jg) : sucheDocs.filter((d) => d.art === 'thema' && d.jg === jg);
   liste = liste.slice(0, 14);
   const ART_NAME = { uebung: 'Übung', thema: 'Thema', werkzeug: 'Werkzeug', bereich: 'Bereich' };
-  const zeile = (d) => `<a href="${d.href}"${d.aktion ? ` data-aktion="${d.aktion}"` : ''} class="such-t ${d.art}" style="--farbe:${d.farbe || '#475569'}">${d.art === 'werkzeug' ? `<span class="such-ic">${icon(d.icon || 'rechner')}</span>` : d.art === 'uebung' ? `<span class="such-ic">${icon('trainer')}</span>` : '<span class="such-ic such-punkt"></span>'}<span class="such-text"><b>${d.titel}</b><span>${d.unter}</span></span><em class="such-art">${ART_NAME[d.art]}</em></a>`;
+  const zeile = (d) => `<a href="${d.href}"${d.aktion ? ` data-aktion="${d.aktion}"` : ''} class="such-t a-${d.art}" style="--farbe:${d.farbe || '#475569'}">${d.art === 'werkzeug' ? `<span class="such-ic">${icon(d.icon || 'rechner')}</span>` : d.art === 'uebung' ? `<span class="such-ic">${icon('trainer')}</span>` : '<span class="such-ic such-punkt"></span>'}<span class="such-text"><b>${d.titel}</b><span>${d.unter}</span></span><em class="such-art">${ART_NAME[d.art]}</em></a>`;
   $('#sucheErgebnis').innerHTML = (q.trim() ? '' : `<h3 class="such-h">Klasse ${speicher.klasse}</h3>`) + liste.map(zeile).join('')
     || `<p class="leer">Nichts gefunden zu „${q.replace(/</g, '&lt;')}“.</p>`;
   sucheAuswahl(0);
