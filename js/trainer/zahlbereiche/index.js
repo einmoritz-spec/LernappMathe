@@ -3,6 +3,7 @@
 import { wahl, mischen } from '../gemeinsam.js';
 import { folge, auswahlSchritt, reihenSchritt } from '../funktionsklassen/gemeinsam.js';
 import { wahrFalschSchritt } from '../formate.js';
+import { BEREICHE, ZAHLBEREICHE_LEER } from './bild.js';
 
 export const titel = 'Zahlbereiche';
 export const stufen = ['leicht', 'mittel', 'schwer'];
@@ -40,10 +41,34 @@ function gehoert(id, [tex, b, h]) {
     loesung: `\\(${tex}\\) liegt in ${B.filter((x) => enthalten(b, x)).map((x) => `\\(${ZEICHEN[x]}\\)`).join(', ')}${h ? ` (${h})` : ''}.` });
 }
 
+// Zahlen per Drag & Drop in den kleinsten Bereich ziehen
+function ziehen(id, zahlen) {
+  const soll = Object.fromEntries(zahlen.map((z, i) => [`k${i}`, z[1]]));
+  const namen = Object.fromEntries(B.map((b) => [b, `\\(${ZEICHEN[b]}\\)`]));
+  return {
+    id, titel: 'Zahlen einsortieren', frage: 'Ziehe jede Zahl in den kleinsten Zahlbereich, zu dem sie gehört.', _soll: soll,
+    eingabe: { art: 'ziehen', bild: ZAHLBEREICHE_LEER, bereiche: BEREICHE.map(({ id: b, cx, cy, rx, ry }) => ({ id: b, cx, cy, rx, ry })), karten: zahlen.map((z, i) => ({ id: `k${i}`, text: `\\(${z[0]}\\)` })), namen },
+    pruefe: (w) => {
+      const falsche = Object.keys(soll).filter((k) => w[k] !== soll[k]);
+      if (!falsche.length) return { ok: true, wert: w };
+      return { ok: false, falsche, hinweis: `${falsche.length === 1 ? 'Eine Zahl liegt' : `${falsche.length} Zahlen liegen`} noch im falschen Bereich (rot markiert).` };
+    },
+    tipps: [tipp, 'Erst vereinfachen, dann einordnen: Wurzeln aus Quadratzahlen und kürzbare Brüche können ganze Zahlen sein.'],
+    loesung: B.map((b) => `\\(${ZEICHEN[b]}\\): ${zahlen.filter((z) => z[1] === b).map((z) => `\\(${z[0]}\\)`).join(', ') || '–'}`).join('; '),
+    loesungWert: soll, zusammenfassung: () => 'Alle Zahlen richtig einsortiert.',
+  };
+}
+// je Bereich mindestens eine Zahl, dann auffüllen
+function auswahl(pool, n) {
+  const je = B.map((b) => wahl(pool.filter((x) => x[1] === b)));
+  const rest = mischen(pool.filter((x) => !je.includes(x))).slice(0, n - 4);
+  return mischen([...je, ...rest]);
+}
+
 export function neueAufgabe(stufe) {
   if (stufe === 'leicht') {
     const [a, b] = mischen(LEICHT);
-    return folge({ text: 'Ordne die Zahlen den Zahlbereichen zu.', tex: null, schritte: [kleinster('k', a), gehoert('g', b)] });
+    return folge({ text: 'Ordne die Zahlen den Zahlbereichen zu.', tex: null, schritte: [kleinster('k', a), gehoert('g', b), ziehen('z', auswahl(LEICHT, 6))] });
   }
   if (stufe === 'mittel') {
     const [a, b] = mischen(MITTEL);
@@ -51,11 +76,13 @@ export function neueAufgabe(stufe) {
     const opts = mischen([nurQ, ...andere]).map((x) => ({ id: x[0], text: `\\(${x[0]}\\)` }));
     return folge({ text: 'Ordne die Zahlen den Zahlbereichen zu.', tex: null, schritte: [kleinster('k', a), gehoert('g', b),
       auswahlSchritt({ id: 'q', titel: 'Rational, aber nicht ganz', frage: 'Welche Zahl liegt in \\(\\mathbb{Q}\\), aber nicht in \\(\\mathbb{Z}\\)?', optionen: opts, soll: nurQ[0],
-        tipps: ['Gesucht ist ein Bruch oder eine abbrechende bzw. periodische Dezimalzahl, die keine ganze Zahl ist.'], loesung: `\\(${nurQ[0]}\\)` })] });
+        tipps: ['Gesucht ist ein Bruch oder eine abbrechende bzw. periodische Dezimalzahl, die keine ganze Zahl ist.'], loesung: `\\(${nurQ[0]}\\)` }),
+      ziehen('z', auswahl([...LEICHT, ...MITTEL], 8))] });
   }
   const a = wahl(SCHWER), r = wahl(RECHNUNG), aus = mischen(AUSSAGEN).slice(0, 3);
   return folge({ text: 'Zahlbereiche – genau hinschauen.', tex: null, schritte: [kleinster('k', a),
     auswahlSchritt({ id: 'r', titel: 'Ergebnis einer Rechnung', frage: `In welchem kleinsten Zahlbereich liegt das Ergebnis von \\(${r[0]}\\)?`, optionen: OPT, soll: r[1],
-      tipps: ['Erst ausrechnen, dann einordnen.'], loesung: `\\(${r[0]} = ${r[2]}\\), also \\(${ZEICHEN[r[1]]}\\).` }),
-    wahrFalschSchritt({ aussagen: aus.map(([t, w, h]) => ({ tex: `\\(${t}\\)`, wahr: w, hinweis: h })), tipps: [tipp], loesung: aus.map(([t, w]) => `\\(${t}\\): ${w ? 'wahr' : 'falsch'}`).join('; ') })] });
+      tipps: ['Erst ausrechnen, dann einordnen.'], loesung: `\\(${r[0]} ${r[2].startsWith('\\approx') ? '' : '= '}${r[2]}\\), also \\(${ZEICHEN[r[1]]}\\).` }),
+    wahrFalschSchritt({ aussagen: aus.map(([t, w, h]) => ({ tex: `\\(${t}\\)`, wahr: w, hinweis: h })), tipps: [tipp], loesung: aus.map(([t, w]) => `\\(${t}\\): ${w ? 'wahr' : 'falsch'}`).join('; ') }),
+    ziehen('z', auswahl([...MITTEL, ...SCHWER], 8))] });
 }

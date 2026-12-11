@@ -53,6 +53,7 @@ function sammle(aufgabe, baustein) {
   for (let i = 0; i < 20; i++) {
     const s = aufgabe.naechster(ctx);
     if (!s) break;
+    if (s.eingabe.art === 'ziehen') { ctx.antworten[s.id] = s.loesungWert; ctx.nr++; continue; }
     const afbListe = baustein.afb;
     const afb = s.afb ?? (Array.isArray(afbListe) ? afbListe[teile.length] ?? afbListe.at(-1) : afbListe) ?? 2;
     const p = s.p ?? baustein.quelle?.punkte?.[s.id] ?? standardPunkte(s);

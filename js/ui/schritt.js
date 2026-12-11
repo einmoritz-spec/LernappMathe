@@ -103,6 +103,7 @@ export class SchrittAnsicht {
     if (a == null) return '';
     const t = (v) => { const w = String(v ?? '').trim(); try { return formel(tex(einlesen(w))); } catch { return `<code>${w.replace(/[<>&]/g, '')}</code>`; } };
     const e = s.eingabe;
+    if (e.art === 'ziehen') return e.karten.map((k) => `<span class="ein-teil">${mitFormeln(k.text)} → ${mitFormeln(e.namen?.[a[k.id]] || '–')}</span>`).join('');
     if (e.art === 'auswahl') { const o = e.optionen.find((x) => String(x.id) === String(a)); return o ? mitFormeln(o.text) : t(a); }
     if (e.art === 'felder') return e.felder.map((f) => `<span class="ein-teil">${f.label ? formel(f.label) : ''} ${t(a[f.name])} ${f.nach ? formel(f.nach) : ''}</span>`).join('');
     if (e.art === 'menge') return a.keine ? '<span class="ein-teil">keine Lösung</span>' : a.werte.map((w, i) => `<span class="ein-teil">${formel(`${e.v || 'x'}_{${i + 1}} =`)} ${t(w)}</span>`).join('');
@@ -180,6 +181,7 @@ export class SchrittAnsicht {
         this.abschliessen(li, s, r.hinweis ? `<span class="nebenbei">${mitFormeln(r.hinweis)}</span>` : '', false);
       } else {
         const p = this.ps(s); if (p.fehl.length < 6) p.fehl.push(antwort); this.melde();
+        li._markiere?.(r.falsche || []);
         rueck.className = 'schritt-rueck falsch';
         rueck.innerHTML = `${icon('close')}<span>${mitFormeln(r.hinweis || 'Das stimmt noch nicht.')}</span>`;
         li.classList.remove('wackeln'); void li.offsetWidth; li.classList.add('wackeln');

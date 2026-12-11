@@ -285,3 +285,16 @@
 }
 .option { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .erklaer-bild { margin: 4px 0 12px; }
+
+/* Ziehen: Karten in Bereiche eines Bildes legen */
+.zieh { display: grid; gap: 12px; }
+.zieh-feld { position: relative; touch-action: none; width: 100%; max-width: 620px; margin: 0 auto; }
+.zieh-feld > svg { display: block; width: 100%; height: auto; }
+.zieh-ablage { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; padding: 8px; border: 1.5px dashed #cbd5e1; border-radius: 12px; }
+.zieh-karte { padding: 5px 11px; min-height: 34px; border-radius: 9px; border: 1.5px solid #334155; background: #fff; font: 600 15px Inter, sans-serif; color: #0f172a; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 2px 6px rgba(15, 23, 42, .12); }
+.zieh-feld .zieh-karte { position: absolute; padding: 3px 8px; min-height: 0; font-size: 14px; }
+.zieh-karte.gewaehlt { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); }
+.zieh-karte.falsch { border-color: #dc2626; background: #fef2f2; }
+.zieh-karte.unterwegs { opacity: .3; }
+.zieh-geist { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; cursor: grabbing; box-shadow: 0 10px 24px rgba(15, 23, 42, .25); }
+.zieh-ablage.wackeln { animation: wackeln .35s; border-color: #f59e0b; }

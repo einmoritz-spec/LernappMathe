@@ -114,6 +114,7 @@ export function baueEingabe(s, ein, li) {
       return { ...wahl };
     };
   }
+  if (e.art === 'ziehen') return ziehEingabe(e, ein, li);
   if (e.art === 'tabelle') {
     // Vierfeldertafel u. Ä.: e.zeilen, e.spalten (Beschriftungen), e.fest { 'r0c1': 'Text' }
     const box = document.createElement('div');
@@ -200,4 +201,75 @@ export function setzeTeil(e, ein, a) {
     return;
   }
   for (const [n, v] of Object.entries(a)) { const i = ein.querySelector(`input[name="${n}"]`); if (i) i.value = v; }
+}
+
+// ---------- Ziehen: Karten per Drag & Drop (oder Antippen) in Bereiche eines Bildes legen ----------
+// e.bild: SVG mit viewBox; e.bereiche: [{ id, cx, cy, rx, ry }] vom innersten zum äußersten; e.karten: [{ id, text }]
+function ziehEingabe(e, ein, li) {
+  const box = document.createElement('div');
+  box.className = 'zieh';
+  box.innerHTML = `<div class="zieh-feld">${e.bild}</div><div class="zieh-ablage">${e.karten.map((k) => `<button type="button" class="zieh-karte" data-karte="${k.id}">${mitFormeln(k.text)}</button>`).join('')}</div>`;
+  ein.append(box);
+  const feld = box.querySelector('.zieh-feld'), ablage = box.querySelector('.zieh-ablage'), svg = feld.querySelector('svg');
+  const wahl = {};
+  let gewaehlt = null;
+  const bereichBei = (cx, cy) => {
+    const p = svg.createSVGPoint(); p.x = cx; p.y = cy;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    const b = e.bereiche.find((r) => ((q.x - r.cx) / r.rx) ** 2 + ((q.y - r.cy) / r.ry) ** 2 <= 1);
+    return b ? b.id : null;
+  };
+  const ablegen = (k, cx, cy) => {
+    k.classList.remove('falsch');
+    const b = bereichBei(cx, cy);
+    if (!b) { delete wahl[k.dataset.karte]; k.style.left = k.style.top = ''; ablage.append(k); return; }
+    wahl[k.dataset.karte] = b;
+    const r = feld.getBoundingClientRect();
+    feld.append(k);
+    const w = k.offsetWidth, h = k.offsetHeight;
+    // Nicht auf andere Karten legen: nächste freie Stelle im selben Bereich suchen
+    const andere = [...feld.querySelectorAll('.zieh-karte')].filter((x) => x !== k).map((x) => x.getBoundingClientRect());
+    const frei = (x, y) => !andere.some((o) => x - w / 2 < o.right + 3 && x + w / 2 > o.left - 3 && y - h / 2 < o.bottom + 3 && y + h / 2 > o.top - 3);
+    let px = cx, py = cy;
+    suche: for (let ring = 1; ring < 9 && !frei(px, py); ring++) {
+      for (let i = 0; i < 8 * ring; i++) {
+        const t = (i / (8 * ring)) * 2 * Math.PI, x = cx + Math.cos(t) * ring * w * 0.6, y = cy + Math.sin(t) * ring * (h + 4);
+        if (x - w / 2 >= r.left && x + w / 2 <= r.right && y - h / 2 >= r.top && y + h / 2 <= r.bottom && bereichBei(x, y) === b && frei(x, y)) { px = x; py = y; break suche; }
+      }
+    }
+    k.style.left = `${Math.min(Math.max(px - r.left - w / 2, 0), r.width - w) / r.width * 100}%`;
+    k.style.top = `${Math.min(Math.max(py - r.top - h / 2, 0), r.height - h) / r.height * 100}%`;
+  };
+  const waehle = (k) => { gewaehlt?.classList.remove('gewaehlt'); gewaehlt = k && k !== gewaehlt ? k : null; gewaehlt?.classList.add('gewaehlt'); };
+  box.addEventListener('pointerdown', (ev) => {
+    const k = ev.target.closest('.zieh-karte');
+    if (!k || !li.classList.contains('aktiv')) return;
+    ev.preventDefault();
+    // Karte gewählt und auf eine andere Karte im Bild getippt: dort ablegen
+    if (gewaehlt && gewaehlt !== k && k.parentElement === feld) { const g = gewaehlt; waehle(null); ablegen(g, ev.clientX, ev.clientY); return; }
+    const sx = ev.clientX, sy = ev.clientY, r0 = k.getBoundingClientRect();
+    let zieht = false;
+    const geist = k.cloneNode(true);
+    const bewege = (m) => {
+      if (!zieht && Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return;
+      if (!zieht) { zieht = true; geist.classList.add('zieh-geist'); geist.style.width = `${r0.width}px`; document.body.append(geist); k.classList.add('unterwegs'); }
+      geist.style.transform = `translate(${m.clientX - sx + r0.left}px, ${m.clientY - sy + r0.top}px)`;
+    };
+    const los = (u) => {
+      window.removeEventListener('pointermove', bewege); window.removeEventListener('pointerup', los); window.removeEventListener('pointercancel', los);
+      k.classList.remove('unterwegs'); geist.remove();
+      if (zieht) { waehle(null); ablegen(k, u.clientX - sx + r0.left + r0.width / 2, u.clientY - sy + r0.top + r0.height / 2); } else waehle(k);
+    };
+    window.addEventListener('pointermove', bewege); window.addEventListener('pointerup', los); window.addEventListener('pointercancel', los);
+  });
+  // Antippen: erst Karte, dann Stelle im Bild
+  feld.addEventListener('click', (ev) => {
+    if (!gewaehlt || ev.target.closest('.zieh-karte') || !li.classList.contains('aktiv')) return;
+    const k = gewaehlt; waehle(null); ablegen(k, ev.clientX, ev.clientY);
+  });
+  li._markiere = (falsche = []) => box.querySelectorAll('.zieh-karte').forEach((k) => k.classList.toggle('falsch', falsche.includes(k.dataset.karte)));
+  return () => {
+    if (Object.keys(wahl).length < e.karten.length) { ablage.classList.remove('wackeln'); void ablage.offsetWidth; ablage.classList.add('wackeln'); return null; }
+    return { ...wahl };
+  };
 }

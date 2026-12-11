@@ -11,6 +11,7 @@ function antwort(s) {
   const e = s.eingabe;
   if (e.art === 'auswahl') return s._soll;
   if (e.art === 'reihen') return s._soll;
+  if (e.art === 'ziehen') return s._soll;
   if (s._term) return { t: s._term };
   if (e.art === 'felder') return Object.fromEntries(e.felder.map((f, i) => [f.name, String(+(+s._soll[i]).toFixed(4)).replace('.', ',')]));
   throw new Error(`Eingabe ${e.art}`);
@@ -19,6 +20,7 @@ function falsch(s) {
   const e = s.eingabe;
   if (e.art === 'auswahl') return e.optionen.find((o) => o.id !== s._soll)?.id;
   if (e.art === 'reihen') return null;
+  if (e.art === 'ziehen') { const k = e.karten[0].id; return { ...s._soll, [k]: e.bereiche.find((b) => b.id !== s._soll[k]).id }; }
   if (s._term) return { t: `${s._term}+1` };
   return Object.fromEntries(e.felder.map((f, i) => [f.name, String(+s._soll[i] + 7.3)]));
 }
