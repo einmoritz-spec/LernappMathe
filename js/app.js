@@ -664,7 +664,18 @@ async function init() {
   if (document.fonts) document.fonts.ready.then(reiterPruefen);
   await laden();
   window.addEventListener('hashchange', zeige);
-  const rechner = taschenrechner({ speicher, sichern });
+  const RW_LISTE = [
+    ['bruch', 'Bruch', '⅔'], ['prozent', 'Prozent', '%'], ['zahlen', 'Zahlen', '№'], ['lgs', 'Gleichungssystem', '⎨'], ['loeser', 'Gleichungen & Terme', '𝑥'],
+    ['dreieck', 'Dreieck', '△'], ['vektor', 'Vektor', '→'], ['binomial', 'Binomial', '𝐶'], ['baum', 'Baumdiagramm', '⑂'], ['statistik', 'Statistik', '▥'],
+    ['integral', 'Integral', '∫'], ['matrix', 'Matrix', '▦'], ['kurve', 'Kurvendiskussion', '∿'],
+  ].map(([id, text, ik]) => ({ id, text, ik, lade: RECHNER[id] }));
+  const rechner = taschenrechner({
+    speicher, sichern,
+    werkzeuge: [...RW_LISTE,
+      { id: 'grafik', text: 'Grafik ↗', ik: '📈', href: '#/werkzeug/grafik' },
+      { id: '3d', text: '3D ↗', ik: '◈', href: '#/werkzeug/3d' },
+      { id: 'ableiten', text: 'Grafisches Ableiten ↗', ik: '⤴', href: '#/werkzeug/ableiten' }],
+  });
   const menue = $('#werkzeugMenue'), menueKnopf = $('#knopfMenue');
   const menueZu = () => { menue.hidden = true; menueKnopf.setAttribute('aria-expanded', 'false'); menueKnopf.classList.remove('offen'); };
   menueKnopf.onclick = () => {

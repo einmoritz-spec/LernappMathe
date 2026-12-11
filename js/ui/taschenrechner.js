@@ -11,7 +11,7 @@ const WINKEL_NAME = { deg: 'DEG', rad: 'RAD', gra: 'GRA' };
 const T = (l, ins, s = '', insS = '', extra = {}) => ({ l, ins, s, insS, k: 'fn', ...extra });
 const Z = (l) => ({ l, ins: l, k: 'zahl' });
 const FUNKTIONEN = [
-  { a: 'shift', l: 'SHIFT', k: 'shift' }, { a: 'alpha', l: 'ALPHA', k: 'alpha' }, { a: 'links', l: '◀', k: 'nav' }, { a: 'rechts', l: '▶', k: 'nav' }, { a: 'modus', l: 'DEG', k: 'nav' },
+  { a: 'shift', l: 'SHIFT', k: 'shift' }, { a: 'alpha', l: 'ALPHA', k: 'alpha' }, { a: 'links', l: '◀', k: 'nav' }, { a: 'hr', l: '', k: 'nav' }, { a: 'rechts', l: '▶', k: 'nav' },
   T('▭⁄▭', 'bruch(□;□)', 'Abs', 'abs('), T('√▭', '√(', '∛', '∛('), T('x²', '^2', 'x³', '^3'), T('xʸ', '^', 'ʸ√x', 'wurzel(□;□)'), T('log', 'log(', '10ˣ', '10^'),
   T('ln', 'ln(', 'eˣ', 'e^'), T('x⁻¹', '⁻¹', 'x!', '!'), T('(', '(', 'kgV', 'kgV(□;□)'), T(')', ')', ';', ';'), { a: 'sd', l: 'S⇔D', s: 'Ran#', k: 'fn' },
   T('sin', 'sin(', 'sin⁻¹', 'sin⁻¹(', { hyp: true }), T('cos', 'cos(', 'cos⁻¹', 'cos⁻¹(', { hyp: true }), T('tan', 'tan(', 'tan⁻¹', 'tan⁻¹(', { hyp: true }), { a: 'hyp', l: 'hyp', k: 'fn' }, T('(−)', '-', '%', '%'),
@@ -28,7 +28,8 @@ const TASTEN = [...FUNKTIONEN, ...ZAHLEN];
 
 const OPERATOREN = new Set(['+', '−', '×', '÷', '^', '×10^', '^2', '^3', '⁻¹', '!', '%']);
 // ganze Funktionsnamen auf einmal löschen
-const NAME_VOR_CURSOR = /(?:(?:sin|cos|tan)h?(?:⁻¹)?|ableit|integral|summe|produkt|solve|zufall|abs|ln|log|wurzel|bruch|ggT|kgV|nCr|nPr|mod|√|∛)\($|(?:Ans|×10\^)$/;
+const NAMEN = '(?:a?(?:sin|cos|tan)h?(?:⁻¹)?|ableit|integral|summe|produkt|solve|zufall|abs|ln|log|wurzel|bruch|ggT|kgV|nCr|nPr|mod|√|∛)';
+const NAME_VOR_CURSOR = new RegExp(`(?:${NAMEN}\\($|(?:Ans|×10\\^)$)`);
 
 function katex(tex, block = false) {
   try {
@@ -36,19 +37,21 @@ function katex(tex, block = false) {
   } catch { return ''; }
 }
 
-export function taschenrechner({ speicher, sichern }) {
+export function taschenrechner({ speicher, sichern, werkzeuge = [] }) {
   const z = (speicher.taschenrechner ||= { verlauf: [], vars: {}, winkel: 'deg' });
   z.verlauf ||= []; z.vars ||= {}; z.winkel ||= 'deg';
 
   const LABEL = { '▭⁄▭': '<span class="tr-ik-bruch" aria-label="Bruch"><i></i><b></b><i></i></span>', '√▭': '<span class="tr-ik-wurzel">√<i></i></span>' };
-  const taste = (t, i) => `<div class="tr-zelle"><i>${t.s || ''}</i><button class="tr-taste ${t.k}${t.a ? ` a-${t.a}` : ''}" data-i="${i}"${t.l === '▭⁄▭' ? ' aria-label="Bruch"' : ''}>${LABEL[t.l] || t.l}</button></div>`;
+  const taste = (t, i) => t.a === 'hr'
+    ? `<div class="tr-zelle"><i></i><div class="tr-hr"><button class="tr-taste nav" data-v2="hoch" aria-label="Nach oben">▲</button><button class="tr-taste nav" data-v2="runter" aria-label="Nach unten">▼</button></div></div>`
+    : `<div class="tr-zelle"><i>${t.s || ''}</i><button class="tr-taste ${t.k}${t.a ? ` a-${t.a}` : ''}" data-i="${i}"${t.l === '▭⁄▭' ? ' aria-label="Bruch"' : ''}>${LABEL[t.l] || t.l}</button></div>`;
   const huelle = document.createElement('div');
   huelle.className = 'tr-fenster';
   huelle.hidden = true;
   huelle.setAttribute('role', 'dialog');
   huelle.setAttribute('aria-label', 'Taschenrechner');
   huelle.innerHTML = `
-    <div class="tr-kopf" id="trKopf"><span class="tr-griff" aria-hidden="true"></span><b>Taschenrechner</b>
+    <div class="tr-kopf" id="trKopf"><span class="tr-griff" aria-hidden="true"></span><button class="tr-titel" id="trTitel" aria-haspopup="true" aria-expanded="false"><b id="trTitelText">Taschenrechner</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="tr-fueller"></span>
       <button class="tr-ikon" id="trVerlaufKnopf" data-tip="Verlauf" aria-label="Verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
       <button class="tr-ikon" id="trZu" data-tip="Schließen" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -61,7 +64,9 @@ export function taschenrechner({ speicher, sichern }) {
     </div>
     <div class="tr-tasten tr-fn" id="trFn">${FUNKTIONEN.map((t, i) => taste(t, i)).join('')}</div>
     <div class="tr-tasten tr-zahlen" id="trZahlen">${ZAHLEN.map((t, i) => taste(t, i + FUNKTIONEN.length)).join('')}</div>
-    <div class="tr-verlauf" id="trVerlauf" hidden></div>`;
+    <div class="tr-verlauf" id="trVerlauf" hidden></div>
+    <div class="tr-wz-menue" id="trWzMenue" hidden></div>
+    <div class="tr-wz-box" id="trWzBox" hidden></div>`;
   document.body.appendChild(huelle);
 
   const q = (s) => huelle.querySelector(s);
@@ -97,11 +102,10 @@ export function taschenrechner({ speicher, sichern }) {
     if (zustand.shift) teile.push('<b class="s">SHIFT</b>');
     if (zustand.alpha || zustand.ausstehend) teile.push(`<b class="a">${zustand.ausstehend === 'sto' ? 'STO' : zustand.ausstehend === 'rcl' ? 'RCL' : 'ALPHA'}</b>`);
     if (zustand.hyp) teile.push('<b class="h">hyp</b>');
-    teile.push(`<span>${WINKEL_NAME[z.winkel]}</span>`);
+    teile.push(`<button class="chip" data-chip="winkel" data-tip="Winkelmaß wechseln">${WINKEL_NAME[z.winkel]}</button>`);
     if (z.vars.M !== undefined && z.vars.M.f !== 0) teile.push('<span>M</span>');
-    teile.push(`<span>${zustand.bruch ? 'Bruch' : 'Dezimal'}</span>`);
+    teile.push(`<button class="chip" data-chip="bruch" data-tip="Bruch/Dezimal umschalten">${zustand.bruch ? 'Bruch' : 'Dezimal'}</button>`);
     status.innerHTML = teile.join('');
-    q('.a-modus').textContent = WINKEL_NAME[z.winkel];
     q('.a-shift').classList.toggle('an', zustand.shift);
     q('.a-alpha').classList.toggle('an', zustand.alpha || !!zustand.ausstehend);
     q('.a-hyp').classList.toggle('an', zustand.hyp);
@@ -154,18 +158,66 @@ export function taschenrechner({ speicher, sichern }) {
     }
   };
 
-  // ◀ ▶ springen zum nächsten freien Feld, sonst ein Zeichen weiter
+  // ----- Cursor-Navigation -----
+  const NAME_AB = new RegExp(`^(?:${NAMEN}\\(|Ans|×10\\^)`);
+  const setzeCursor = (p) => {
+    const t = ein.value;
+    p = Math.max(0, Math.min(t.length, p));
+    if (t[p] === '□') auswahl(p, p + 1); else auswahl(p);
+  };
+  // ein Schritt: ganzes Funktionswort samt "(" wird übersprungen
+  const schrittRechts = (t, b) => { const m = NAME_AB.exec(t.slice(b)); return b + (m ? m[0].length : 1); };
+  const schrittLinks = (t, a) => { const m = NAME_VOR_CURSOR.exec(t.slice(0, a)); return a - (m ? m[0].length : 1); };
+
   const springe = (richtung) => {
     const t = ein.value, a = ein.selectionStart ?? 0, b = ein.selectionEnd ?? a;
-    if (zustand.nachErgebnis) { zustand.nachErgebnis = false; auswahl(t.length); formelZeichnen(); return; }
-    if (richtung > 0) {
-      const n = t.indexOf('□', b);
-      if (n >= 0) auswahl(n, n + 1); else auswahl(Math.min(t.length, b + (a === b ? 1 : 0)));
-    } else {
-      const n = t.lastIndexOf('□', a - 1);
-      if (n >= 0 && n < a) auswahl(n, n + 1); else auswahl(Math.max(0, a - (a === b ? 1 : 0)));
-    }
+    if (zustand.nachErgebnis) { zustand.nachErgebnis = false; setzeCursor(t.length); formelZeichnen(); return; }
+    if (richtung > 0) setzeCursor(b >= t.length ? t.length : schrittRechts(t, b));
+    else setzeCursor(a <= 0 ? 0 : schrittLinks(t, a));
     formelZeichnen();
+  };
+
+  // Aufbau der Klammerstruktur: umgebende Funktionsaufrufe mit ihren Argumenten
+  const struktur = (t, p) => {
+    const keller = [], fertig = [];
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (c === '(') {
+        const m = new RegExp(`${NAMEN}$`).exec(t.slice(0, i));
+        keller.push({ name: m ? m[0] : '', offen: i, args: [i + 1], ende: -1 });
+      } else if (c === ';' && keller.length) keller.at(-1).args.push(i + 1);
+      else if (c === ')' && keller.length) { const f = keller.pop(); f.ende = i; fertig.push(f); }
+    }
+    fertig.push(...keller.map((f) => ({ ...f, ende: t.length })));
+    return fertig
+      .filter((f) => f.offen < p && p <= f.ende)
+      .sort((x, y) => y.offen - x.offen) // innerste zuerst
+      .map((f) => ({ ...f, idx: f.args.filter((st) => st <= p).length - 1, grenzen: f.args.map((st, k) => [st, k + 1 < f.args.length ? f.args[k + 1] - 1 : f.ende]) }));
+  };
+  const OBEN = { bruch: { 1: 0 }, wurzel: { 1: 0 }, integral: { 0: 2, 1: 2 }, summe: { 0: 3, 1: 3, 2: 3 }, produkt: { 0: 3, 1: 3, 2: 3 } };
+  const UNTEN = { bruch: { 0: 1 }, wurzel: { 0: 1 }, integral: { 0: 1, 2: 1 }, summe: { 0: 2, 3: 2 }, produkt: { 0: 2, 3: 2 } };
+
+  const vertikal = (richtung) => {
+    let t = ein.value;
+    const a = ein.selectionStart ?? t.length;
+    if (!zustand.nachErgebnis && t.trim()) {
+      for (const f of struktur(t, a)) {
+        const ziel = (richtung < 0 ? OBEN : UNTEN)[f.name.replace(/\($/, '')]?.[f.idx];
+        if (ziel === undefined || !f.grenzen[ziel]) continue;
+        const [von, bis] = f.grenzen[ziel];
+        if (t.slice(von, bis) === '□') auswahl(von, bis); else auswahl(bis);
+        formelZeichnen();
+        return;
+      }
+      // keine Struktur: an den Anfang bzw. das Ende der Eingabe
+      setzeCursor(richtung < 0 ? 0 : t.length); formelZeichnen();
+      return;
+    }
+    // leere Eingabe oder nach Ergebnis: Verlauf durchblättern
+    const n = Math.max(-1, Math.min(z.verlauf.length - 1, zustand.verlaufPos + (richtung < 0 ? 1 : -1)));
+    zustand.verlaufPos = n;
+    ein.value = n < 0 ? '' : z.verlauf[n].a;
+    zustand.nachErgebnis = false; auswahl(ein.value.length); vorschau();
   };
 
   const aktion = (t) => {
@@ -225,10 +277,56 @@ export function taschenrechner({ speicher, sichern }) {
     statusZeichnen();
   };
 
-  huelle.addEventListener('click', (e) => { const b = e.target.closest('.tr-taste'); if (b) druecke(TASTEN[+b.dataset.i]); });
+  huelle.addEventListener('click', (e) => {
+    const b = e.target.closest('.tr-taste'); if (!b) return;
+    if (b.dataset.v2) { vertikal(b.dataset.v2 === 'hoch' ? -1 : 1); statusZeichnen(); return; }
+    druecke(TASTEN[+b.dataset.i]);
+  });
   huelle.addEventListener('pointerdown', (e) => { if (e.target.closest('.tr-taste, .tr-vars button')) e.preventDefault(); });
-  formelEl.addEventListener('click', () => { if (!handy()) { ein.focus({ preventScroll: true }); auswahl(ein.value.length); formelZeichnen(); } });
+  // Klick in die Formel: Cursor an die angeklickte Stelle (auch in Zähler und Nenner)
+  let mess = null;
+  const positionAn = (cx, cy) => {
+    const t = ein.value;
+    const pos = [0];
+    for (let i = 0; i < t.length;) { const m = NAME_AB.exec(t.slice(i)); i += m ? m[0].length : 1; pos.push(i); }
+    if (!mess) { mess = formelEl.cloneNode(false); mess.removeAttribute('id'); mess.classList.add('tr-mess'); formelEl.parentNode.append(mess); }
+    mess.style.width = `${formelEl.clientWidth}px`;
+    // Bezugspunkt: der sichtbare Cursor; im Messfeld wird dieselbe Stelle gerendert
+    const dc = formelEl.querySelector('.tr-cursor');
+    if (!dc) return null;
+    const dr = dc.getBoundingClientRect();
+    const p0 = ein.selectionStart ?? t.length;
+    const t0 = eingabeTex(t, p0);
+    if (!t0) return null;
+    mess.innerHTML = katex(t0);
+    const c0 = mess.querySelector('.tr-cursor').getBoundingClientRect();
+    const ox = dr.left - c0.left, oy = (dr.top + dr.bottom) / 2 - (c0.top + c0.bottom) / 2;
+    let beste = null, bw = Infinity;
+    for (const p of pos) {
+      const tex = eingabeTex(t, p); if (!tex) continue;
+      mess.innerHTML = katex(tex);
+      const c = mess.querySelector('.tr-cursor'); if (!c) continue;
+      const cr = c.getBoundingClientRect();
+      const w = (cx - (cr.left + ox)) ** 2 + (2.5 * (cy - ((cr.top + cr.bottom) / 2 + oy))) ** 2;
+      if (w < bw) { bw = w; beste = p; }
+    }
+    mess.innerHTML = '';
+    return beste;
+  };
+  formelEl.addEventListener('click', (ev) => {
+    const t = ein.value;
+    if (!t) { if (!handy()) ein.focus({ preventScroll: true }); return; }
+    const p = positionAn(ev.clientX, ev.clientY);
+    zustand.nachErgebnis = false;
+    if (!handy()) ein.focus({ preventScroll: true });
+    setzeCursor(p ?? t.length);
+    formelZeichnen();
+  });
 
+  status.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-chip]'); if (!c) return;
+    if (c.dataset.chip === 'winkel') aktion({ a: 'modus' }); else aktion({ a: 'sd' });
+  });
   varsZeile.addEventListener('click', (e) => {
     const b = e.target.closest('[data-v]');
     if (!b) return;
@@ -246,14 +344,8 @@ export function taschenrechner({ speicher, sichern }) {
     if (e.key === 'Escape') { schliessen(); return; }
     if (e.key === 'Tab') { e.preventDefault(); springe(e.shiftKey ? -1 : 1); return; }
     if (e.key === 'Backspace') { e.preventDefault(); aktion({ a: 'del' }); return; }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const n = Math.max(-1, Math.min(z.verlauf.length - 1, zustand.verlaufPos + (e.key === 'ArrowUp' ? 1 : -1)));
-      zustand.verlaufPos = n;
-      ein.value = n < 0 ? '' : z.verlauf[n].a;
-      zustand.nachErgebnis = false; auswahl(ein.value.length); vorschau();
-      return;
-    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); vertikal(e.key === 'ArrowUp' ? -1 : 1); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); springe(e.key === 'ArrowRight' ? 1 : -1); statusZeichnen(); return; }
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       if (e.key === '/') { einfuegen('÷'); return; }
@@ -314,10 +406,51 @@ export function taschenrechner({ speicher, sichern }) {
   q('#trKopf').addEventListener('pointercancel', ziehEnde);
   window.addEventListener('resize', () => { if (!huelle.hidden) begrenzen(); });
 
+  // ----- Werkzeuge im Rechner -----
+  const wzMenue = q('#trWzMenue'), wzBox = q('#trWzBox'), titelKnopf = q('#trTitel'), titelText = q('#trTitelText');
+  const instanzen = new Map();
+  let aktivWz = null;
+  const wzZu = () => { wzMenue.hidden = true; titelKnopf.setAttribute('aria-expanded', 'false'); };
+  const zeigeWz = async (w) => {
+    wzZu();
+    if (w.href) { schliessen(); location.hash = w.href; return; }
+    aktivWz = w.id === 'rechner' ? null : w;
+    huelle.classList.toggle('tr-wz', !!aktivWz);
+    titelText.textContent = aktivWz ? aktivWz.text : 'Taschenrechner';
+    wzBox.hidden = !aktivWz;
+    if (!handy()) begrenzen();
+    q('#trVerlaufKnopf').hidden = !!aktivWz;
+    verlaufBox.hidden = true;
+    for (const [id, el] of instanzen) el.hidden = !aktivWz || aktivWz.id !== id;
+    if (aktivWz && !instanzen.has(aktivWz.id)) {
+      const el = document.createElement('div'); el.className = 'tr-wz-inhalt'; el.innerHTML = '<p class="tr-wz-laed">Lädt …</p>';
+      wzBox.append(el); instanzen.set(aktivWz.id, el);
+      try { const start = await aktivWz.lade(); el.innerHTML = ''; start(el, { speicher, sichern }); if (!handy()) begrenzen(); }
+      catch (err) { el.innerHTML = '<p class="tr-wz-laed">Konnte nicht geladen werden.</p>'; instanzen.delete(aktivWz.id); }
+    }
+    wzMenueZeichnen();
+    if (!aktivWz && !handy()) ein.focus({ preventScroll: true });
+  };
+  const wzMenueZeichnen = () => {
+    const alle = [{ id: 'rechner', text: 'Taschenrechner', ik: 'Σ' }, ...werkzeuge];
+    wzMenue.innerHTML = alle.map((w) => `<button class="tr-wz-punkt${(aktivWz ? aktivWz.id : 'rechner') === w.id ? ' aktiv' : ''}" data-w="${w.id}"><i>${w.ik || '▦'}</i><span>${w.text}</span></button>`).join('');
+  };
+  titelKnopf.addEventListener('click', () => {
+    if (!werkzeuge.length) return;
+    if (!wzMenue.hidden) { wzZu(); return; }
+    wzMenueZeichnen(); wzMenue.hidden = false; titelKnopf.setAttribute('aria-expanded', 'true');
+  });
+  wzMenue.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    zeigeWz(b.dataset.w === 'rechner' ? { id: 'rechner' } : werkzeuge.find((w) => w.id === b.dataset.w));
+  });
+  huelle.addEventListener('pointerdown', (e) => { if (!wzMenue.hidden && !e.target.closest('#trWzMenue, #trTitel')) wzZu(); });
+  const mitWerkzeug = (id) => { const w = werkzeuge.find((x) => x.id === id); if (w) zeigeWz(w); };
+
   const oeffnen = () => {
     huelle.hidden = false;
     platzieren(); statusZeichnen(); varsZeichnen(); formelZeichnen();
-    if (!handy()) ein.focus({ preventScroll: true });
+    if (!handy() && !aktivWz) ein.focus({ preventScroll: true });
     document.documentElement.classList.add('tr-offen');
     document.dispatchEvent(new CustomEvent('taschenrechner', { detail: true }));
   };
@@ -330,5 +463,5 @@ export function taschenrechner({ speicher, sichern }) {
   const umschalten = () => (huelle.hidden ? oeffnen() : schliessen());
 
   statusZeichnen();
-  return { oeffnen, schliessen, umschalten, istOffen: () => !huelle.hidden };
+  return { oeffnen, schliessen, umschalten, mitWerkzeug, istOffen: () => !huelle.hidden };
 }
