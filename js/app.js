@@ -721,7 +721,7 @@ const SUCHE_EXTRA = [
 ];
 let sucheDocs = null;
 function sucheZeigen(q) {
-  sucheDocs ||= sucheIndex({ themen: alleThemen(), bereiche: BEREICHE, jahrgaenge: JAHRGAENGE, werkzeuge: WERKZEUGE, extra: SUCHE_EXTRA, istFertig });
+  sucheDocs ||= sucheIndex({ themen: alleThemen(), bereiche: BEREICHE, jahrgaenge: JAHRGAENGE, werkzeuge: WERKZEUGE, extra: SUCHE_EXTRA, istFertig, kurz: KURZ });
   const jg = jahrgangVon(speicher.klasse);
   let liste = q.trim() ? finde(sucheDocs, q, jg) : sucheDocs.filter((d) => d.art === 'thema' && d.jg === jg);
   liste = liste.slice(0, 14);

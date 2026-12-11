@@ -1,5 +1,14 @@
 // Ein Satz je Übung: was wird trainiert (für Bereichs- und Themenseiten)
 export const KURZ = {
+  kreiswinkel: 'Thales, Umfangswinkel, Mittelpunktswinkel, Sehnenviereck, Sehnen-Tangenten-Winkel',
+  kreistangenten: 'Tangente senkrecht zum Radius, Tangentenabschnitte, Winkel zwischen Tangenten',
+  kreisteile: 'Kreisbogen, Kreisausschnitt, Rückwärtsrechnen mit π',
+  grenzwerte: 'Grenzwerte für x → ±∞, waagerechte Asymptoten, Exponentialfunktionen',
+  stetigkeit: 'Sprungstellen, Parameter für Stetigkeit, hebbare Lücken, knickfreie Übergänge',
+  linabh: 'Vielfache, Linearkombination, Parameter für Abhängigkeit',
+  vektorprodukt: 'Kreuzprodukt, Parallelogramm, Dreieck, Spatprodukt und Volumen',
+  lgs2: 'Gleichsetzungs-, Einsetzungs-, Additionsverfahren, Lösbarkeit',
+  'text-lgs2': 'Hühner und Kaninchen, Eintritt, Tarife, Münzen, Boot, Mischung',
   'diagramme': 'Strichliste, Säulendiagramm, Anteile ablesen',
   'haeufigkeiten': 'absolute und relative Häufigkeit, Gegenereignis, Schätzen',
   'kombinatorik': 'mit/ohne Zurücklegen, geordnet/ungeordnet',

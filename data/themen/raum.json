@@ -72,9 +72,24 @@
       "inhalte": "Thales, Peripherie- und Zentriwinkel, Tangenten, Umfang und Fläche",
       "module": [
         {
-          "titel": "Kreis",
+          "titel": "Umfang und Fläche",
           "art": "trainer",
           "id": "kreis"
+        },
+        {
+          "titel": "Kreisbogen und Kreisausschnitt",
+          "art": "trainer",
+          "id": "kreisteile"
+        },
+        {
+          "titel": "Thales und Umfangswinkel",
+          "art": "trainer",
+          "id": "kreiswinkel"
+        },
+        {
+          "titel": "Tangenten am Kreis",
+          "art": "trainer",
+          "id": "kreistangenten"
         }
       ]
     },
@@ -158,6 +173,16 @@
           "titel": "Vektorrechnung",
           "art": "trainer",
           "id": "vektoren"
+        },
+        {
+          "titel": "Lineare Abhängigkeit",
+          "art": "trainer",
+          "id": "linabh"
+        },
+        {
+          "titel": "Vektorprodukt",
+          "art": "trainer",
+          "id": "vektorprodukt"
         },
         {
           "titel": "Textaufgaben",

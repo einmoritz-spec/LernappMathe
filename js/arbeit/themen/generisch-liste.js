@@ -5,6 +5,10 @@ export const GENERISCH = {
     "teilbarkeit",
     "ggtkgv"
   ],
+  "gleichungssysteme-zwei-variablen": [
+    "lgs2",
+    "text-lgs2"
+  ],
   "einfache-gleichungen": [
     "umkehraufgabe"
   ],
@@ -51,7 +55,10 @@ export const GENERISCH = {
     "vierecke"
   ],
   "kreise": [
-    "kreis"
+    "kreis",
+    "kreisteile",
+    "kreiswinkel",
+    "kreistangenten"
   ],
   "koerper": [
     "koerper",
@@ -100,6 +107,8 @@ export const GENERISCH = {
     "text-funktionsklassen"
   ],
   "grenzwerte-und-aenderungsraten": [
+    "grenzwerte",
+    "stetigkeit",
     "aenderungsraten"
   ],
   "differentialrechnung": [

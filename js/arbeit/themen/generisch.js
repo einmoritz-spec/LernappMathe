@@ -46,7 +46,7 @@ const EXTRA = {
 const TEIL_THEMA = {
   prozentrechnung: 'prozent', koerper: 'koerper', trigonometrie: 'trigonometrie', 'daten-darstellen': 'kenngroessen',
   'mehrstufige-zufallsversuche': 'baumdiagramm', zufallsgroessen: 'erwartungswert', binomialverteilung: 'binomial',
-  'normalverteilung-und-intervalle': 'normalverteilung', 'gleichungen-und-ungleichungen': 'gleichungen', 'arbeiten-mit-variablen': 'binomisch',
+  'normalverteilung-und-intervalle': 'normalverteilung', kreise: 'kreis', 'grenzwerte-und-aenderungsraten': 'aenderungsraten', 'gleichungen-und-ungleichungen': 'gleichungen', 'arbeiten-mit-variablen': 'binomisch',
 };
 const TEIL = {
   'natuerliche-zahlen': { fehler: 'rechenregeln', begruenden: 'teilbarkeit', zuordnen: 'ggtkgv' },

@@ -12,7 +12,7 @@ export const THEMEN = {
 };
 export const hatArbeit = (themaId) => !!THEMEN[themaId];
 // Unterthemen = Übungs-Trainer eines Themas
-const UNTER = { ...GENERISCH, 'lineare-gleichungssysteme': ['lgs', 'text-lgs'], vektoren: ['vektoren', 'text-vektoren'] };
+const UNTER = { ...GENERISCH, 'lineare-gleichungssysteme': ['lgs', 'text-lgs'], vektoren: ['vektoren', 'linabh', 'vektorprodukt', 'text-vektoren'] };
 export const unterthemen = (themaId) => UNTER[themaId] || [];
 // passt ein Baustein (oder eine Kurzaufgabe) zur Unterthemen-Auswahl? Ohne Auswahl passt alles;
 // Bausteine ohne Zuordnung (gemischte Aufgaben) gibt es nur ohne Einschränkung

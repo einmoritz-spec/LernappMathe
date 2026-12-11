@@ -177,7 +177,7 @@ function substitution(A, baeume, fremd, opt, art, eingabe) {
     const def = l.t === 'v' && l.n === s && echteVariablen(r).length && echteVariablen(r).every((x) => x === v) ? r : r.t === 'v' && r.n === s && echteVariablen(l).length && echteVariablen(l).every((x) => x === v) ? l : null;
     if (def) return { ok: true, fertig: false, subst: { n: s, defText: eingabe.split('=')[def === r ? 1 : 0].trim(), letzte: null }, meldung: `Substitution festgelegt. Schreibe jetzt die ganze Gleichung mit \\(${s}\\) statt \\(${tex(def)}\\) auf.` };
   }
-  if (!sub || sub.n !== s) return { ok: false, meldung: `Lege zuerst fest, was \\(${s}\\) sein soll, z. B. \\(${s} = ${v}^2\\).` };
+  if (!sub || sub.n !== s) return { ok: false, meldung: `Substitution: Lege zuerst fest, was \\(${s}\\) sein soll, z. B. \\(${s} = ${v}^2\\).` };
   if (baeume.some((b) => !nurVar(b, s))) return { ok: false, meldung: `Schreibe die Gleichung nur mit \\(${s}\\) – ohne \\(${v}\\).` };
   const g = (() => { try { return einlesen(sub.defText); } catch { return null; } })();
   const grad = opt.winkel === 'grad';

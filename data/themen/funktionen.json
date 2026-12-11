@@ -141,6 +141,16 @@
       "inhalte": "Verhalten im Unendlichen, Stetigkeit, mittlere und lokale Änderungsrate",
       "module": [
         {
+          "titel": "Verhalten im Unendlichen",
+          "art": "trainer",
+          "id": "grenzwerte"
+        },
+        {
+          "titel": "Stetigkeit",
+          "art": "trainer",
+          "id": "stetigkeit"
+        },
+        {
           "titel": "Änderungsraten",
           "art": "trainer",
           "id": "aenderungsraten"

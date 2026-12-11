@@ -194,9 +194,15 @@ export const bausteine = [
   { id: 'vek:begruenden', typ: 'begruenden', afb: 3, min: 4, pt: 2, erzeuge: vekBegruenden },
   { id: 'vek:beispiel', typ: 'beispiel', afb: 3, min: 5, pt: 3, erzeuge: vekBeispiel },
   { id: 'vek:bewerten', typ: 'bewerten', afb: [3, 2], min: 4, pt: 3, erzeuge: vekBewerten },
+  { id: 'vek:linabh-leicht', typ: 'rechnen', afb: 1, min: 4, quelle: { trainer: 'linabh', stufe: 'leicht' }, trainer: 'linabh', teil: 'linabh' },
+  { id: 'vek:linabh-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'linabh', stufe: 'mittel' }, trainer: 'linabh', teil: 'linabh' },
+  { id: 'vek:linabh-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'linabh', stufe: 'schwer' }, trainer: 'linabh', teil: 'linabh' },
+  { id: 'vek:kreuz-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'vektorprodukt', stufe: 'leicht' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
+  { id: 'vek:kreuz-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'vektorprodukt', stufe: 'mittel' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
+  { id: 'vek:kreuz-schwer', typ: 'rechnen', afb: 3, min: 9, quelle: { trainer: 'vektorprodukt', stufe: 'schwer' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:lagerhalle', typ: 'text', afb: [1, 2, 2, 2, 3, 3], min: 22, pt: 14, erzeuge: lagerhalle },
 ];
 for (const b of bausteine) b.teil ??= ["vek:text-trainer", "vek:lagerhalle"].includes(b.id) ? 'text-vektoren' : 'vektoren';
 kurz.forEach((f) => { f.teil = 'vektoren'; });
-export const trainer = ['vektoren', 'text-vektoren'];
+export const trainer = ['vektoren', 'linabh', 'vektorprodukt', 'text-vektoren'];
 void add; void zt; void wurzel;

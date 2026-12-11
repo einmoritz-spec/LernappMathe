@@ -162,6 +162,28 @@
       ]
     },
     {
+      "id": "gleichungssysteme-zwei-variablen",
+      "jahrgang": "7-8",
+      "titel": "Gleichungssysteme mit zwei Variablen",
+      "inhalte": "Gleichsetzungs-, Einsetzungs- und Additionsverfahren, Lösbarkeit, Textaufgaben",
+      "module": [
+        {
+          "titel": "Lösungsverfahren",
+          "art": "trainer",
+          "id": "lgs2"
+        },
+        {
+          "titel": "Textaufgaben",
+          "art": "trainer",
+          "id": "text-lgs2"
+        },
+        {
+          "titel": "LGS-Rechner",
+          "art": "werkzeug"
+        }
+      ]
+    },
+    {
       "id": "arbeiten-mit-variablen",
       "jahrgang": "7-8",
       "titel": "Arbeiten mit Variablen",

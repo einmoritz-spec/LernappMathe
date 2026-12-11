@@ -101,6 +101,15 @@ export const TRAINER = {
   winkelbeziehungen: () => import('./trainer/winkelbeziehungen/index.js'),
   vierecke: () => import('./trainer/vierecke/index.js'),
   kenngroessen: () => import('./trainer/kenngroessen/index.js'),
+  'kreiswinkel': () => import('./trainer/kreiswinkel/index.js'),
+  'kreistangenten': () => import('./trainer/kreistangenten/index.js'),
+  'kreisteile': () => import('./trainer/kreisteile/index.js'),
+  'grenzwerte': () => import('./trainer/grenzwerte/index.js'),
+  'stetigkeit': () => import('./trainer/stetigkeit/index.js'),
+  'linabh': () => import('./trainer/linabh/index.js'),
+  'vektorprodukt': () => import('./trainer/vektorprodukt/index.js'),
+  'lgs2': () => import('./trainer/lgs2/index.js'),
+  'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
 
 const daten = {};

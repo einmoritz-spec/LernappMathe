@@ -92,7 +92,7 @@ function wertung(doc, t, streng = false) {
   return best;
 }
 
-export function sucheIndex({ themen, bereiche, jahrgaenge, werkzeuge, extra, istFertig }) {
+export function sucheIndex({ themen, bereiche, jahrgaenge, werkzeuge, extra, istFertig, kurz = {} }) {
   const docs = [];
   const add = (d) => docs.push({ ...d, w: Object.fromEntries(FELDER.map(([f]) => [f, woerter(d[f] || '')])) });
   const kl = (t) => `Klasse ${jahrgaenge.find((j) => j.id === t.jahrgang).titel}`;
@@ -101,7 +101,7 @@ export function sucheIndex({ themen, bereiche, jahrgaenge, werkzeuge, extra, ist
     const b = bereiche.find((x) => x.id === t.bereich);
     add({ art: 'thema', titel: t.titel, inhalte: t.inhalte, stich: `${b.titel} ${t.module.map((m) => m.titel).join(' ')}`, href: `#/t/${t.id}`, unter: `${kl(t)} · ${b.kurz}`, farbe: b.farbe, jg: t.jahrgang });
     for (const m of t.module) {
-      if (istFertig(m)) add({ art: 'uebung', titel: m.titel, thema: t.titel, inhalte: '', stich: b.titel, href: `#/ueben/${m.id}`, unter: `${t.titel} · ${kl(t)}`, farbe: b.farbe, jg: t.jahrgang });
+      if (istFertig(m)) add({ art: 'uebung', titel: m.titel, thema: t.titel, inhalte: kurz[m.id] || '', stich: b.titel, href: `#/ueben/${m.id}`, unter: `${t.titel} · ${kl(t)}`, farbe: b.farbe, jg: t.jahrgang });
       else if (werkzeuge[m.titel] && !wzGesehen.has(werkzeuge[m.titel].href)) {
         const wz = werkzeuge[m.titel]; wzGesehen.add(wz.href);
         add({ art: 'werkzeug', titel: wz.text, thema: m.titel, inhalte: '', stich: `rechner werkzeug ${t.titel}`, href: wz.href, icon: wz.icon, unter: 'Werkzeug' });
