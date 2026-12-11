@@ -18,6 +18,14 @@ const EXTRA = {
   'koerper': () => import('./extra/koerper.js'),
   'integralrechnung': () => import('./extra/integralrechnung.js'),
   'aehnlichkeit': () => import('./extra/aehnlichkeit.js'),
+  'rationale-zahlen-und-wurzeln': () => import('./extra/rationale-zahlen-und-wurzeln.js'),
+  'arbeiten-mit-variablen': () => import('./extra/arbeiten-mit-variablen.js'),
+  'winkelbeziehungen': () => import('./extra/winkelbeziehungen.js'),
+  'dreiecke-und-vierecke': () => import('./extra/dreiecke-und-vierecke.js'),
+  'proportionalitaet': () => import('./extra/proportionalitaet.js'),
+  'funktionsklassen': () => import('./extra/funktionsklassen.js'),
+  'binomialverteilung': () => import('./extra/binomialverteilung.js'),
+  'daten-darstellen': () => import('./extra/daten-darstellen.js'),
 };
 
 export const hatGenerisch = (id) => !!GENERISCH[id];

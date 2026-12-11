@@ -275,4 +275,5 @@ Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druc
 - Eigene Typen (Wahr/Falsch, Fehler, Begründen, Zuordnen) zusätzlich für Prozentrechnung, quadratische Gleichungen und Funktionen, Pythagoras, lineare Funktionen (`themen/extra/<thema>.js`, in `generisch.js` eingetragen).
 - Eigene Typen (Wahr/Falsch, Fehler finden, Begründen, Zuordnen) zusätzlich für Gleichungen/Ungleichungen, Brüche, Trigonometrie, Wahrscheinlichkeit, Differentialrechnung.
 Außerdem (Fabrik `extra/_fabrik.js`): Potenzen/Logarithmen, Kreise, Körper, Integralrechnung, Ähnlichkeit.
+Ebenso: Rationale Zahlen/Wurzeln, Variablen, Winkel, Dreiecke/Vierecke, Proportionalität, Funktionsklassen, Binomialverteilung, Daten darstellen.
 Offen: eigene Typen für die übrigen Themen (gleiche Vorlage), 3D-Bilder im Druck.
