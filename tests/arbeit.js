@@ -74,6 +74,7 @@ for (const t of Object.keys(THEMEN).filter((x) => !ids.includes(x))) {
     let e;
     try { e = await materialisiere(bst.id, sd * 733); } catch (err) { pruef(false, `${bst.id}: ${err.message}`); continue; }
     generisch++;
+    if (bst.pt) pruef(e.pt === bst.pt, `Punkte ${bst.id}: ${e.pt} ≠ ${bst.pt}`);
     pruef(e.pt > 0 && Number.isFinite(e.pt), `Punkte ${bst.id}`);
     pruef(!schlecht(`${e.text}${JSON.stringify(e.tex)}${e.teile.map((x) => x.step.frage + x.step.loesung).join()}`), `Text ${bst.id} #${sd}`);
     const ant = {}; let alle = true;

@@ -272,4 +272,5 @@ Jede Phase: Tests (`node tests/alle.js`), Screenshots Desktop + Handy (auch Druc
 - Phase 2 umgesetzt: Typen Wahr/Falsch, Zuordnen, Fehler finden, Begründen, Beispiel angeben, Bewerten für beide Pilotthemen (Reihen-Eingabe, eigene Prüfung bei Beispielaufgaben, Teilpunkte bei Reihen).
 - Phase 3 umgesetzt: Druckansicht (Aufgabenblatt und Lösungsblatt, DIN A4 hoch, Name/Datum/Punkte) unter `#/arbeit/<code>/druck`; Auswertung mit Profil nach Aufgabentyp und Thema.
 - Phase 4 (Anfang): alle 35 weiteren Themen mit Trainern haben Klassenarbeiten, automatisch aus den Trainern (`js/arbeit/themen/generisch.js`; Rechnen/Komplex/Text je Stufe, Kurzaufgaben aus Ein-Schritt-Aufgaben, Grafiken auch im Druck). Eigene Aufgabentypen bisher nur LGS und Vektoren.
-- Offen: eigene Typen (Wahr/Falsch, Fehler, Begründen …) für weitere Themen über `themen/extra/<thema>.js`.
+- Eigene Typen (Wahr/Falsch, Fehler, Begründen, Zuordnen) zusätzlich für Prozentrechnung, quadratische Gleichungen und Funktionen, Pythagoras, lineare Funktionen (`themen/extra/<thema>.js`, in `generisch.js` eingetragen).
+- Offen: eigene Typen für die übrigen Themen (gleiche Vorlage), 3D-Bilder im Druck.

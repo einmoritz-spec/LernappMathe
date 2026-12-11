@@ -3,6 +3,13 @@
 import { TRAINER } from '../../daten.js';
 import { GENERISCH } from './generisch-liste.js';
 
+const EXTRA = {
+  prozentrechnung: () => import('./extra/prozentrechnung.js'),
+  'quadratische-gleichungen-und-funktionen': () => import('./extra/quadratische-gleichungen-und-funktionen.js'),
+  'satzgruppe-des-pythagoras': () => import('./extra/satzgruppe-des-pythagoras.js'),
+  'lineare-funktionen': () => import('./extra/lineare-funktionen.js'),
+};
+
 export const hatGenerisch = (id) => !!GENERISCH[id];
 
 const einTex = (t) => (t ? `\\(${[].concat(t).join(',\\quad ')}\\)` : '');
@@ -39,5 +46,6 @@ export async function generischesThema(id) {
     });
     if (!text) kurz.push(mini(mod));
   }
+  if (EXTRA[id]) { const x = await EXTRA[id](); bausteine.push(...x.bausteine); kurz.push(...(x.kurz || [])); }
   return { bausteine, kurz, trainer };
 }
