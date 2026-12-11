@@ -37,16 +37,19 @@ export const GENERISCH = {
     "wurzeln"
   ],
   "gleichungen-und-ungleichungen": [
+    "ungleichungen",
     "gleichungen",
     "formeln",
     "text-gleichungen"
   ],
   "arbeiten-mit-variablen": [
+    "pascal",
     "terme",
     "binomisch",
     "bruchterme"
   ],
   "potenzen-und-logarithmen": [
+    "expneg",
     "wurzelgleichungen",
     "wurzelterme",
     "potenzen",
@@ -61,6 +64,7 @@ export const GENERISCH = {
     "winkelbeziehungen"
   ],
   "dreiecke-und-vierecke": [
+    "dreieckspunkte",
     "dreieckskonstruktion",
     "vierecke"
   ],
@@ -108,6 +112,7 @@ export const GENERISCH = {
     "dreisatz"
   ],
   "lineare-funktionen": [
+    "geradenlage",
     "steigung",
     "geradengleichung",
     "schnittpunkt",

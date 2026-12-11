@@ -46,6 +46,11 @@
           "id": "text-lineare-funktionen"
         },
         {
+          "titel": "Punkt und Gerade",
+          "art": "trainer",
+          "id": "geradenlage"
+        },
+        {
           "titel": "Grafik",
           "art": "werkzeug"
         }

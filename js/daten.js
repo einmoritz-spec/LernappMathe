@@ -143,6 +143,11 @@ export const TRAINER = {
   determinante: () => import('./trainer/determinante/index.js'),
   strecketeilen: () => import('./trainer/strecketeilen/index.js'),
   montecarlo: () => import('./trainer/montecarlo/index.js'),
+  ungleichungen: () => import('./trainer/ungleichungen/index.js'),
+  dreieckspunkte: () => import('./trainer/dreieckspunkte/index.js'),
+  expneg: () => import('./trainer/expneg/index.js'),
+  pascal: () => import('./trainer/pascal/index.js'),
+  geradenlage: () => import('./trainer/geradenlage/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

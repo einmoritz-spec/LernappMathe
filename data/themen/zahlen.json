@@ -186,6 +186,11 @@
           "id": "text-gleichungen"
         },
         {
+          "titel": "Ungleichungen",
+          "art": "trainer",
+          "id": "ungleichungen"
+        },
+        {
           "titel": "Löser",
           "art": "werkzeug"
         }
@@ -240,6 +245,11 @@
           "id": "fehlersuche"
         },
         {
+          "titel": "Pascalsches Dreieck",
+          "art": "trainer",
+          "id": "pascal"
+        },
+        {
           "titel": "Löser",
           "art": "werkzeug"
         }
@@ -275,6 +285,11 @@
           "titel": "Wurzelgleichungen",
           "art": "trainer",
           "id": "wurzelgleichungen"
+        },
+        {
+          "titel": "Zehnerpotenzen",
+          "art": "trainer",
+          "id": "expneg"
         }
       ]
     },
