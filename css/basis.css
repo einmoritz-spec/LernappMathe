@@ -254,3 +254,18 @@ h1, h2 { letter-spacing: -.02em; }
 
 /* Platz für die Symbolleiste, damit nichts dahinter verschwindet */
 body:has(.symbolleiste.an) { padding-bottom: 72px; }
+
+/* Suche: gruppierte Treffer */
+.such-h { margin: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+.suche-ergebnis a.such-t { flex-direction: row; align-items: center; gap: 12px; border-left: 0; padding: 8px 12px; }
+.suche-ergebnis a.gewaehlt { background: var(--hell); }
+.such-ic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--farbe) 12%, #fff); color: var(--farbe); }
+.such-ic .ic { width: 16px; height: 16px; }
+.such-punkt::after { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--farbe); }
+.such-text { display: flex; flex-direction: column; min-width: 0; }
+.such-text b { font-weight: 650; }
+.suche-ergebnis .leer { padding: 14px 12px; margin: 0; }
+.such-text b { color: var(--text); }
+.such-text { flex: 1; }
+.such-art { flex: none; font-style: normal; font-size: 11.5px; font-weight: 600; color: #94a3b8; }
+@media (max-width: 640px) { .such-art { display: none; } }

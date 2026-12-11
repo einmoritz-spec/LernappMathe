@@ -10,6 +10,7 @@ import { KURZ } from './trainer/kurz.js';
 import { taschenrechner } from './ui/taschenrechner.js';
 import { hatArbeit } from './arbeit/bausteine.js';
 import { merkeAufgabe, faellige, standDaten } from './lernstand.js';
+import { sucheIndex, finde } from './suche.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -708,13 +709,38 @@ function sucheOeffnen() {
   e.value = ''; sucheZeigen('');
   setTimeout(() => e.focus(), 0);
 }
+const SUCHE_EXTRA = [
+  { titel: 'Gleichungen & Terme', stich: 'loeser gleichung gleichungen term terme loesen umformen vereinfachen faktorisieren ausklammern pq formel umstellen bruchterm', href: '#/werkzeug/loeser', icon: 'loeser' },
+  { titel: 'Grafik', stich: 'funktionsplotter plotter graph funktion zeichnen koordinatensystem', href: '#/werkzeug/grafik', icon: 'grafik' },
+  { titel: '3D', stich: 'raum vektoren ebenen geraden koerper dreidimensional', href: '#/werkzeug/3d', icon: 'raum3d' },
+  { titel: 'Grafisches Ableiten', stich: 'ableiten ableitung steigung tangente', href: '#/werkzeug/ableiten', icon: 'tangent' },
+  { titel: 'Klassenarbeit', stich: 'klassenarbeit uebungsarbeit test pruefung klausur', href: '#/arbeit', icon: 'liste' },
+  { titel: 'Lernstand', stich: 'fortschritt wiederholung wiederholen schwaechen', href: '#/lernstand', icon: 'flagge' },
+  { titel: 'Verlauf', stich: 'verlauf gerechnet zuletzt', href: '#/verlauf', icon: 'verlauf' },
+  { titel: 'Taschenrechner', stich: 'rechner taschenrechner rechnen', href: '#rechner', icon: 'rechner', aktion: 'rechner' },
+];
+let sucheDocs = null;
 function sucheZeigen(q) {
-  const n = q.trim().toLowerCase();
-  const treffer = alleThemen().filter((t) => !n || (t.titel + ' ' + t.inhalte + ' ' + t.module.map((m) => m.titel).join(' ')).toLowerCase().includes(n)).slice(0, 12);
-  $('#sucheErgebnis').innerHTML = treffer.map((t) => {
-    const b = BEREICHE.find((x) => x.id === t.bereich);
-    return `<a href="#/t/${t.id}" style="--farbe:${b.farbe}"><b>${t.titel}</b><span>Klasse ${JAHRGAENGE.find((j) => j.id === t.jahrgang).titel} · ${b.kurz}</span></a>`;
-  }).join('') || '<p class="leer">Nichts gefunden.</p>';
+  sucheDocs ||= sucheIndex({ themen: alleThemen(), bereiche: BEREICHE, jahrgaenge: JAHRGAENGE, werkzeuge: WERKZEUGE, extra: SUCHE_EXTRA, istFertig });
+  const jg = jahrgangVon(speicher.klasse);
+  let liste = q.trim() ? finde(sucheDocs, q, jg) : sucheDocs.filter((d) => d.art === 'thema' && d.jg === jg);
+  liste = liste.slice(0, 14);
+  const ART_NAME = { uebung: 'Übung', thema: 'Thema', werkzeug: 'Werkzeug', bereich: 'Bereich' };
+  const zeile = (d) => `<a href="${d.href}"${d.aktion ? ` data-aktion="${d.aktion}"` : ''} class="such-t ${d.art}" style="--farbe:${d.farbe || '#475569'}">${d.art === 'werkzeug' ? `<span class="such-ic">${icon(d.icon || 'rechner')}</span>` : d.art === 'uebung' ? `<span class="such-ic">${icon('trainer')}</span>` : '<span class="such-ic such-punkt"></span>'}<span class="such-text"><b>${d.titel}</b><span>${d.unter}</span></span><em class="such-art">${ART_NAME[d.art]}</em></a>`;
+  $('#sucheErgebnis').innerHTML = (q.trim() ? '' : `<h3 class="such-h">Klasse ${speicher.klasse}</h3>`) + liste.map(zeile).join('')
+    || `<p class="leer">Nichts gefunden zu „${q.replace(/</g, '&lt;')}“.</p>`;
+  sucheAuswahl(0);
+}
+function sucheAuswahl(i) {
+  const as = [...$('#sucheErgebnis').querySelectorAll('a')];
+  as.forEach((a, k) => a.classList.toggle('gewaehlt', k === i));
+  as[i]?.scrollIntoView({ block: 'nearest' });
+  sucheAuswahl.i = as.length ? Math.max(0, Math.min(i, as.length - 1)) : -1;
+}
+function sucheOeffne(a) {
+  $('#suche').hidden = true;
+  if (a.dataset.aktion === 'rechner') { $('#knopfRechner').click(); return; }
+  location.hash = a.getAttribute('href');
 }
 
 // ---------- Klasse ----------
@@ -784,9 +810,14 @@ async function init() {
   });
   $('#sucheEingabe').addEventListener('input', (e) => sucheZeigen(e.target.value));
   $('#sucheEingabe').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { const a = $('#sucheErgebnis a'); if (a) { location.hash = a.getAttribute('href'); $('#suche').hidden = true; } }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sucheAuswahl((sucheAuswahl.i ?? 0) + (e.key === 'ArrowDown' ? 1 : -1)); return; }
+    if (e.key === 'Enter') { const a = $('#sucheErgebnis').querySelectorAll('a')[sucheAuswahl.i ?? 0]; if (a) sucheOeffne(a); }
   });
-  $('#suche').addEventListener('click', (e) => { if (e.target.id === 'suche' || e.target.closest('a')) $('#suche').hidden = true; });
+  $('#suche').addEventListener('click', (e) => {
+    const a = e.target.closest('#sucheErgebnis a');
+    if (a) { e.preventDefault(); sucheOeffne(a); return; }
+    if (e.target.id === 'suche') $('#suche').hidden = true;
+  });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#klasseWahl, #knopfKlasse')) $('#klasseWahl').hidden = true; });
 
   document.addEventListener('keydown', (e) => {
