@@ -8,6 +8,11 @@ const EXTRA = {
   'quadratische-gleichungen-und-funktionen': () => import('./extra/quadratische-gleichungen-und-funktionen.js'),
   'satzgruppe-des-pythagoras': () => import('./extra/satzgruppe-des-pythagoras.js'),
   'lineare-funktionen': () => import('./extra/lineare-funktionen.js'),
+  'gleichungen-und-ungleichungen': () => import('./extra/gleichungen-und-ungleichungen.js'),
+  brueche: () => import('./extra/brueche.js'),
+  trigonometrie: () => import('./extra/trigonometrie.js'),
+  wahrscheinlichkeit: () => import('./extra/wahrscheinlichkeit.js'),
+  differentialrechnung: () => import('./extra/differentialrechnung.js'),
 };
 
 export const hatGenerisch = (id) => !!GENERISCH[id];
