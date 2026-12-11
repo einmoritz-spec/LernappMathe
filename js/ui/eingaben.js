@@ -15,7 +15,7 @@ export function baueEingabe(s, ein, li) {
   if (e.art === 'felder') {
     const zeile = document.createElement('div');
     zeile.className = 'felder' + (e.kompakt ? ' kompakt' : '');
-    e.felder.forEach((f) => zeile.append(feld(f)));
+    e.felder.forEach((f) => zeile.append(feld({ ...f, formel: true })));
     ein.append(zeile);
     return () => {
       const w = {};
@@ -41,7 +41,7 @@ export function baueEingabe(s, ein, li) {
     const neu = () => {
       const n = felder.children.length;
       if (n >= 9) return;
-      felder.append(feld({ name: `l${n}`, label: `${v}_{${n + 1}} =` }));
+      felder.append(feld({ name: `l${n}`, label: `${v}_{${n + 1}} =`, formel: true }));
     };
     neu(); neu();
     box.addEventListener('click', (ev) => {
@@ -75,9 +75,9 @@ export function baueEingabe(s, ein, li) {
       const z = document.createElement('div');
       z.className = 'punkt-zeile';
       z.innerHTML = `<span class="feld-label">${formel(`${name}_{${n + 1}}\\left(\\right.`)}</span>`;
-      z.append(feld({ name: `x${n}`, platzhalter: 'x', vorschau: false }));
+      z.append(feld({ name: `x${n}`, platzhalter: 'x', vorschau: false, formel: true }));
       z.insertAdjacentHTML('beforeend', `<span class="feld-label">${formel('\\mid')}</span>`);
-      z.append(feld({ name: `y${n}`, platzhalter: 'y', vorschau: false }));
+      z.append(feld({ name: `y${n}`, platzhalter: 'y', vorschau: false, formel: true }));
       z.insertAdjacentHTML('beforeend', `<span class="feld-label">${formel('\\left.\\right)')}</span>`);
       felder.append(z);
     };

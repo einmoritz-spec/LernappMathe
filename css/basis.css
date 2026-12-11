@@ -45,7 +45,7 @@ h1, h2 { letter-spacing: -.02em; }
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
   transition: background .2s, transform .25s;
 }
-.kopf.versteckt { transform: translateY(-100%); }
+.kopf.versteckt { display: none; }
 .kopf.durchsichtig { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; position: absolute; left: 0; right: 0; }
 .kopf-zeile {
   height: var(--kopf);
@@ -269,3 +269,20 @@ body:has(.symbolleiste.an) { padding-bottom: 72px; }
 .such-text { flex: 1; }
 .such-art { flex: none; font-style: normal; font-size: 11.5px; font-weight: 600; color: #94a3b8; }
 @media (max-width: 640px) { .such-art { display: none; } }
+
+/* Formelfeld: Eingabe erscheint direkt als Formel (Bruch, Wurzel, Potenz) */
+.ff { position: relative; display: inline-flex; }
+.ff.formel:not(.roh) input { color: transparent; caret-color: transparent; }
+.ff.formel:not(.roh) input::selection { background: transparent; }
+.ff-anz { position: absolute; left: 13px; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; white-space: nowrap; font-size: 16px; color: var(--text); }
+.ff.roh .ff-anz { display: none; }
+.ff-anz .katex { font-size: 1.12em; }
+.ff .tr-cursor { display: inline-block; width: 0; border-left: 2px solid var(--blau); margin: 0 1px; animation: ff-blinken 1.05s steps(1) infinite; }
+.ff:not(.fokus) .tr-cursor { display: none; }
+@keyframes ff-blinken { 50% { opacity: 0; } }
+.felder.kompakt .ff-anz { left: 0; right: 0; justify-content: center; }
+.symbolleiste.schwebend { position: absolute; left: 0; right: auto; bottom: auto; padding: 5px; gap: 4px; border: 1px solid var(--linie); border-radius: 12px; background: #fff; box-shadow: var(--schatten-gross); }
+.symbolleiste.schwebend button { min-width: 34px; height: 32px; border-radius: 8px; background: var(--hell); box-shadow: none; font-size: 14px; }
+.symbolleiste.schwebend button:hover { background: #e2e8f0; }
+body:has(.symbolleiste.schwebend.an) { padding-bottom: 0; }
+.ff:not(.formel) { display: contents; }

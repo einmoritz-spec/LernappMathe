@@ -1,16 +1,18 @@
 // Eingabefelder für Terme und Zahlen: Vorschau als Formel, Symbolleiste fürs Tablet.
 
-import { einlesen, tex } from '../core/ausdruck.js';
-import { formel } from './formel.js';
+import { eingabeTex } from '../core/rechenwerk.js';
+
+// KaTeX mit erlaubtem Cursor-Marker
+const formel = (t) => { try { return window.katex.renderToString(t, { throwOnError: false, strict: false, trust: (c) => c.command === '\\htmlClass' }); } catch { return t; } };
 
 const SYMBOLE = [
   { z: '²', t: 'x^{2}', ein: '^2' },
   { z: '^', t: 'x^{n}', ein: '^' },
-  { z: '√', t: '\\sqrt{\\,}', ein: '√(' },
+  { z: '√', t: '\\sqrt{\\,}', ein: '√(|)' },
   { z: '/', t: '\\tfrac{a}{b}', ein: '/' },
   { z: 'π', t: '\\pi', ein: 'π' },
   { z: 'e', t: '\\mathrm{e}', ein: 'e' },
-  { z: 'ln', t: '\\ln', ein: 'ln(' },
+  { z: 'ln', t: '\\ln', ein: 'ln(|)' },
   { z: '(', t: '(', ein: '(' },
   { z: ')', t: ')', ein: ')' },
 ];
@@ -50,44 +52,89 @@ function klick(e) {
     if (!b || !aktiv) return;
     e.preventDefault();
     const { selectionStart: a, selectionEnd: z, value } = aktiv;
-    const ein = b.dataset.ein;
+    const roh = b.dataset.ein, k = roh.indexOf('|'), ein = roh.replace('|', '');
+    const ziel = a + (k < 0 ? ein.length : k);
     aktiv.value = value.slice(0, a) + ein + value.slice(z);
-    aktiv.setSelectionRange(a + ein.length, a + ein.length);
+    aktiv.setSelectionRange(ziel, ziel);
     aktiv.dispatchEvent(new Event('input', { bubbles: true }));
   }
 }
 
 // Symbolleiste an ein beliebiges Eingabefeld hängen (nur Touchgeräte)
 export function symbolleisteFuer(input, satz = SYMBOLE) {
-  if (!matchMedia('(pointer: coarse)').matches) return;
-  input.addEventListener('focus', () => { aktiv = input; symbolleiste(satz).classList.add('an'); });
+  if (!matchMedia('(pointer: coarse)').matches) {
+    // Desktop: kleine Leiste direkt unter dem Feld
+    input.addEventListener('focus', () => {
+      aktiv = input;
+      const l = symbolleiste(satz), r = input.getBoundingClientRect();
+      l.classList.add('an', 'schwebend');
+      const rechts = r.right + 10 + l.offsetWidth < innerWidth - 8;
+      l.style.left = `${rechts ? r.right + scrollX + 10 : Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - l.offsetWidth - 8))}px`;
+      l.style.top = `${rechts ? r.top + scrollY + (r.height - l.offsetHeight) / 2 : r.bottom + scrollY + 6}px`;
+    });
+    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input && aktiv !== document.activeElement) leiste?.classList.remove('an'); }, 60));
+    return;
+  }
+  input.addEventListener('focus', () => { aktiv = input; symbolleiste(satz).classList.add('an'); leiste.classList.remove('schwebend'); leiste.style.left = leiste.style.top = ''; });
   input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input && document.activeElement?.tagName !== 'INPUT') leiste?.classList.remove('an'); }, 60));
 }
 
-// Ein Feld: <label> = <input> [Vorschau]
-export function feld({ name, label = '', nach = '', platzhalter = '', breit = false, vorschau = true }) {
+// Formel aus der Eingabe (mit Cursor), auch für Gleichungen und Listen: „x = 3; x = -2“
+const CURSOR = '\\htmlClass{tr-cursor}{\\vphantom{X}}';
+const TRENNER = { '=': '=', ';': ';\;', '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge' };
+export function eingabeFormel(text, pos = null) {
+  const teile = text.split(/([=;<>≤≥])/);
+  let start = 0, out = '';
+  for (const t of teile) {
+    const ende = start + t.length;
+    if (TRENNER[t] && t.length === 1) out += ` ${TRENNER[t]} `;
+    else {
+      const p = pos != null && pos >= start && pos <= ende ? pos - start : null;
+      const lead = t.length - t.trimStart().length, inner = t.trim();
+      if (!inner) out += p != null ? CURSOR : '';
+      else {
+        const q = p == null ? null : Math.max(0, Math.min(inner.length, p - lead));
+        const x = eingabeTex(inner, q);
+        if (x == null) return null;
+        out += x;
+      }
+    }
+    start = ende;
+  }
+  return out;
+}
+
+// Ein Feld: <label> = <input> [Vorschau]. Mit Vorschau wird die Eingabe direkt als Formel im Feld gezeigt.
+export function feld({ name, label = '', nach = '', platzhalter = '', breit = false, vorschau = true, formel: alsFormel }) {
+  const fm = alsFormel ?? vorschau;
   const el = document.createElement('label');
   el.className = 'feld' + (breit ? ' breit' : '');
   el.innerHTML = `${label ? `<span class="feld-label">${formel(label)}</span>` : ''}
-    <input type="text" name="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${platzhalter}">
-    ${nach ? `<span class="feld-label">${formel(nach)}</span>` : ''}
-    ${vorschau ? '<span class="feld-vorschau"></span>' : ''}`;
+    <span class="ff${fm ? ' formel' : ''}"><input type="text" name="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${platzhalter}">${fm ? '<span class="ff-anz" aria-hidden="true"></span>' : ''}</span>
+    ${nach ? `<span class="feld-label">${formel(nach)}</span>` : ''}`;
   const input = el.querySelector('input');
-  const vs = el.querySelector('.feld-vorschau');
-  input.addEventListener('input', () => {
-    el.classList.remove('falsch', 'richtig');
-    if (!vs) return;
-    const v = input.value.trim();
-    if (!v) { vs.innerHTML = ''; return; }
-    try {
-      const t = tex(einlesen(v));
-      // nur zeigen, wenn die Vorschau mehr verrät als die Eingabe selbst
-      vs.innerHTML = /[\\^{}]/.test(t) || /[\/√]/.test(v) ? formel(t) : '';
-      vs.classList.remove('fehler');
-    } catch {
-      vs.innerHTML = '';
-    }
-  });
+  const box = el.querySelector('.ff'), anz = el.querySelector('.ff-anz');
+  input.addEventListener('input', () => el.classList.remove('falsch', 'richtig'));
+  if (anz) {
+    let basisBreite = 0;
+    const zeichne = () => {
+      const v = input.value, fokus = document.activeElement === input;
+      const auswahl = input.selectionStart !== input.selectionEnd;
+      const t = v.trim() && !auswahl ? eingabeFormel(v, fokus ? input.selectionStart : null) : null;
+      box.classList.toggle('roh', !t);
+      box.classList.toggle('fokus', fokus);
+      anz.innerHTML = t ? formel(t) : '';
+      // Feld wächst mit der Formel
+      if (!basisBreite) basisBreite = input.offsetWidth;
+      if (basisBreite) input.style.width = t ? `${Math.max(basisBreite, anz.scrollWidth + 26)}px` : '';
+      const kh = t ? Math.max(0, ...[...anz.querySelectorAll('.katex-html > span')].map((x) => x.getBoundingClientRect().height)) : 0;
+      input.style.height = kh > 28 ? `${Math.ceil(kh) + 18}px` : '';
+    };
+    const nativ = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(input, 'value', { get() { return nativ.get.call(this); }, set(w) { nativ.set.call(this, w); requestAnimationFrame(zeichne); }, configurable: true });
+    ['input', 'focus', 'blur', 'keyup', 'click', 'select'].forEach((ev) => input.addEventListener(ev, zeichne));
+    document.addEventListener('selectionchange', () => { if (document.activeElement === input) zeichne(); });
+  }
   symbolleisteFuer(input);
   return el;
 }

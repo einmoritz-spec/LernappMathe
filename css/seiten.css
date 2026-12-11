@@ -773,7 +773,7 @@ a.ls-modul:hover { background: #f1f5f9; }
 
 /* ---------- Startseite „Heute dran“ (Pastell) ---------- */
 body[data-seite="start"] { background: linear-gradient(160deg, #eef2ff 0%, #fdf2f8 38%, #fff7ed 70%, #ecfdf5 100%); }
-body[data-seite="start"] .start-inhalt { max-width: 1120px; padding-top: calc(var(--kopf, 60px) + 34px); }
+body[data-seite="start"] .start-inhalt { max-width: 1120px; padding-top: calc(var(--kh, 60px) + 34px); }
 .heute-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .heute-kopf p { margin: 0; font-size: 14px; font-weight: 600; color: #64748b; }
 .heute-kopf h1 { margin: 2px 0 0; font-size: clamp(30px, 5vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }

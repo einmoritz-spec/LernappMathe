@@ -758,7 +758,8 @@ function klasseWahl() {
 async function init() {
   hydrateIcons();
   // tatsächliche Höhe der Kopfzeile für klebende Elemente
-  new ResizeObserver(() => document.documentElement.style.setProperty('--kh', `${$('#kopf').offsetHeight}px`)).observe($('#kopf'));
+  const khSetzen = () => document.documentElement.style.setProperty('--kh', `${$('#kopf').offsetHeight}px`);
+  new ResizeObserver(khSetzen).observe($('#kopf'));
   window.addEventListener('resize', reiterPruefen);
   if (document.fonts) document.fonts.ready.then(reiterPruefen);
   await laden();
@@ -835,7 +836,7 @@ async function init() {
     if (e.key === 'f') { e.preventDefault(); sucheOeffnen(); return; }
     if (e.key === 'c') { e.preventDefault(); if (document.body.dataset.rechnerSperre) { flash('Hier ohne Taschenrechner'); return; } rechner.umschalten(); return; }
     if (e.key === 'v') { location.hash = '#/verlauf'; return; }
-    if (e.key === 'h') { $('#kopf').classList.toggle('versteckt'); return; }
+    if (e.key === 'h') { $('#kopf').classList.toggle('versteckt'); khSetzen(); window.dispatchEvent(new Event('resize')); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && r.bereich) {
       const d = e.key === 'ArrowRight' ? 1 : -1;
       if (e.ctrlKey || e.metaKey) {
