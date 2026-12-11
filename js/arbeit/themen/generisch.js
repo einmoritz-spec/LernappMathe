@@ -26,6 +26,19 @@ const EXTRA = {
   'funktionsklassen': () => import('./extra/funktionsklassen.js'),
   'binomialverteilung': () => import('./extra/binomialverteilung.js'),
   'daten-darstellen': () => import('./extra/daten-darstellen.js'),
+  'natuerliche-zahlen': () => import('./extra/natuerliche-zahlen.js'),
+  'einfache-gleichungen': () => import('./extra/einfache-gleichungen.js'),
+  'groessen': () => import('./extra/groessen.js'),
+  'dezimalbrueche': () => import('./extra/dezimalbrueche.js'),
+  'umfang-flaeche-volumen': () => import('./extra/umfang-flaeche-volumen.js'),
+  'geraden-und-ebenen': () => import('./extra/geraden-und-ebenen.js'),
+  'kreise-in-koordinaten': () => import('./extra/kreise-in-koordinaten.js'),
+  'grenzwerte-und-aenderungsraten': () => import('./extra/grenzwerte-und-aenderungsraten.js'),
+  'mehrstufige-zufallsversuche': () => import('./extra/mehrstufige-zufallsversuche.js'),
+  'haeufigkeitsverteilungen': () => import('./extra/haeufigkeitsverteilungen.js'),
+  'zufallsgroessen': () => import('./extra/zufallsgroessen.js'),
+  'bedingte-wahrscheinlichkeit': () => import('./extra/bedingte-wahrscheinlichkeit.js'),
+  'normalverteilung-und-intervalle': () => import('./extra/normalverteilung-und-intervalle.js'),
 };
 
 export const hatGenerisch = (id) => !!GENERISCH[id];

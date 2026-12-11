@@ -74,7 +74,7 @@
 .arb-aufgabe > header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .arb-aufgabe h2 { margin: 0; font-size: 17px; font-weight: 800; }
 .arb-text { margin: 0 0 6px; }
-.arb-raum { height: 300px; border-radius: 12px; overflow: hidden; border: 1px solid var(--linie); margin: 8px 0; }
+.arb-raum { position: relative; height: 300px; border-radius: 12px; overflow: hidden; border: 1px solid var(--linie); margin: 8px 0; }
 .arb-teile { display: grid; gap: 14px; margin-top: 10px; }
 .arb-teil { padding-top: 12px; border-top: 1px solid var(--linie); }
 .arb-teil:first-child { border-top: 0; padding-top: 0; }
