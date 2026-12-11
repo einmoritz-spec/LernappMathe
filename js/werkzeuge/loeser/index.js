@@ -172,7 +172,8 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const ein = q('#loEin'), vorschau = q('#loVorschau'), opt = q('#loOpt'), weg = q('#loWeg');
   const zweitW = q('#loZweitW'), zweit = q('#loZweit');
 
-  const segment = (id, liste, aktiv) => `<div class="segment" id="${id}">${liste.map(([k, t]) => `<button data-k="${k}" class="${k === aktiv ? 'aktiv' : ''}">${t}</button>`).join('')}</div>`;
+  const segment = (id, liste, aktiv, tips = {}) => `<div class="segment" id="${id}">${liste.map(([k, t]) => `<button data-k="${k}" class="${k === aktiv ? 'aktiv' : ''}"${tips[k] ? ` data-tip="${tips[k]}"` : ''}>${t}</button>`).join('')}</div>`;
+  const MENGEN_TIP = { N: 'Natürliche Zahlen: 0, 1, 2, 3, …', Z: 'Ganze Zahlen: …, −2, −1, 0, 1, 2, …', Q: 'Rationale Zahlen: alle Brüche, z. B. ½, −0,75', R: 'Reelle Zahlen: alle Zahlen, auch √2 und π' };
 
   const rechne = () => {
     q('#loTiefe').querySelectorAll('button').forEach((b) => b.classList.toggle('aktiv', b.dataset.t === z.tiefe));
@@ -203,7 +204,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
         o += `<div class="lo-grund"><span>Winkel</span>${segment('loW', [['bogen', 'Bogenmaß'], ['grad', 'Gradmaß']], z.winkel)}</div>`;
         if (!a.ungleichung) o += `<div class="lo-grund"><span>Lösungen</span>${segment('loB', [['intervall', z.winkel === 'grad' ? '0° bis 360°' : formel('[0;\\,2\\pi[')], ['alle', 'alle (mit k)']], z.bereich)}</div>`;
       }
-      if (!a.transzendent && (a.vars?.length || a.grad === null)) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund)}</div>`;
+      if (!a.transzendent && (a.vars?.length || a.grad === null)) o += `<div class="lo-grund"><span>Grundmenge</span>${segment('loG', Object.keys(GRUNDMENGEN).map((k) => [k, formel(GRUNDMENGEN[k])]), z.grund, MENGEN_TIP)}</div>`;
     }
     opt.innerHTML = o;
     const zw = a.art === 'term' && !a.bruch && (z.methodeT === 'division' || z.methodeT === 'horner');
