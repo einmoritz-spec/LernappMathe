@@ -113,6 +113,9 @@ export const TRAINER = {
   'parabelgerade': () => import('./trainer/parabelgerade/index.js'),
   'skalarprodukt': () => import('./trainer/skalarprodukt/index.js'),
   'einheitskreis': () => import('./trainer/einheitskreis/index.js'),
+  'formeln': () => import('./trainer/formeln/index.js'),
+  'kathetensatz': () => import('./trainer/kathetensatz/index.js'),
+  'streckung': () => import('./trainer/streckung/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

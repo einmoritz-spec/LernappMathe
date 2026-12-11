@@ -125,6 +125,11 @@
           "titel": "Strahlensätze",
           "art": "trainer",
           "id": "strahlensaetze"
+        },
+        {
+          "titel": "Zentrische Streckung",
+          "art": "trainer",
+          "id": "streckung"
         }
       ]
     },
@@ -138,6 +143,11 @@
           "titel": "Pythagoras",
           "art": "trainer",
           "id": "pythagoras"
+        },
+        {
+          "titel": "Kathetensatz und Höhensatz",
+          "art": "trainer",
+          "id": "kathetensatz"
         }
       ]
     },

@@ -2,7 +2,7 @@
 // jede Aufgabe mit den Sollwerten durchlaufen, Rückmeldungen und Texte prüfen
 import { mitSamen } from '../js/core/samen.js';
 
-const IDS = ['einheitskreis', 'scheitelform', 'parabelgerade', 'skalarprodukt', 'fehlersuche', 'kreiswinkel', 'kreistangenten', 'kreisteile', 'grenzwerte', 'stetigkeit', 'linabh', 'vektorprodukt', 'lgs2', 'text-lgs2'];
+const IDS = ['formeln', 'kathetensatz', 'streckung', 'einheitskreis', 'scheitelform', 'parabelgerade', 'skalarprodukt', 'fehlersuche', 'kreiswinkel', 'kreistangenten', 'kreisteile', 'grenzwerte', 'stetigkeit', 'linabh', 'vektorprodukt', 'lgs2', 'text-lgs2'];
 let fehler = 0, n = 0;
 const melde = (...x) => { fehler++; if (fehler < 15) console.log('✗', ...x); };
 const kaputt = (s) => /NaN|undefined|Infinity|\[object|e[+-]\d/.test(String(s ?? ''));
@@ -54,7 +54,7 @@ const { plane, baue } = await import('../js/arbeit/zusammenstellen.js');
 const { bewerte } = await import('../js/arbeit/bewertung.js');
 const { unterthemen } = await import('../js/arbeit/bausteine.js');
 const fmt = (v) => String(+(+v).toFixed(6)).replace('.', ',');
-const UNTER = { kreise: ['kreiswinkel', 'kreistangenten', 'kreisteile'], 'grenzwerte-und-aenderungsraten': ['grenzwerte', 'stetigkeit'], vektoren: ['linabh', 'vektorprodukt', 'skalarprodukt'], 'quadratische-gleichungen-und-funktionen': ['scheitelform', 'parabelgerade'], trigonometrie: ['einheitskreis'], 'gleichungssysteme-zwei-variablen': ['lgs2', 'text-lgs2'] };
+const UNTER = { kreise: ['kreiswinkel', 'kreistangenten', 'kreisteile'], 'grenzwerte-und-aenderungsraten': ['grenzwerte', 'stetigkeit'], vektoren: ['linabh', 'vektorprodukt', 'skalarprodukt'], 'quadratische-gleichungen-und-funktionen': ['scheitelform', 'parabelgerade'], trigonometrie: ['einheitskreis'], 'gleichungen-und-ungleichungen': ['formeln'], aehnlichkeit: ['streckung'], 'satzgruppe-des-pythagoras': ['kathetensatz'], 'gleichungssysteme-zwei-variablen': ['lgs2', 'text-lgs2'] };
 let nArbeit = 0;
 for (const [thema, ids] of Object.entries(UNTER)) for (const tid of ids) {
   if (!unterthemen(thema).includes(tid)) melde(thema, tid, 'fehlt als Unterthema');

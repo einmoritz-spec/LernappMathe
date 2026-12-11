@@ -33,6 +33,7 @@ export const GENERISCH = {
   ],
   "gleichungen-und-ungleichungen": [
     "gleichungen",
+    "formeln",
     "text-gleichungen"
   ],
   "arbeiten-mit-variablen": [
@@ -65,10 +66,12 @@ export const GENERISCH = {
     "text-koerper"
   ],
   "aehnlichkeit": [
-    "strahlensaetze"
+    "strahlensaetze",
+    "streckung"
   ],
   "satzgruppe-des-pythagoras": [
-    "pythagoras"
+    "pythagoras",
+    "kathetensatz"
   ],
   "trigonometrie": [
     "trigonometrie",

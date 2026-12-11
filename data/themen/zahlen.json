@@ -151,6 +151,11 @@
           "id": "gleichungen"
         },
         {
+          "titel": "Formeln umstellen",
+          "art": "trainer",
+          "id": "formeln"
+        },
+        {
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-gleichungen"
