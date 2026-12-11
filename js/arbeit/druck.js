@@ -27,7 +27,7 @@ const loesungText = (s) => {
 function blatt(b, loesung) {
   const seiten = b.aufgaben.map((a, i) => `<section class="dr-aufgabe dr-${a.typ}">
     <header><b>Aufgabe ${i + 1}</b><span>${TYPEN[a.typ] || ''}</span><em>${pText(a.pt)}</em></header>
-    <p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}${a.grafik ? `<div class="dr-bild" id="drg${i}" hidden></div>` : ''}${a.balken ? `<div class="dr-bild" id="drb${i}" hidden></div>` : ''}
+    <p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}${a.grafik ? `<div class="dr-bild" id="drg${i}" hidden></div>` : ''}${a.balken ? `<div class="dr-bild" id="drb${i}" hidden></div>` : ''}${a.raum ? `<div class="dr-bild" id="drr${i}"></div>` : ''}
     ${a.teile.map((t, j) => `<div class="dr-teil">
       <div class="dr-frage"><b>${a.teile.length > 1 ? (a.typ === 'kurz' ? `${j + 1}.` : `${BUCH[j]})`) : ''}</b><span>${mitFormeln(t.step.frage)}</span><em>${pText(t.p)}</em></div>
       ${loesung ? `<div class="dr-loesung">${loesungText(t.step)}</div>` : eingabeDruck(t.step)}
@@ -53,6 +53,7 @@ export function druckSeite(host, b, code) {
     b.aufgaben.forEach((a, i) => {
       if (a.grafik) zeigeGrafik(host.querySelector(`#drg${i}`), a.grafik);
       if (a.balken) zeigeBalken(host.querySelector(`#drb${i}`), a.balken);
+      if (a.raum) import('../ui/raum.js').then(({ Raum3D }) => { const h = host.querySelector(`#drr${i}`); if (h) new Raum3D(h).setze(a.raum.objekte, { bereich: a.raum.bereich }); }).catch(() => {});
     });
   };
   zeichne();

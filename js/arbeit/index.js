@@ -4,7 +4,7 @@ import { icon } from '../ui/icons.js';
 import { mitFormeln } from '../ui/formel.js';
 import { plane, zuCode, ausCode, baue, DAUER, NIVEAU, STANDARD } from './zusammenstellen.js';
 import { hatArbeit, katalog, TYPEN, istKurz, lieseKurzId, kurzId } from './bausteine.js';
-import { arbeitAnsicht, texZeilen } from './ansicht.js';
+import { arbeitAnsicht, texZeilen, zeigeGrafik, zeigeBalken } from './ansicht.js';
 import { auswertung } from './auswertung.js';
 import { druckSeite } from './druck.js';
 
@@ -111,7 +111,7 @@ function vorschau(host, b, code, ktx) {
           ${a.typ !== 'kurz' ? `<button data-akt="tausch" data-i="${i}" data-tip="Andere Aufgabe" aria-label="Andere Aufgabe">${icon('reset')}</button>
           <button data-akt="weg" data-i="${i}" data-tip="Entfernen" aria-label="Entfernen">${icon('close')}</button>` : ''}
         </span></header>
-      <div class="arb-vtext">${a.typ === 'kurz' ? `<ol>${a.teile.map((t) => `<li>${mitFormeln(t.step.frage)}</li>`).join('')}</ol>` : `<p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<ul class="arb-vteile">${a.teile.map((t) => `<li>${mitFormeln(t.step.frage)}<em>${t.p} P</em></li>`).join('')}</ul>`}</div>
+      <div class="arb-vtext">${a.grafik || a.balken || a.raum ? `<div class="arb-vbild" id="vb${i}"></div>` : ''}${a.typ === 'kurz' ? `<ol>${a.teile.map((t) => `<li>${mitFormeln(t.step.frage)}</li>`).join('')}</ol>` : `<p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<ul class="arb-vteile">${a.teile.map((t) => `<li>${mitFormeln(t.step.frage)}<em>${t.p} P</em></li>`).join('')}</ul>`}</div>
     </article>`).join('')}</div>
     <div class="arb-aktionen">
       <a class="knopf haupt gross" href="#/arbeit/${code}/start">${icon('play')}Starten</a>
@@ -120,6 +120,12 @@ function vorschau(host, b, code, ktx) {
       <button class="knopf" id="arbNeuAlles">${icon('reset')}Neu zusammenstellen</button>
     </div>
   </section>`;
+  b.aufgaben.forEach((a, i) => {
+    const h = host.querySelector(`#vb${i}`); if (!h) return;
+    if (a.grafik) zeigeGrafik(h, a.grafik);
+    else if (a.balken) zeigeBalken(h, a.balken);
+    else if (a.raum) import('../ui/raum.js').then(({ Raum3D }) => new Raum3D(h).setze(a.raum.objekte, { bereich: a.raum.bereich })).catch(() => {});
+  });
   host.querySelector('.arb-vliste').addEventListener('click', async (e) => {
     const bt = e.target.closest('[data-akt]'); if (!bt) return;
     const i = +bt.dataset.i, p = b.p.map((x) => [...x]);

@@ -192,3 +192,5 @@ body[data-rechner-sperre="1"] #knopfRechner { opacity: .4; }
 .dr-bild { height: 230px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 4px; position: relative; overflow: hidden; break-inside: avoid; }
 .dr-bild[hidden] { display: none; }
 .dr-bild .g-werkzeuge, .dr-bild button { display: none !important; }
+.arb-vbild { height: 220px; position: relative; overflow: hidden; border: 1px solid var(--linie); border-radius: 10px; margin: 6px 0 10px; }
+.arb-vbild .g-werkzeuge, .arb-vbild button { display: none !important; }
