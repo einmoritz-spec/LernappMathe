@@ -205,6 +205,11 @@
           "id": "bruchterme"
         },
         {
+          "titel": "Fehler finden und prüfen",
+          "art": "trainer",
+          "id": "fehlersuche"
+        },
+        {
           "titel": "Löser",
           "art": "werkzeug"
         }

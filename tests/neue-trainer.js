@@ -2,7 +2,7 @@
 // jede Aufgabe mit den Sollwerten durchlaufen, Rückmeldungen und Texte prüfen
 import { mitSamen } from '../js/core/samen.js';
 
-const IDS = ['kreiswinkel', 'kreistangenten', 'kreisteile', 'grenzwerte', 'stetigkeit', 'linabh', 'vektorprodukt', 'lgs2', 'text-lgs2'];
+const IDS = ['fehlersuche', 'kreiswinkel', 'kreistangenten', 'kreisteile', 'grenzwerte', 'stetigkeit', 'linabh', 'vektorprodukt', 'lgs2', 'text-lgs2'];
 let fehler = 0, n = 0;
 const melde = (...x) => { fehler++; if (fehler < 15) console.log('✗', ...x); };
 const kaputt = (s) => /NaN|undefined|Infinity|\[object|e[+-]\d/.test(String(s ?? ''));
@@ -11,6 +11,7 @@ function antwort(s) {
   const e = s.eingabe;
   if (e.art === 'auswahl') return s._soll;
   if (e.art === 'reihen') return s._soll;
+  if (s._term) return { t: s._term };
   if (e.art === 'felder') return Object.fromEntries(e.felder.map((f, i) => [f.name, String(+(+s._soll[i]).toFixed(4)).replace('.', ',')]));
   throw new Error(`Eingabe ${e.art}`);
 }
@@ -18,6 +19,7 @@ function falsch(s) {
   const e = s.eingabe;
   if (e.art === 'auswahl') return e.optionen.find((o) => o.id !== s._soll)?.id;
   if (e.art === 'reihen') return null;
+  if (s._term) return { t: `${s._term}+1` };
   return Object.fromEntries(e.felder.map((f, i) => [f.name, String(+s._soll[i] + 7.3)]));
 }
 
@@ -44,7 +46,7 @@ for (const id of IDS.filter((x) => !process.env.NUR || process.env.NUR.split(','
       const g = a.nachSchritt?.(s.id, ctx);
       if (g && kaputt(JSON.stringify((g.texte || []).map((t) => t.text)))) melde(id, stufe, s.id, 'Skizze', JSON.stringify(g.texte));
     }
-    if (k < 2) melde(id, stufe, 'zu wenige Schritte', k);
+    if (k < (id === 'fehlersuche' ? 1 : 2)) melde(id, stufe, 'zu wenige Schritte', k);
   }
 }
 // Klassenarbeit nur aus den neuen Unterthemen: zusammenstellen und mit Musterantworten voll bewerten

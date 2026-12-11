@@ -317,7 +317,9 @@ a.karte:hover { transform: translateY(-2px); box-shadow: var(--schatten); border
   .ts-titel { flex-direction: column; align-items: flex-start; gap: 12px; }
   .ts-titel h1 { font-size: 26px; }
   .uz.gross { flex-wrap: wrap; padding: 0 0 10px; }
+  .uz.gross .uz-haupt { flex: 1 1 100%; padding-bottom: 6px; }
   .uz.gross .uz-stufen { margin-left: 64px; }
+  .uz-text small { white-space: normal; }
 }
 
 /* Bereichsseite: jedes Thema als volle Zeile, Übungen im Raster */
@@ -851,3 +853,18 @@ body[data-seite="start"] .bereich-karte { background: rgba(255, 255, 255, .85); 
   body[data-seite="start"] .klasse-links { display: none; }
 }
 @media (max-width: 760px) { .bz-kl { display: none; } }
+
+/* ---------- Werkzeuge als kleine Symbolknöpfe, "Teste dich" ---------- */
+.wz-knoepfe { display: inline-flex; gap: 6px; flex: none; margin-left: auto; }
+.wz-knopf { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--linie); background: #fff; color: var(--farbe); }
+.wz-knopf:hover { border-color: var(--farbe); background: color-mix(in srgb, var(--farbe) 6%, #fff); }
+.wz-knopf .ic { width: 18px; height: 18px; }
+.tb-werkzeuge { align-items: center; }
+.tb-werkzeuge .wz-knoepfe { margin-left: auto; }
+.tb-werkzeuge .wz-knopf { width: 30px; height: 30px; padding: 0; gap: 0; border-radius: 9px; }
+.ts-test { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; color: var(--text); }
+.ts-test:hover { border-color: var(--farbe); }
+.ts-test > .ic:first-child { width: 22px; height: 22px; color: var(--farbe); flex: none; }
+.ts-test span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ts-test small { color: var(--grau); font-size: 13px; }
+.ts-titel .wz-knoepfe { margin-left: 12px; }

@@ -7,6 +7,7 @@ export const KURZ = {
   stetigkeit: 'Sprungstellen, Parameter für Stetigkeit, hebbare Lücken, knickfreie Übergänge',
   linabh: 'Vielfache, Linearkombination, Parameter für Abhängigkeit',
   vektorprodukt: 'Kreuzprodukt, Parallelogramm, Dreieck, Spatprodukt und Volumen',
+  fehlersuche: 'Fehler in Rechnungen finden, Aussagen wahr oder falsch, Terme zuordnen, binomische Formeln, Potenzen',
   lgs2: 'Gleichsetzungs-, Einsetzungs-, Additionsverfahren, Lösbarkeit',
   'text-lgs2': 'Hühner und Kaninchen, Eintritt, Tarife, Münzen, Boot, Mischung',
   'diagramme': 'Strichliste, Säulendiagramm, Anteile ablesen',

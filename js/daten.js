@@ -109,6 +109,7 @@ export const TRAINER = {
   'linabh': () => import('./trainer/linabh/index.js'),
   'vektorprodukt': () => import('./trainer/vektorprodukt/index.js'),
   'lgs2': () => import('./trainer/lgs2/index.js'),
+  'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
 

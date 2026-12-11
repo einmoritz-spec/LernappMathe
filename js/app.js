@@ -386,7 +386,9 @@ const WERKZEUGE = {
   'Löser': { href: '#/werkzeug/loeser', icon: 'loeser', text: 'Gleichungen & Terme' },
 };
 const uebungenVon = (t) => t.module.filter(istFertig);
-const werkzeugeVon = (t) => [...t.module.map((m) => WERKZEUGE[m.titel]).filter((w, i, l) => w && l.findIndex((x) => x?.href === w.href) === i), ...(hatArbeit(t.id) ? [{ href: `#/arbeit/t/${t.id}`, icon: 'liste', text: 'Klassenarbeit' }] : [])];
+const werkzeugeVon = (t) => t.module.map((m) => WERKZEUGE[m.titel]).filter((w, i, l) => w && l.findIndex((x) => x?.href === w.href) === i);
+const arbeitVon = (t) => (hatArbeit(t.id) ? { href: `#/arbeit/t/${t.id}`, icon: 'liste', text: 'Klassenarbeit' } : null);
+const werkzeugKnoepfe = (w) => (w.length ? `<span class="wz-knoepfe">${w.map((x) => `<a href="${x.href}" class="wz-knopf" data-tip="${x.text}" aria-label="${x.text}">${icon(x.icon)}</a>`).join('')}</span>` : '');
 const stufeVon = (id) => speicher.stufen?.[id] || 'mittel';
 
 function fortschrittRing(t) {
@@ -416,7 +418,7 @@ function themaBlock(t) {
       ${u.length ? fortschrittRing(t) : ''}
     </a>
     ${u.length ? `<div class="tb-liste">${u.map((m) => uebungZeile(m)).join('')}</div>` : '<p class="tb-leer">Übungen folgen.</p>'}
-    ${w.length ? `<div class="tb-werkzeuge">${w.map((x) => `<a href="${x.href}">${icon(x.icon)}${x.text}</a>`).join('')}</div>` : ''}
+    ${w.length || arbeitVon(t) ? `<div class="tb-werkzeuge">${arbeitVon(t) ? `<a href="${arbeitVon(t).href}">${icon('liste')}Teste dich</a>` : ''}${werkzeugKnoepfe(w)}</div>` : ''}
   </article>`;
 }
 
@@ -434,7 +436,8 @@ function themaSeite(id) {
   const t = thema(id);
   if (!t) return start();
   const b = BEREICHE.find((x) => x.id === t.bereich);
-  const u = uebungenVon(t), w = werkzeugeVon(t);
+  const u = uebungenVon(t), w = werkzeugeVon(t), ka = arbeitVon(t);
+  const anwenden = u.filter((m) => m.id.startsWith('text-')), lernen = u.filter((m) => !m.id.startsWith('text-'));
   const ids = new Set(u.map((m) => m.id));
   const zuletzt = speicher.verlauf.filter((e) => e.art === 'aufgabe' && ids.has(e.id)).slice(0, 6);
   const geloest = u.reduce((a, m) => a + (speicher.fortschritt[m.id]?.geloest || 0), 0);
@@ -444,12 +447,14 @@ function themaSeite(id) {
       <div class="ts-titel">
         <span><h1>${t.titel}</h1><p>${t.inhalte}</p></span>
         ${u.length ? `<span class="ts-zahlen">${fortschrittRing(t)}<span><b>${geloest}</b> Aufgaben gelöst</span></span>` : ''}
+        ${werkzeugKnoepfe(w)}
       </div>
     </div>
     <div class="ts-inhalt">
-      <h2>Übungen</h2>
-      <div class="ts-liste">${u.map((m) => uebungZeile(m, { mitStufen: true })).join('') || '<p class="tb-leer">Übungen folgen.</p>'}</div>
-      ${w.length ? `<h2>Werkzeuge</h2><div class="ts-werkzeuge">${w.map((x) => `<a href="${x.href}">${icon(x.icon)}<span>${x.text}</span></a>`).join('')}</div>` : ''}
+      ${lernen.length ? `<h2>Lernen</h2><div class="ts-liste">${lernen.map((m) => uebungZeile(m, { mitStufen: true })).join('')}</div>` : ''}
+      ${anwenden.length ? `<h2>Anwenden</h2><div class="ts-liste">${anwenden.map((m) => uebungZeile(m, { mitStufen: true })).join('')}</div>` : ''}
+      ${!u.length ? '<p class="tb-leer">Übungen folgen.</p>' : ''}
+      ${ka ? `<h2>Teste dich</h2><a class="ts-test" href="${ka.href}">${icon('liste')}<span><b>Klassenarbeit zu diesem Thema</b><small>Gemischte Aufgaben wie in einer Arbeit, mit Punkten</small></span>${icon('pfeil')}</a>` : ''}
       ${zuletzt.length ? `<h2>Zuletzt gerechnet<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2><div class="vl-raster">${zuletzt.map(verlaufKarte).join('')}</div>` : ''}
     </div>
   </section>`;
