@@ -11,6 +11,7 @@ export const NIVEAU = {
 };
 export const STANDARD = { themen: [], d: 45, n: 'standard', h: 'tr', m: 'arbeit' };
 
+const MAXN = { 30: 5, 45: 9, 90: 14 }; // Aufgaben außer Teil A
 const RANG = { kurz: 0, wahrfalsch: 1, zuordnen: 1, rechnen: 2, fehler: 2.5, begruenden: 2.6, bewerten: 2.7, beispiel: 2.8, komplex: 3, text: 4 };
 
 // Verteilung der Punkte auf AFB 1–3 in Prozent
@@ -33,14 +34,14 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
   const nKurz = (await kurzVerfuegbar(themen)) ? DAUER[d].kurz : 0;
   const rest = kat.filter((b) => b.typ !== 'kurz');
   let beste = null, besteWert = Infinity;
-  for (let versuch = 0; versuch < 80; versuch++) {
-    const dupe = versuch >= 50;
+  for (let versuch = 0; versuch < 120; versuch++) {
+    const dupe = versuch >= 70;
     const wahl = [];
     const frei = [...rest];
     let pt = nKurz, min = nKurz;
     // Zufällig auffüllen, bis die Punkte erreicht sind
     let schutz = 0;
-    while (pt < ziel * 0.95 && schutz++ < 30) {
+    while (pt < ziel * 0.95 && schutz++ < 30 && wahl.length < MAXN[d]) {
       const kand = (dupe ? rest.filter((b) => wahl.filter((w) => w.id === b.id).length < 2) : frei).filter((b) => pt + b.pt <= ziel * 1.12);
       if (!kand.length) break;
       const b = kand[Math.floor(rng() * kand.length)];
