@@ -20,6 +20,7 @@ export const GENERISCH = {
     "umkehraufgabe"
   ],
   "brueche": [
+    "zahlenstrahl",
     "gemischtezahlen",
     "bruchrechnen",
     "bruchteile",

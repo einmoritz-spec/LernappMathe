@@ -56,6 +56,7 @@ export const KURZ = {
   prisma56: 'Prisma: Grundfläche, Volumen, Mantel und Oberfläche',
   zuordnungen: 'proportionale und antiproportionale Zuordnungen, Tabellen',
   kreisdiagramm: 'Anteile, Prozent und Winkel im Kreisdiagramm',
+  zahlenstrahl: 'Brüche, gemischte Zahlen, Dezimalzahlen und Prozent per Drag & Drop am Zahlenstrahl einordnen',
   wurzelgleichungen: 'Wurzel isolieren, quadrieren, lösen, Probe, Scheinlösungen erkennen',
   pythagoras2: 'Umkehrung des Pythagoras, rechtwinklig spitz stumpf, Raumdiagonale Quader, Höhe und Volumen der Pyramide',
   beschraenkt: 'beschränktes Wachstum rekursiv und explizit, Schranke, Wachstumskonstante, Sättigung',

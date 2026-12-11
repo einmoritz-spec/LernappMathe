@@ -163,6 +163,7 @@ export const TRAINER = {
   prisma56: () => import('./trainer/prisma56/index.js'),
   zuordnungen: () => import('./trainer/zuordnungen/index.js'),
   kreisdiagramm: () => import('./trainer/kreisdiagramm/index.js'),
+  zahlenstrahl: () => import('./trainer/zahlenstrahl/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

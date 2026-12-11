@@ -103,6 +103,11 @@
           "id": "gemischtezahlen"
         },
         {
+          "titel": "Zahlenstrahl",
+          "art": "trainer",
+          "id": "zahlenstrahl"
+        },
+        {
           "titel": "Bruchrechner",
           "art": "werkzeug"
         }
