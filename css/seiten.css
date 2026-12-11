@@ -770,3 +770,84 @@ a.ls-modul:hover { background: #f1f5f9; }
 .reset-opt.gefahr { border-color: #fecdd3; }
 .reset-opt.sicher { background: #fff1f2; border-color: #f43f5e; }
 .reset-opt.sicher b { color: #be123c; }
+
+/* ---------- Startseite „Heute dran“ (Pastell) ---------- */
+body[data-seite="start"] { background: linear-gradient(160deg, #eef2ff 0%, #fdf2f8 38%, #fff7ed 70%, #ecfdf5 100%); }
+body[data-seite="start"] .start-inhalt { max-width: 1120px; padding-top: calc(var(--kopf, 60px) + 34px); }
+.heute-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.heute-kopf p { margin: 0; font-size: 14px; font-weight: 600; color: #64748b; }
+.heute-kopf h1 { margin: 2px 0 0; font-size: clamp(30px, 5vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.heute-kopf .start-suche { width: min(380px, 100%); background: rgba(255, 255, 255, .85); border-color: rgba(15, 23, 42, .08); box-shadow: none; }
+.heute-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-top: 24px; }
+.heute-held { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-height: 200px; padding: 26px 28px; border-radius: 24px; background: linear-gradient(135deg, #ffe4e6 0%, #fde68a 55%, #fed7aa 100%); color: #0f172a; }
+.heute-held-link { position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.heute-held:hover { box-shadow: 0 10px 30px rgba(194, 65, 12, .12); }
+.heute-held-oben { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.heute-art { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9a3412; }
+.heute-held h2 { margin: 6px 0 0; font-size: clamp(22px, 3.4vw, 30px); letter-spacing: -.02em; line-height: 1.15; }
+.heute-held p { margin: 4px 0 0; font-size: 15px; color: #7c2d12; }
+.heute-zahl { flex: none; font-size: 13px; font-weight: 600; color: #7c2d12; margin-right: 26px; }
+.heute-held .weiter-weg { z-index: 2; color: #9a3412; }
+.heute-held-unten { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.heute-knopf { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 700; font-size: 15px; }
+.heute-knopf .ic { width: 16px; height: 16px; }
+.heute-danach { position: relative; z-index: 2; font-size: 14px; color: #7c2d12; }
+.heute-danach a { color: #7c2d12; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(124, 45, 18, .3); text-underline-offset: 3px; }
+.heute-woche { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 24px; background: linear-gradient(160deg, #e0f2fe 0%, #ede9fe 100%); color: #0f172a; }
+.heute-woche:hover { box-shadow: 0 10px 30px rgba(67, 56, 202, .10); }
+.heute-woche .heute-art { color: #4338ca; }
+.woche-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; color: #475569; }
+.woche-tage i { display: block; height: 42px; margin-bottom: 4px; border-radius: 8px; background: rgba(255, 255, 255, .7); }
+.woche-tage .zukunft i { background: rgba(255, 255, 255, .35); }
+.woche-tage .w1 i { background: #c4b5fd; }
+.woche-tage .w2 i { background: #a5b4fc; }
+.woche-tage .w3 i { background: #6366f1; }
+.woche-tage .heute i { box-shadow: 0 0 0 2px #312e81; }
+.woche-text { font-size: 14px; color: #334155; }
+.woche-link { margin-top: auto; font-size: 14px; font-weight: 600; color: #4338ca; }
+body[data-seite="start"] .start-block h2 { color: #475569; }
+/* Pastelltöne je Bereich */
+.p-zahlen { --tint: #fef3c7; --band: #fde68a; --dunkel: #b45309; }
+.p-raum { --tint: #ccfbf1; --band: #99f6e4; --dunkel: #0f766e; }
+.p-funktionen { --tint: #dbeafe; --band: #bfdbfe; --dunkel: #1d4ed8; }
+.p-daten { --tint: #ede9fe; --band: #ddd6fe; --dunkel: #6d28d9; }
+body[data-seite="start"] .weiter-karte { gap: 8px; padding: 16px; border: 0; border-radius: 16px; background: var(--tint); }
+body[data-seite="start"] .weiter-karte:hover { box-shadow: 0 8px 22px rgba(15, 23, 42, .07); }
+.weiter-bereich { font-size: 12px; font-weight: 700; color: var(--dunkel); padding-right: 24px; }
+.weiter-balken { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .8); overflow: hidden; }
+.weiter-balken i { display: block; height: 100%; border-radius: 3px; background: var(--dunkel); }
+body[data-seite="start"] .weiter-info { color: #475569; font-size: 12.5px; }
+body[data-seite="start"] .klasse-karte { background: rgba(255, 255, 255, .85); border: 0; }
+body[data-seite="start"] .klasse-kopf { border-top: 5px solid var(--band); }
+body[data-seite="start"] .klasse-bereich { color: var(--dunkel); }
+body[data-seite="start"] .klasse-links .ic { color: var(--dunkel); }
+body[data-seite="start"] .klasse-links a:hover { background: var(--tint); }
+body[data-seite="start"] .bereich-karte { background: rgba(255, 255, 255, .85); }
+@media (max-width: 760px) {
+  body[data-seite="start"] .start-inhalt { padding-top: calc(var(--kh, 92px) + 16px); }
+  .heute-raster { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+  .heute-held { padding: 20px; min-height: 0; gap: 18px; border-radius: 22px; }
+  .heute-knopf { flex: 1; justify-content: center; }
+  .heute-woche { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px 16px; border-radius: 18px; }
+  .heute-woche .heute-art, .heute-woche .woche-link { display: none; }
+  .woche-tage { gap: 4px; font-size: 0; }
+  .woche-tage i { height: 26px; margin: 0; border-radius: 6px; }
+  .woche-text { font-size: 13px; white-space: nowrap; }
+  .heute-kopf .start-suche { display: none; }
+  body[data-seite="start"] .weiter-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.klasse-anz { display: none; }
+@media (max-width: 760px) {
+  body[data-seite="start"] .klasse-raster { gap: 0; border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, .85); }
+  body[data-seite="start"] .klasse-karte { border-radius: 0; background: none; border-bottom: 1px solid rgba(15, 23, 42, .06); }
+  body[data-seite="start"] .klasse-karte:last-child { border-bottom: 0; }
+  body[data-seite="start"] .klasse-kopf { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; grid-template-areas: 'band titel anz'; align-items: center; gap: 0 12px; min-height: 56px; padding: 6px 16px; border-top: 0; }
+  body[data-seite="start"] .klasse-kopf::before { content: ''; grid-area: band; width: 6px; height: 22px; border-radius: 3px; background: var(--band); }
+  body[data-seite="start"] .klasse-bereich { display: none; }
+  body[data-seite="start"] .klasse-titel { grid-area: titel; font-size: 15px; }
+  body[data-seite="start"] .klasse-anz { grid-area: anz; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748b; }
+  body[data-seite="start"] .klasse-anz .ic { width: 15px; height: 15px; }
+  body[data-seite="start"] .klasse-links { display: none; }
+}
+@media (max-width: 760px) { .bz-kl { display: none; } }

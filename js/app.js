@@ -9,7 +9,7 @@ import { aufgabeMitSamen, neuerSamen } from './core/samen.js';
 import { KURZ } from './trainer/kurz.js';
 import { taschenrechner } from './ui/taschenrechner.js';
 import { hatArbeit } from './arbeit/bausteine.js';
-import { merkeAufgabe, faellige } from './lernstand.js';
+import { merkeAufgabe, faellige, standDaten } from './lernstand.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SPEICHER = 'mathe:v1';
@@ -118,32 +118,60 @@ function start() {
   const imVerlauf = new Set(speicher.verlauf.filter((e) => e.art === 'aufgabe').map((e) => e.id));
   const zuletzt = speicher.zuletzt.filter((id) => imVerlauf.has(id) && (speicher.zuletztZeit[id] || 0) > frist).map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
   const werkzeugLink = (m) => WERKZEUGE[m.titel]?.href || null;
-  const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
   const faellig = faellige(speicher);
+  const sd = standDaten(speicher);
+  const modTitel = (id) => alleThemen().flatMap((t) => t.module).find((m) => m.id === id)?.titel || '';
+  const bOf = (t) => BEREICHE.find((x) => x.id === t.bereich);
+  // Die eine Sache, die jetzt dran ist
+  let held;
+  if (faellig.length) {
+    const x = faellig[0];
+    held = { href: `#/ueben/${x.id}/${x.st || 'mittel'}`, art: 'Wiederholung fällig', titel: x.titel, info: x.ka ? 'aus der Klassenarbeit' : x.s ? `${x.s + 1}. Wiederholung` : 'Fehler beim letzten Mal', zahl: faellig.length > 1 ? `1 von ${faellig.length}` : '', weg: `data-wdh-weg="${x.id}"`, knopf: 'Jetzt üben',
+      danach: faellig.slice(1, 3).map((y) => `<a href="#/ueben/${y.id}/${y.st || 'mittel'}">${y.titel}</a>`).join(', ') };
+  } else if (zuletzt.length) {
+    const z = zuletzt[0], f = speicher.fortschritt[z.id];
+    held = { href: `#/ueben/${z.id}`, art: 'Weitermachen', titel: modTitel(z.id), info: `${z.t.titel}${f ? ` · ${f.geloest} gelöst` : ''}`, zahl: '', weg: `data-weiter-weg="${z.id}"`, knopf: 'Weiter üben', danach: '' };
+  } else {
+    const t = meine.find((x) => x.module.some(istFertig)), m = t?.module.find(istFertig);
+    if (m) held = { href: `#/ueben/${m.id}`, art: 'Los geht’s', titel: m.titel, info: t.titel, zahl: '', weg: '', knopf: 'Erste Aufgabe', danach: '' };
+  }
+  const weiter = zuletzt.filter((z) => !held || held.href !== `#/ueben/${z.id}`);
+  // Woche Mo–So aus der Aktivität der letzten 28 Tage
+  const wt = (new Date().getDay() + 6) % 7;
+  const tage = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((n, i) => ({ n, w: i <= wt ? sd.akt[27 - wt + i] : null, heute: i === wt }));
+  const stufeW = (w) => (w == null ? 'zukunft' : !w ? 'leer' : w < 3 ? 'w1' : w < 6 ? 'w2' : 'w3');
+  const wSumme = tage.reduce((x, t) => x + (t.w || 0), 0), wTage = tage.filter((t) => t.w).length;
+  const DATUM = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   ansicht.innerHTML = `
-    <section class="start-kopf">
-      <div class="start-innen">
-        <h1>Mathe</h1>
-        <p>Klasse ${speicher.klasse} · Sachsen-Anhalt · ${anzahl} Übungen</p>
+    <div class="start-inhalt">
+      <div class="heute-kopf">
+        <div><p>${DATUM}</p><h1>Heute dran</h1></div>
         <button class="start-suche" id="startSuche">${icon('suche')}<span>Thema oder Übung suchen</span><kbd>F</kbd></button>
       </div>
-    </section>
-    <div class="start-inhalt">
-      ${faellig.length ? `<section class="start-block">
-        <h2>Wiederholen<a href="#/lernstand">${icon('flagge')}Lernstand</a></h2>
-        <div class="weiter-raster">${faellig.slice(0, 4).map((x) => { const b = BEREICHE.find((y) => y.id === x.thema.bereich); return `<a class="weiter-karte wdh" href="#/ueben/${x.id}/${x.st || 'mittel'}" style="--farbe:${b.farbe}"><span class="weiter-titel">${x.titel}</span><span class="weiter-info">${x.ka ? 'aus der Klassenarbeit' : x.s ? `${x.s + 1}. Wiederholung` : 'Fehler beim letzten Mal'}</span>${icon('nochmal')}<button class="weiter-weg" data-wdh-weg="${x.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
-      </section>` : ''}
-      ${zuletzt.length ? `<section class="start-block">
-        <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a>${faellig.length ? '' : `<a href="#/lernstand">${icon('flagge')}Lernstand</a>`}</h2>
-        <div class="weiter-raster">${zuletzt.map((z) => { const b = BEREICHE.find((x) => x.id === z.t.bereich); const f = speicher.fortschritt[z.id]; return `<a class="weiter-karte" href="#/ueben/${z.id}" style="--farbe:${b.farbe}"><span class="weiter-titel">${z.t.module.find((m) => m.id === z.id).titel}</span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span>${icon('pfeil')}<button class="weiter-weg" data-weiter-weg="${z.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
+      <section class="heute-raster">
+        ${held ? `<div class="heute-held">
+          <a class="heute-held-link" href="${held.href}" aria-label="${held.knopf}: ${held.titel}"></a>
+          <div class="heute-held-oben"><div><span class="heute-art">${held.art}</span><h2>${held.titel}</h2><p>${held.info}</p></div>${held.zahl ? `<span class="heute-zahl">${held.zahl}</span>` : ''}${held.weg ? `<button class="weiter-weg" ${held.weg} aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button>` : ''}</div>
+          <div class="heute-held-unten"><span class="heute-knopf">${held.knopf}${icon('pfeil')}</span>${held.danach ? `<span class="heute-danach">Danach: ${held.danach}</span>` : ''}</div>
+        </div>` : ''}
+        <a class="heute-woche" href="#/lernstand">
+          <span class="heute-art">Diese Woche</span>
+          <span class="woche-tage">${tage.map((t) => `<span class="${stufeW(t.w)}${t.heute ? ' heute' : ''}"><i></i>${t.n}</span>`).join('')}</span>
+          <span class="woche-text">${wSumme ? `<b>${wSumme} ${wSumme === 1 ? 'Aufgabe' : 'Aufgaben'}</b> an ${wTage} ${wTage === 1 ? 'Tag' : 'Tagen'}` : 'Noch nichts geübt'}</span>
+          <span class="woche-link">Lernstand ansehen →</span>
+        </a>
+      </section>
+      ${weiter.length ? `<section class="start-block">
+        <h2>Weitermachen<a href="#/verlauf">${icon('verlauf')}Verlauf</a></h2>
+        <div class="weiter-raster">${weiter.map((z) => { const b = bOf(z.t); const f = speicher.fortschritt[z.id]; const [n, ok] = sd.q[z.id] || [0, 0]; const pz = n ? Math.round((ok / n) * 100) : 0; return `<a class="weiter-karte p-${b.id}" href="#/ueben/${z.id}" title="${pz} % ohne Fehler"><span class="weiter-bereich">${b.mini || b.kurz}</span><span class="weiter-titel">${modTitel(z.id)}</span><span class="weiter-balken"><i style="width:${pz}%"></i></span><span class="weiter-info">${f ? `${f.geloest} gelöst` : z.t.titel}</span><button class="weiter-weg" data-weiter-weg="${z.id}" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></a>`; }).join('')}</div>
       </section>` : ''}
       <section class="start-block">
         <h2>Klasse ${speicher.klasse}</h2>
         <div class="klasse-raster">${meine.map((t) => {
           const b = BEREICHE.find((x) => x.id === t.bereich);
           const links = t.module.map((m) => (istFertig(m) ? `<a href="#/ueben/${m.id}">${icon('trainer')}<span>${m.titel}</span></a>` : werkzeugLink(m) ? `<a href="${werkzeugLink(m)}" class="wz-link">${icon(WERKZEUGE[m.titel].icon)}<span>${m.titel}</span></a>` : '')).join('');
-          return `<div class="klasse-karte" style="--farbe:${b.farbe}">
-            <a class="klasse-kopf" href="#/t/${t.id}"><span class="klasse-bereich">${b.kurz}</span><span class="klasse-titel">${t.titel}</span></a>
+          return `<div class="klasse-karte p-${b.id}" style="--farbe:${b.farbe}">
+            <a class="klasse-kopf" href="#/t/${t.id}"><span class="klasse-bereich">${b.kurz}</span><span class="klasse-titel">${t.titel}</span><span class="klasse-anz">${t.module.filter(istFertig).length}${icon('pfeil')}</span></a>
             <div class="klasse-links">${links}</div>
           </div>`;
         }).join('')}</div>
@@ -154,7 +182,7 @@ function start() {
           <a class="bereich-karte" href="#/b/${b.id}" style="--farbe:${b.farbe}">
             <span class="bereich-kunst">${KUNST[b.id]}</span>
             <span class="bereich-titel">${b.titel}</span>
-            <span class="bereich-zahl">${bereich(b.id).themen.length} Themen · Klasse 5–12</span>
+            <span class="bereich-zahl">${bereich(b.id).themen.length} Themen<span class="bz-kl"> · Klasse 5–12</span></span>
           </a>`).join('')}
         </div>
       </section>
