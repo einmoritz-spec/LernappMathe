@@ -265,6 +265,16 @@
           "titel": "Exponentialgleichungen",
           "art": "trainer",
           "id": "expgleichungen"
+        },
+        {
+          "titel": "Wurzeln: n-te Wurzel, Nenner rational, Heron",
+          "art": "trainer",
+          "id": "wurzelterme"
+        },
+        {
+          "titel": "Wurzelgleichungen",
+          "art": "trainer",
+          "id": "wurzelgleichungen"
         }
       ]
     },

@@ -47,6 +47,8 @@ export const GENERISCH = {
     "bruchterme"
   ],
   "potenzen-und-logarithmen": [
+    "wurzelgleichungen",
+    "wurzelterme",
     "potenzen",
     "logarithmen",
     "expgleichungen"
@@ -81,6 +83,7 @@ export const GENERISCH = {
     "streckung"
   ],
   "satzgruppe-des-pythagoras": [
+    "pythagoras2",
     "pythagoras",
     "kathetensatz"
   ],
@@ -110,6 +113,8 @@ export const GENERISCH = {
     "text-lineare-funktionen"
   ],
   "quadratische-gleichungen-und-funktionen": [
+    "parabelformen",
+    "vieta",
     "quadratische-gleichungen",
     "scheitelform",
     "parabeln",
@@ -117,6 +122,8 @@ export const GENERISCH = {
     "text-quadratisch"
   ],
   "funktionsklassen": [
+    "ganzrational",
+    "beschraenkt",
     "potenzfunktionen",
     "exponentialfunktionen",
     "sinusfunktionen",
@@ -153,6 +160,7 @@ export const GENERISCH = {
     "kenngroessen"
   ],
   "wahrscheinlichkeit": [
+    "ereignisse",
     "haeufigkeiten",
     "laplace"
   ],

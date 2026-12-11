@@ -41,6 +41,11 @@
           "id": "laplace"
         },
         {
+          "titel": "Ereignisse verknüpfen",
+          "art": "trainer",
+          "id": "ereignisse"
+        },
+        {
           "titel": "Wahrscheinlichkeit",
           "art": "werkzeug"
         }

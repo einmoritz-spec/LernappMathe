@@ -78,6 +78,16 @@
           "id": "parabelgerade"
         },
         {
+          "titel": "Satz von Vieta",
+          "art": "trainer",
+          "id": "vieta"
+        },
+        {
+          "titel": "Parabelformen, drei Punkte, Extremwerte",
+          "art": "trainer",
+          "id": "parabelformen"
+        },
+        {
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-quadratisch"
@@ -132,6 +142,16 @@
           "titel": "Wachstum",
           "art": "trainer",
           "id": "wachstum"
+        },
+        {
+          "titel": "Beschränktes Wachstum",
+          "art": "trainer",
+          "id": "beschraenkt"
+        },
+        {
+          "titel": "Ganzrationale Funktionen",
+          "art": "trainer",
+          "id": "ganzrational"
         },
         {
           "titel": "Textaufgaben",

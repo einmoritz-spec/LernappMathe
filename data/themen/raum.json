@@ -156,6 +156,11 @@
           "titel": "Kathetensatz und Höhensatz",
           "art": "trainer",
           "id": "kathetensatz"
+        },
+        {
+          "titel": "Pythagoras: Umkehrung und im Raum",
+          "art": "trainer",
+          "id": "pythagoras2"
         }
       ]
     },
