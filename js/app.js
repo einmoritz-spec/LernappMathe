@@ -115,7 +115,8 @@ function start() {
   const jg = jahrgangVon(speicher.klasse);
   const meine = alleThemen().filter((t) => t.jahrgang === jg);
   const frist = Date.now() - WEITER_TAGE * 864e5;
-  const zuletzt = speicher.zuletzt.filter((id) => (speicher.zuletztZeit[id] || 0) > frist).map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
+  const imVerlauf = new Set(speicher.verlauf.filter((e) => e.art === 'aufgabe').map((e) => e.id));
+  const zuletzt = speicher.zuletzt.filter((id) => imVerlauf.has(id) && (speicher.zuletztZeit[id] || 0) > frist).map((id) => ({ id, t: alleThemen().find((x) => x.module.some((m) => m.id === id)) })).filter((z) => z.t).slice(0, 4);
   const werkzeugLink = (m) => WERKZEUGE[m.titel]?.href || null;
   const anzahl = alleThemen().flatMap((t) => t.module.filter(istFertig)).length;
   const faellig = faellige(speicher);
@@ -311,7 +312,7 @@ async function verlaufSeite() {
     if (weg) { e.preventDefault(); speicher.verlauf = speicher.verlauf.filter((x) => x.eid !== weg.dataset.weg); sichern(); verlaufSeite(); return; }
     if (e.target.closest('[data-mehr]')) { grenze += 60; zeichne(); }
     const l = e.target.closest('[data-leeren]');
-    if (l) { if (l.classList.contains('sicher')) { speicher.verlauf = []; sichern(); verlaufSeite(); } else { l.classList.add('sicher'); l.textContent = 'Wirklich alles löschen?'; } }
+    if (l) { if (l.classList.contains('sicher')) { speicher.verlauf = []; speicher.zuletzt = []; sichern(); verlaufSeite(); } else { l.classList.add('sicher'); l.textContent = 'Wirklich alles löschen?'; } }
   });
   zeichne();
 }
@@ -611,7 +612,7 @@ function zuruecksetzen() {
     if (!b) return;
     if (!b.classList.contains('sicher')) { box.querySelectorAll('.sicher').forEach((x) => { x.classList.remove('sicher'); x.querySelector('b').textContent = OPT.find(([k]) => k === x.dataset.k)[1]; }); b.classList.add('sicher'); b.querySelector('b').textContent = 'Wirklich? Noch einmal tippen'; return; }
     const k = b.dataset.k;
-    if (k === 'verlauf') speicher.verlauf = [];
+    if (k === 'verlauf') { speicher.verlauf = []; speicher.zuletzt = []; speicher.zuletztZeit = {}; }
     if (k === 'wdh') { speicher.wdh = {}; speicher.zuletzt = []; speicher.zuletztZeit = {}; }
     if (k === 'alles') {
       try { Object.keys(localStorage).filter((x) => x.startsWith('mathe:')).forEach((x) => localStorage.removeItem(x)); } catch { /* egal */ }
