@@ -8,7 +8,7 @@ export const titel = 'Laplace';
 export const stufen = ['leicht', 'mittel', 'schwer'];
 
 const B = (z, n) => new Bruch(z, n);
-const teil = (titel2, frage, z, n, tipp, falsch = []) => zahlTeil({ titel: titel2, frage, tex: 'P', soll: z / n, tol: 1e-4, tipps: [tipp, `\\(P = \\frac{\\text{günstige}}{\\text{mögliche}} = \\frac{${z}}{${n}}\\)`], loesung: `P = \\frac{${z}}{${n}} ${B(z, n).n !== n ? `= ${B(z, n).tex()}` : ''} \\approx ${(z / n).toFixed(3).replace('.', '{,}')}`, falsch });
+const teil = (titel2, frage, z, n, tipp, falsch = []) => zahlTeil({ titel: titel2, frage, tex: 'P', soll: z / n, tol: 6e-4, tipps: [tipp, `\\(P = \\frac{\\text{günstige}}{\\text{mögliche}} = \\frac{${z}}{${n}}\\)`], loesung: `P = \\frac{${z}}{${n}} ${B(z, n).n !== n ? `= ${B(z, n).tex()}` : ''} \\approx ${(z / n).toFixed(3).replace('.', '{,}')}`, falsch });
 
 const LEICHT = [
   () => { const w = wahl([['eine gerade Zahl', 3], ['eine Zahl größer als 4', 2], ['eine Primzahl', 3], ['höchstens eine 2', 2], ['eine Sechs', 1]]); return teil('Würfel', `Ein Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für ${w[0]}?`, w[1], 6, 'Es gibt 6 gleich wahrscheinliche Ergebnisse.'); },

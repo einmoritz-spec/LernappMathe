@@ -9,8 +9,8 @@ function tombola() {
   const n = wahl([200, 300, 500]), g = wahl([20, 30, 50]), h = wahl([2, 3, 5]);
   return { text: `Bei einer Tombola gibt es ${n} Lose, davon ${g} Gewinne, ${h} davon sind Hauptgewinne.`,
     teile: [
-      Z({ titel: 'Gewinn', frage: 'Wie wahrscheinlich ist ein Gewinn mit einem Los?', felder: [{ label: 'P =', soll: g / n }], tol: 1e-4, tipps: ['günstige durch mögliche'], loesung: `\\(P = \\tfrac{${g}}{${n}} = ${zt(g / n, 3)}\\)` }),
-      Z({ titel: 'Niete', frage: 'Wie wahrscheinlich ist eine Niete?', felder: [{ label: 'P =', soll: 1 - g / n }], tol: 1e-4, tipps: ['Gegenereignis'], loesung: `\\(1 - ${zt(g / n, 3)} = ${zt(1 - g / n, 3)}\\)` }),
+      Z({ titel: 'Gewinn', frage: 'Wie wahrscheinlich ist ein Gewinn mit einem Los?', felder: [{ label: 'P =', soll: g / n }], tol: 6e-4, tipps: ['günstige durch mögliche'], loesung: `\\(P = \\tfrac{${g}}{${n}} = ${zt(g / n, 3)}\\)` }),
+      Z({ titel: 'Niete', frage: 'Wie wahrscheinlich ist eine Niete?', felder: [{ label: 'P =', soll: 1 - g / n }], tol: 6e-4, tipps: ['Gegenereignis'], loesung: `\\(1 - ${zt(g / n, 3)} = ${zt(1 - g / n, 3)}\\)` }),
       Z({ titel: 'Zwei Lose', frage: 'Jemand kauft zwei Lose. Wie wahrscheinlich sind zwei Nieten? (vier Nachkommastellen)', felder: [{ label: 'P \\approx', soll: ((n - g) / n) * ((n - g - 1) / (n - 1)) }], tol: 0.0006,
         tipps: ['Ohne Zurücklegen: 1. Pfadregel.'], loesung: `\\(\\tfrac{${n - g}}{${n}} \\cdot \\tfrac{${n - g - 1}}{${n - 1}} \\approx ${zt(((n - g) / n) * ((n - g - 1) / (n - 1)), 4)}\\)` }),
     ] };
@@ -20,9 +20,9 @@ function test() {
   const p = wahl([0.9, 0.8, 0.95]), q = wahl([0.7, 0.75, 0.85]);
   return { text: `Lea hat zwei Tests. Den Mathetest besteht sie mit ${zt(p * 100)} %, den Englischtest mit ${zt(q * 100)} % Wahrscheinlichkeit (unabhängig voneinander).`,
     teile: [
-      Z({ titel: 'Beide bestanden', frage: 'Wie wahrscheinlich besteht sie beide?', felder: [{ label: 'P =', soll: p * q }], tol: 1e-4, tipps: ['Pfad multiplizieren.'], loesung: `\\(${zt(p)} \\cdot ${zt(q)} = ${zt(p * q, 4)}\\)` }),
-      Z({ titel: 'Genau einer', frage: 'Wie wahrscheinlich besteht sie genau einen?', felder: [{ label: 'P =', soll: p * (1 - q) + (1 - p) * q }], tol: 1e-4, tipps: ['Zwei Pfade addieren (2. Pfadregel).'], loesung: `\\(${zt(p)} \\cdot ${zt(1 - q)} + ${zt(1 - p)} \\cdot ${zt(q)} = ${zt(p * (1 - q) + (1 - p) * q, 4)}\\)` }),
-      Z({ titel: 'Mindestens einer', frage: 'Wie wahrscheinlich besteht sie mindestens einen?', felder: [{ label: 'P =', soll: 1 - (1 - p) * (1 - q) }], tol: 1e-4, tipps: ['Gegenereignis: keinen bestehen.'], loesung: `\\(1 - ${zt(1 - p)} \\cdot ${zt(1 - q)} = ${zt(1 - (1 - p) * (1 - q), 4)}\\)` }),
+      Z({ titel: 'Beide bestanden', frage: 'Wie wahrscheinlich besteht sie beide?', felder: [{ label: 'P =', soll: p * q }], tol: 6e-4, tipps: ['Pfad multiplizieren.'], loesung: `\\(${zt(p)} \\cdot ${zt(q)} = ${zt(p * q, 4)}\\)` }),
+      Z({ titel: 'Genau einer', frage: 'Wie wahrscheinlich besteht sie genau einen?', felder: [{ label: 'P =', soll: p * (1 - q) + (1 - p) * q }], tol: 6e-4, tipps: ['Zwei Pfade addieren (2. Pfadregel).'], loesung: `\\(${zt(p)} \\cdot ${zt(1 - q)} + ${zt(1 - p)} \\cdot ${zt(q)} = ${zt(p * (1 - q) + (1 - p) * q, 4)}\\)` }),
+      Z({ titel: 'Mindestens einer', frage: 'Wie wahrscheinlich besteht sie mindestens einen?', felder: [{ label: 'P =', soll: 1 - (1 - p) * (1 - q) }], tol: 6e-4, tipps: ['Gegenereignis: keinen bestehen.'], loesung: `\\(1 - ${zt(1 - p)} \\cdot ${zt(1 - q)} = ${zt(1 - (1 - p) * (1 - q), 4)}\\)` }),
     ] };
 }
 

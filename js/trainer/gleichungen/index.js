@@ -89,7 +89,7 @@ export function neueAufgabe(stufe) {
   const startTex = `${tex(einlesen(G.L))} = ${tex(einlesen(G.R))}`;
 
   const S = () => {
-    const nr = schritt;
+    const nr = schritt, vorher = aktuell;
     const muster = naechsteMuster(aktuell, nr === 0);
     const musterText = `${linText(...muster.L)} = ${linText(...muster.R)}`;
     return {
@@ -111,7 +111,7 @@ export function neueAufgabe(stufe) {
           return { ok: false, hinweis: `Diese Gleichung hat eine andere Lösung (\\(x = ${B(xs).n < 100 ? B(xs).tex() : String(+xs.toFixed(3)).replace('.', '{,}')}\\)). Beide Seiten gleich behandeln, Vorzeichen prüfen.` };
         }
         const neu = { L, R };
-        const gleichWieVorher = ['L', 'R'].every((k) => neu[k].every((v, i) => Math.abs(v - aktuell[k][i]) < 1e-12));
+        const gleichWieVorher = ['L', 'R'].every((k) => neu[k].every((v, i) => Math.abs(v - vorher[k][i]) < 1e-12));
         if (gleichWieVorher && nr > 0) return { ok: false, hinweis: 'Das ist dieselbe Gleichung wie vorher – forme weiter um.' };
         return { ok: true, wert: { ...neu, tex: `${tex(einlesen(teile[0]))} = ${tex(einlesen(teile[1]))}` } };
       },
