@@ -298,3 +298,15 @@
 .zieh-karte.unterwegs { opacity: .3; }
 .zieh-geist { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; cursor: grabbing; box-shadow: 0 10px 24px rgba(15, 23, 42, .25); }
 .zieh-ablage.wackeln { animation: wackeln .35s; border-color: #f59e0b; }
+
+/* Ziehen mit Einrasten (Zahlenstrahl): schlanke Ablageplätze, Zielplatz leuchtet auf */
+.zieh-raster .zieh-feld { max-width: 760px; }
+.zs-platz rect { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 5 4; transition: fill .15s, stroke .15s; }
+.zs-platz line { stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 2 3; }
+.zieh-raster.waehlt .zs-platz rect { stroke: #93c5fd; fill: #f0f7ff; }
+.zs-platz.ziel rect { fill: #dbeafe; stroke: #2563eb; stroke-dasharray: none; stroke-width: 2; }
+.zs-platz.ziel line, .zs-platz.belegt line { stroke: #2563eb; stroke-dasharray: none; }
+.zs-platz.belegt rect { fill: #eff6ff; stroke: #93c5fd; stroke-dasharray: none; }
+.zieh-raster .zieh-karte { font-size: 16px; }
+.zieh-raster .zieh-feld .zieh-karte { padding: 2px 7px; font-size: 15px; transition: left .15s, top .15s; }
+.zieh-raster .zieh-ablage { justify-content: center; }

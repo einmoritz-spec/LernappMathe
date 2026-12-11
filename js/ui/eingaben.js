@@ -207,7 +207,7 @@ export function setzeTeil(e, ein, a) {
 // e.bild: SVG mit viewBox; e.bereiche: [{ id, cx, cy, rx, ry }] vom innersten zum äußersten; e.karten: [{ id, text }]
 function ziehEingabe(e, ein, li) {
   const box = document.createElement('div');
-  box.className = 'zieh';
+  box.className = `zieh${e.einrasten ? ' zieh-raster' : ''}`;
   box.innerHTML = `<div class="zieh-feld">${e.bild}</div><div class="zieh-ablage">${e.karten.map((k) => `<button type="button" class="zieh-karte" data-karte="${k.id}">${mitFormeln(k.text)}</button>`).join('')}</div>`;
   ein.append(box);
   const feld = box.querySelector('.zieh-feld'), ablage = box.querySelector('.zieh-ablage'), svg = feld.querySelector('svg');
@@ -219,11 +219,25 @@ function ziehEingabe(e, ein, li) {
     const b = e.bereiche.find((r) => ((q.x - r.cx) / r.rx) ** 2 + ((q.y - r.cy) / r.ry) ** 2 <= 1);
     return b ? b.id : null;
   };
+  // Einrasten: Karten mittig über ihren Platz setzen, mehrere im selben Platz übereinander
+  const ordne = () => {
+    const r = feld.getBoundingClientRect(), m = svg.getScreenCTM(), stapel = {};
+    for (const k of feld.querySelectorAll('.zieh-karte')) {
+      const b = e.bereiche.find((x) => x.id === wahl[k.dataset.karte]); if (!b) continue;
+      const j = (stapel[b.id] = (stapel[b.id] ?? -1) + 1), p = svg.createSVGPoint(); p.x = b.cx; p.y = b.platzY ?? b.cy;
+      const q = p.matrixTransform(m), w = k.offsetWidth, h = k.offsetHeight;
+      k.style.left = `${((q.x - r.left - w / 2) / r.width) * 100}%`;
+      k.style.top = `${((q.y - r.top - h / 2 - j * (h + 4)) / r.height) * 100}%`;
+    }
+    svg.querySelectorAll('[data-bereich]').forEach((g) => g.classList.toggle('belegt', Object.values(wahl).includes(g.dataset.bereich)));
+  };
+  const ziel = (id) => svg.querySelectorAll('[data-bereich]').forEach((g) => g.classList.toggle('ziel', g.dataset.bereich === id));
   const ablegen = (k, cx, cy) => {
     k.classList.remove('falsch');
     const b = bereichBei(cx, cy);
-    if (!b) { delete wahl[k.dataset.karte]; k.style.left = k.style.top = ''; ablage.append(k); return; }
+    if (!b) { delete wahl[k.dataset.karte]; k.style.left = k.style.top = ''; ablage.append(k); if (e.einrasten) ordne(); return; }
     wahl[k.dataset.karte] = b;
+    if (e.einrasten) { feld.append(k); ordne(); return; }
     const r = feld.getBoundingClientRect();
     feld.append(k);
     const w = k.offsetWidth, h = k.offsetHeight;
@@ -240,7 +254,7 @@ function ziehEingabe(e, ein, li) {
     k.style.left = `${Math.min(Math.max(px - r.left - w / 2, 0), r.width - w) / r.width * 100}%`;
     k.style.top = `${Math.min(Math.max(py - r.top - h / 2, 0), r.height - h) / r.height * 100}%`;
   };
-  const waehle = (k) => { gewaehlt?.classList.remove('gewaehlt'); gewaehlt = k && k !== gewaehlt ? k : null; gewaehlt?.classList.add('gewaehlt'); };
+  const waehle = (k) => { gewaehlt?.classList.remove('gewaehlt'); gewaehlt = k && k !== gewaehlt ? k : null; gewaehlt?.classList.add('gewaehlt'); box.classList.toggle('waehlt', !!gewaehlt); };
   box.addEventListener('pointerdown', (ev) => {
     const k = ev.target.closest('.zieh-karte');
     if (!k || !li.classList.contains('aktiv')) return;
@@ -254,10 +268,11 @@ function ziehEingabe(e, ein, li) {
       if (!zieht && Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return;
       if (!zieht) { zieht = true; geist.classList.add('zieh-geist'); geist.style.width = `${r0.width}px`; document.body.append(geist); k.classList.add('unterwegs'); }
       geist.style.transform = `translate(${m.clientX - sx + r0.left}px, ${m.clientY - sy + r0.top}px)`;
+      ziel(bereichBei(m.clientX - sx + r0.left + r0.width / 2, m.clientY - sy + r0.top + r0.height / 2));
     };
     const los = (u) => {
       window.removeEventListener('pointermove', bewege); window.removeEventListener('pointerup', los); window.removeEventListener('pointercancel', los);
-      k.classList.remove('unterwegs'); geist.remove();
+      k.classList.remove('unterwegs'); geist.remove(); ziel(null);
       if (zieht) { waehle(null); ablegen(k, u.clientX - sx + r0.left + r0.width / 2, u.clientY - sy + r0.top + r0.height / 2); } else waehle(k);
     };
     window.addEventListener('pointermove', bewege); window.addEventListener('pointerup', los); window.addEventListener('pointercancel', los);
@@ -267,6 +282,7 @@ function ziehEingabe(e, ein, li) {
     if (!gewaehlt || ev.target.closest('.zieh-karte') || !li.classList.contains('aktiv')) return;
     const k = gewaehlt; waehle(null); ablegen(k, ev.clientX, ev.clientY);
   });
+  if (e.einrasten) window.addEventListener('resize', ordne);
   li._markiere = (falsche = []) => box.querySelectorAll('.zieh-karte').forEach((k) => k.classList.toggle('falsch', falsche.includes(k.dataset.karte)));
   return () => {
     if (Object.keys(wahl).length < e.karten.length) { ablage.classList.remove('wackeln'); void ablage.offsetWidth; ablage.classList.add('wackeln'); return null; }
