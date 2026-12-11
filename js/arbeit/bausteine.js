@@ -19,6 +19,7 @@ export async function ladeThema(id) {
 
 export const TYPEN = {
   kurz: 'Kurzaufgaben', rechnen: 'Rechnen', komplex: 'Komplexaufgabe', text: 'Textaufgabe',
+  wahrfalsch: 'Wahr oder falsch', fehler: 'Fehler finden', zuordnen: 'Zuordnen', begruenden: 'Begründen', beispiel: 'Beispiel angeben', bewerten: 'Bewerten',
 };
 
 const kurzId = (themen, n) => `K:${themen.join('+')}:${n}`;

@@ -11,7 +11,7 @@ export const NIVEAU = {
 };
 export const STANDARD = { themen: [], d: 45, n: 'standard', h: 'tr', m: 'arbeit' };
 
-const RANG = { kurz: 0, rechnen: 1, komplex: 2, text: 3 };
+const RANG = { kurz: 0, wahrfalsch: 1, zuordnen: 1, rechnen: 2, fehler: 2.5, begruenden: 2.6, bewerten: 2.7, beispiel: 2.8, komplex: 3, text: 4 };
 
 // Verteilung der Punkte auf AFB 1–3 in Prozent
 function afbProzent(liste, kat) {
@@ -52,7 +52,7 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
     const afb = afbProzent([{ id: kurzId(themen, nKurz), pt: nKurz }, ...wahl], kat);
     const abw = afb.reduce((s, a, i) => s + Math.abs(a - NIVEAU[n].ziel[i]), 0);
     const wert = Math.abs(pt - ziel) * 3 + abw * 0.5 + (min > d ? (min - d) * 2 : 0) + (dupe ? 15 : 0)
-      + (wahl.some((b) => b.typ === 'text') ? 0 : 20);
+      + (wahl.some((b) => b.typ === 'text') ? 0 : 20) - new Set(wahl.map((b) => b.typ)).size * 3;
     if (wert < besteWert) { besteWert = wert; beste = wahl; }
   }
   const sortiert = [...(beste || [])].sort((a, b) => RANG[a.typ] - RANG[b.typ] || Math.min(...a.afb) - Math.min(...b.afb));

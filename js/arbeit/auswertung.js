@@ -24,6 +24,7 @@ const antwortText = (t, a) => {
   const e = t.step.eingabe;
   if (e.art === 'auswahl') return mitFormeln(e.optionen.find((o) => o.id === a)?.text || '');
   if (e.art === 'felder') return e.felder.map((f) => `${f.label ? mitFormeln(`\\(${f.label.replace(/\\\(|\\\)/g, '')}\\)`) + ' ' : ''}${(a[f.name] || '–').replace(/[<>&]/g, '')}`).join('<span class="arb-sep">·</span>');
+  if (e.art === 'reihen') return e.reihen.map((r, i) => `<div>${mitFormeln(r.label)}: <b>${mitFormeln(r.optionen.find((o) => String(o.id) === String(a[i]))?.text || '–')}</b></div>`).join('');
   return '<i class="arb-leer">–</i>';
 };
 

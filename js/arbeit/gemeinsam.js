@@ -1,6 +1,6 @@
 // Bausteine für Klassenarbeits-Generatoren: Schritte mit Punkten und Anforderungsbereich
 
-import { zahlSchritt, auswahlSchritt, folge } from '../trainer/funktionsklassen/gemeinsam.js';
+import { zahlSchritt, auswahlSchritt, reihenSchritt, folge } from '../trainer/funktionsklassen/gemeinsam.js';
 import { wahl, zufall, mischen } from '../trainer/gemeinsam.js';
 
 export { wahl, zufall, mischen };
@@ -51,3 +51,28 @@ export function gl(koef, vars = ['x', 'y', 'z'], rechts) {
   return `${s || '0'} = ${String(rechts).replace('.', '{,}')}`;
 }
 export const zeilen = (...z) => `\\begin{array}{rl}${z.map((t, i) => `\\text{${'I'.repeat(i + 1).replace('IIII', 'IV')}}: & ${t}`).join(' \\\\ ')}\\end{array}`;
+
+// Wahr/Falsch (oder andere Reihen): zeilen = [{ label, soll: id }], optionen = [{id,text}]
+export function reihen(frage, zeilen, optionen, { p, afb = 2, loesung = '', tipps = [], titel = '' } = {}) {
+  const st = reihenSchritt({ id: '', titel, frage, reihen: zeilen.map((z) => ({ label: z.label, soll: z.soll, optionen, hinweis: z.hinweis })), tipps, loesung });
+  return { ...st, p: p ?? zeilen.length, afb };
+}
+export const WF = [{ id: 'w', text: 'wahr' }, { id: 'f', text: 'falsch' }];
+export function wahrfalsch(frage, aussagen, { afb = 2, loesung } = {}) {
+  const l = loesung ?? aussagen.map((a, i) => `${i + 1}. ${a.wahr ? 'wahr' : 'falsch'}${a.grund ? ` – ${a.grund}` : ''}`).join('<br>');
+  return reihen(frage, aussagen.map((a, i) => ({ label: `${i + 1}. ${a.text}`, soll: a.wahr ? 'w' : 'f' })), WF, { afb, loesung: l });
+}
+// Zahlenschritt mit eigener Prüfung (mehrere richtige Antworten möglich); felder[].soll ist eine Musterlösung
+export function beispiel(frage, felder, pruefeWerte, opts = {}) {
+  const st = zahl(frage, felder, opts);
+  const alt = st.pruefe;
+  st.pruefe = (w) => {
+    const v = felder.map((f, i) => parseZ(w[`v${i}`]));
+    if (v.some((x) => !Number.isFinite(x))) return { ok: false, hinweis: 'Bitte Zahlen eingeben.' };
+    const r = pruefeWerte(v);
+    return r === true ? { ok: true } : { ok: false, hinweis: typeof r === 'string' ? r : 'Das erfüllt die Bedingung noch nicht.' };
+  };
+  return st;
+}
+import { zahlWert } from '../trainer/gemeinsam.js';
+const parseZ = (t) => zahlWert(t);

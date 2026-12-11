@@ -1,6 +1,6 @@
 // Klassenarbeit: Lineare Gleichungssysteme (Klasse 10)
 
-import { zahl, auswahl, aufgabe, kurzAufgabe, wahl, zufall, nz, gl, zeilen, zt } from '../gemeinsam.js';
+import { zahl, auswahl, aufgabe, kurzAufgabe, wahl, zufall, nz, gl, zeilen, zt, mischen, reihen, wahrfalsch, beispiel } from '../gemeinsam.js';
 
 // ---------- Hilfen ----------
 const det2 = (a, b, c, d) => a * d - b * c;
@@ -190,11 +190,117 @@ export const kurz = [
 ];
 function kurz0() { return kurz[1](); }
 
+
+// ---------- Weitere Aufgabentypen ----------
+const gerade = (m, b) => `y = ${m === 1 ? '' : m === -1 ? '-' : m}x ${b < 0 ? '-' : '+'} ${Math.abs(b)}`;
+
+function lgsWahrfalsch() {
+  const s = system2(4), falsch = Math.random() < 0.5;
+  const px = falsch ? s.x + wahl([-1, 1, 2]) : s.x;
+  const pool = [
+    { text: `Das Paar \\((${px}\\mid ${s.y})\\) löst das System \\(${gl(s.k[0].slice(0, 2), ['x', 'y'], s.k[0][2])}\\), \\(${gl(s.k[1].slice(0, 2), ['x', 'y'], s.k[1][2])}\\).`, wahr: !falsch, grund: falsch ? 'Einsetzen in eine Gleichung scheitert.' : 'Beide Gleichungen sind erfüllt.', pflicht: true },
+    { text: 'Multipliziert man eine Gleichung mit einer Zahl ungleich 0, ändert sich die Lösungsmenge nicht.', wahr: true },
+    { text: 'Zwei parallele, verschiedene Geraden haben unendlich viele gemeinsame Punkte.', wahr: false, grund: 'Sie haben keinen gemeinsamen Punkt.' },
+    { text: 'Ein System aus zwei Gleichungen mit zwei Variablen hat höchstens eine Lösung.', wahr: false, grund: 'Es kann auch keine oder unendlich viele geben.' },
+    { text: 'Schneiden sich die zugehörigen Geraden in genau einem Punkt, gibt es genau eine Lösung.', wahr: true },
+    { text: 'Jedes System aus drei Gleichungen mit drei Variablen hat genau eine Lösung.', wahr: false, grund: 'Es kann auch unlösbar sein.' },
+    { text: 'Das System \\(x + y = 3\\) und \\(x + y = 5\\) hat keine Lösung.', wahr: true },
+    { text: 'Beim Additionsverfahren darf man beide Gleichungen addieren, ohne die Lösung zu verändern.', wahr: true },
+  ];
+  const rest = mischen(pool.slice(1)).slice(0, 3);
+  const a = mischen([pool[0], ...rest]);
+  return aufgabe({ text: 'Entscheide jeweils, ob die Aussage wahr oder falsch ist.', teile: [wahrfalsch('Ordne jeder Aussage zu.', a, { afb: 2 })] });
+}
+
+function lgsFehler() {
+  for (;;) {
+    const x = zufall(1, 6), y = zufall(-4, 5), a1 = wahl([2, 3, 4]), a2 = wahl([1, 2, 3, 5]);
+    if (a1 + a2 === 0) continue;
+    const c1 = a1 * x + y, c2 = a2 * x - y, S = a1 + a2, fz = wahl([1, 2, 3]);
+    let zeile = fz, k = nz(-3, 3);
+    let z1 = c1 + c2, x1 = x, y1 = y;
+    if (zeile === 1) { z1 = c1 + c2 + S * k; x1 = x + k; y1 = c1 - a1 * x1; }
+    if (zeile === 2) { x1 = x + k; y1 = c1 - a1 * x1; }
+    if (zeile === 3) { y1 = y + k; }
+    return aufgabe({
+      text: 'Lena löst das Gleichungssystem mit dem Additionsverfahren. In ihrer Rechnung steckt genau ein Fehler.',
+      tex: [zeilen(gl([a1, 1], ['x', 'y'], c1), gl([a2, -1], ['x', 'y'], c2)),
+        `\\text{I + II: } ${S}x = ${z1}`, `x = ${x1}`, `\\text{I: } ${a1} \\cdot ${x1} + y = ${c1} \\Rightarrow y = ${y1}`],
+      teile: [
+        auswahl('In welcher Zeile steckt der erste Fehler?', ['In der Zeile „I + II“', 'In der Zeile „x = …“', 'In der Zeile mit „y = …“'], zeile - 1, { mischen: false, p: 1, afb: 2, loesung: ['Die Summe der rechten Seiten stimmt nicht.', 'Die Division ist falsch.', 'Beim Einsetzen ist ein Fehler passiert.'][zeile - 1] }),
+        zahl('Wie lautet die richtige Lösung?', [{ label: 'x =', soll: x }, { label: 'y =', soll: y }], { p: 2, afb: 2, loesung: `\\(x = ${x},\\ y = ${y}\\)` }),
+      ],
+    });
+  }
+}
+
+function lgsZuordnen() {
+  const mk = (typ) => {
+    const m = wahl([-2, -1, 2, 3]), b = zufall(-4, 4);
+    if (typ === 'eine') return [gerade(m, b), gerade(m + wahl([-1, 1, 2]), b + wahl([-2, 1, 3]))];
+    if (typ === 'keine') return [gerade(m, b), gerade(m, b + wahl([-3, 2, 4]))];
+    return [gerade(m, b), gerade(m, b)];
+  };
+  const typen = mischen(['eine', 'keine', 'unendlich']);
+  const sys = typen.map(mk);
+  const opt = [{ id: 'e', text: 'genau eine Lösung' }, { id: 'k', text: 'keine Lösung' }, { id: 'u', text: 'unendlich viele' }];
+  const kurzId = { eine: 'e', keine: 'k', unendlich: 'u' };
+  return aufgabe({
+    text: 'Ordne jedem Gleichungssystem die Anzahl der Lösungen zu.',
+    teile: [reihen('Wie viele Lösungen hat das System?', sys.map((g, i) => ({ label: `System ${i + 1}: \\(${g[0]}\\) und \\(${g[1]}\\)`, soll: kurzId[typen[i]] })), opt, { afb: 2, loesung: typen.map((t, i) => `System ${i + 1}: ${{ eine: 'genau eine', keine: 'keine', unendlich: 'unendlich viele' }[t]}`).join('<br>') })],
+  });
+}
+
+function lgsBegruenden() {
+  const m = wahl([2, 3]), a = wahl([1, 2]), b = wahl([2, 3]), c1 = zufall(2, 9), c2 = m * c1 + wahl([-3, -2, 2, 3]);
+  return aufgabe({
+    text: 'Gegeben ist das Gleichungssystem',
+    tex: zeilen(gl([a, b], ['x', 'y'], c1), gl([m * a, m * b], ['x', 'y'], c2)),
+    teile: [auswahl('Welche Begründung erklärt, warum das System keine Lösung hat?', [
+      `Die linke Seite von II ist das ${m}-fache der linken Seite von I, die rechte Seite aber nicht – ein Widerspruch.`,
+      'Die Koeffizienten von \\(x\\) und \\(y\\) sind verschieden.',
+      `In II steht die größere Zahl auf der rechten Seite.`,
+      'Ein System mit zwei Gleichungen hat nie eine Lösung.',
+    ], 0, { p: 2, afb: 3, loesung: `II − ${m}·I ergibt \\(0 = ${c2 - m * c1}\\) – das ist falsch.` })],
+  });
+}
+
+function lgsBeispiel() {
+  const x = zufall(-3, 5), y = zufall(-3, 5), a = nz(1, 4), b = nz(1, 4), c = a * x + b * y;
+  let a2 = nz(-3, 3), b2 = nz(-3, 3);
+  while (det2(a, b, a2, b2) === 0) { a2 = nz(-3, 3); b2 = nz(-3, 3); }
+  return aufgabe({
+    text: `Gegeben ist die Gleichung I: \\(${gl([a, b], ['x', 'y'], c)}\\). Gib eine zweite Gleichung \\(a_2x + b_2y = c_2\\) an, sodass das System genau die Lösung \\((${x}\\mid ${y})\\) hat.`,
+    teile: [beispiel('Gib \\(a_2\\), \\(b_2\\) und \\(c_2\\) an.', [{ label: 'a_2 =', soll: a2 }, { label: 'b_2 =', soll: b2 }, { label: 'c_2 =', soll: a2 * x + b2 * y }],
+      (v) => (det2(a, b, v[0], v[1]) === 0 ? 'Die Gleichung darf nicht zu I parallel sein.' : v[0] * x + v[1] * y === v[2] || 'Der Punkt muss die Gleichung erfüllen.'),
+      { p: 3, afb: 3, tipps: ['Setze \\(x\\) und \\(y\\) ein, um \\(c_2\\) zu bestimmen.'], loesung: `z. B. \\(${gl([a2, b2], ['x', 'y'], a2 * x + b2 * y)}\\)` })],
+  });
+}
+
+function lgsBewerten() {
+  const s = system2(4), ok = Math.random() < 0.5;
+  const [x, y] = ok ? [s.x, s.y] : [s.x, s.y + wahl([-2, -1, 1, 2])];
+  const lhs2 = s.k[1][0] * x + s.k[1][1] * y;
+  return aufgabe({
+    text: `Tim behauptet, die Lösung des Systems \\(${gl(s.k[0].slice(0, 2), ['x', 'y'], s.k[0][2])}\\), \\(${gl(s.k[1].slice(0, 2), ['x', 'y'], s.k[1][2])}\\) sei \\((${x}\\mid ${y})\\).`,
+    teile: [
+      zahl('Setze Tims Paar in Gleichung II ein. Welchen Wert hat die linke Seite?', [{ label: '', soll: lhs2 }], { p: 1, afb: 2, loesung: `\\(${lhs2}\\)` }),
+      auswahl('Stimmt Tims Behauptung?', ['ja', 'nein'], ok ? 0 : 1, { mischen: false, p: 2, afb: 3, loesung: ok ? 'Beide Gleichungen sind erfüllt.' : `Gleichung II ergibt ${lhs2} statt ${s.k[1][2]}.` }),
+    ],
+  });
+}
+
 export const bausteine = [
   { id: 'lgs:2x2', typ: 'rechnen', afb: 1, min: 6, pt: 3, erzeuge: loese2x2 },
   { id: 'lgs:3x3', typ: 'rechnen', afb: 2, min: 10, pt: 4, erzeuge: loese3x3 },
   { id: 'lgs:loesbarkeit', typ: 'komplex', afb: [2, 2, 3], min: 10, pt: 5, erzeuge: loesbarkeit },
   { id: 'lgs:text-trainer', typ: 'rechnen', afb: 2, min: 8, quelle: { trainer: 'text-lgs', stufe: 'mittel', punkte: { t0: 4 } }, trainer: 'text-lgs' },
+  { id: 'lgs:wahrfalsch', typ: 'wahrfalsch', afb: 2, min: 4, pt: 4, erzeuge: lgsWahrfalsch },
+  { id: 'lgs:zuordnen', typ: 'zuordnen', afb: 2, min: 4, pt: 3, erzeuge: lgsZuordnen },
+  { id: 'lgs:fehler', typ: 'fehler', afb: [2, 2], min: 7, pt: 3, erzeuge: lgsFehler },
+  { id: 'lgs:begruenden', typ: 'begruenden', afb: 3, min: 4, pt: 2, erzeuge: lgsBegruenden },
+  { id: 'lgs:beispiel', typ: 'beispiel', afb: 3, min: 6, pt: 3, erzeuge: lgsBeispiel },
+  { id: 'lgs:bewerten', typ: 'bewerten', afb: [2, 3], min: 5, pt: 3, erzeuge: lgsBewerten },
   { id: 'lgs:kino', typ: 'text', afb: [1, 2, 2, 2, 2, 3], min: 20, pt: 14, erzeuge: kino },
   { id: 'lgs:muesli', typ: 'text', afb: [1, 2, 2, 2, 3, 3], min: 22, pt: 14, erzeuge: muesli },
 ];

@@ -6,6 +6,7 @@ import { baueEingabe, leseTeil, setzeTeil } from '../ui/eingaben.js';
 import { bewerteTeil, bewerte } from './bewertung.js';
 import { TYPEN } from './bausteine.js';
 
+const AKTIV = Object.assign(document.createElement('div'), { className: 'aktiv' });
 const BUCH = 'abcdefghijkl';
 const mmss = (s) => `${s < 0 ? '+' : ''}${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 const pText = (p) => `${String(p).replace('.', ',')} P`;
@@ -60,7 +61,7 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
         ${uebung ? `<div class="arb-pruef"><button class="knopf mini" data-pruef>${icon('check')}Prüfen</button><button class="knopf mini leise" data-loes>${icon('tipp')}Lösung</button><span class="arb-rueck"></span></div>` : ''}`;
       teile.append(d);
       const ein = d.querySelector('.arb-ein');
-      baueEingabe(s, ein, null);
+      baueEingabe(s, ein, AKTIV);
       setzeTeil(s.eingabe, ein, antworten[schl]);
       teilEls[schl] = { d, ein, t, s };
     });
@@ -103,6 +104,7 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
     });
   };
   liste.addEventListener('input', lesen);
+  liste.addEventListener('click', (e) => { if (e.target.closest('.reihe-knoepfe button')) setTimeout(lesen, 0); });
   fortschritt();
 
   // Seitenleiste einklappen

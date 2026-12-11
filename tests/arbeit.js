@@ -51,6 +51,19 @@ for (const id of ids) {
   }
 }
 
+// Jeder Baustein: Musterantworten voll, leer null, Texte sauber
+for (const id of ids) {
+  const m = await ladeThema(id);
+  for (const bst of m.bausteine) for (let sd = 1; sd <= 40; sd++) {
+    const e = await materialisiere(bst.id, sd * 1013);
+    const b = { aufgaben: [e], pt: e.pt };
+    const r = bewerte(b, muster(b));
+    pruef(r.p === r.max && r.max === e.pt, `Muster ${bst.id} #${sd}: ${r.p}/${r.max}`);
+    pruef(bewerte(b, {}).p === 0, `leer ${bst.id}`);
+    pruef(!schlecht(`${e.text}${JSON.stringify(e.tex)}${e.teile.map((t) => t.step.frage + t.step.loesung).join()}`), `Text ${bst.id} #${sd}`);
+  }
+}
+
 // Teilpunkte bei mehreren Feldern
 {
   const e = await materialisiere('lgs:2x2', 4);

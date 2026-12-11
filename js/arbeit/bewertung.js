@@ -23,6 +23,11 @@ export function bewerteTeil(teil, antwort) {
     });
     return { p: rund((teil.p * richtig) / n), voll: false };
   }
+  if (s.eingabe.art === 'reihen' && s._soll && typeof antwort === 'object') {
+    const ks = Object.keys(s._soll);
+    const richtig = ks.filter((k) => String(antwort[k]) === String(s._soll[k])).length;
+    return { p: rund((teil.p * richtig) / ks.length), voll: false };
+  }
   return { p: 0, voll: false };
 }
 
