@@ -153,6 +153,11 @@
           "id": "trigonometrie"
         },
         {
+          "titel": "Einheitskreis und Bogenmaß",
+          "art": "trainer",
+          "id": "einheitskreis"
+        },
+        {
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-trigonometrie"

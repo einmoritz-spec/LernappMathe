@@ -72,6 +72,7 @@ export const GENERISCH = {
   ],
   "trigonometrie": [
     "trigonometrie",
+    "einheitskreis",
     "text-trigonometrie"
   ],
   "geraden-und-ebenen": [

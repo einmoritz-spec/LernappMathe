@@ -10,6 +10,7 @@ export const KURZ = {
   scheitelform: 'Quadratische Ergänzung, Scheitelform, Scheitelpunkt, Funktionsgleichung aus Scheitelpunkt und Punkt',
   parabelgerade: 'Schnittpunkte Parabel und Gerade, gleichsetzen, Diskriminante, Berührpunkt, Tangente',
   skalarprodukt: 'Skalarprodukt, Orthogonalität, Winkel zwischen Vektoren, rechter Winkel im Dreieck, Parameter',
+  einheitskreis: 'Bogenmaß und Gradmaß, Einheitskreis, exakte Werte von Sinus und Kosinus, Gleichungen sin x = c',
   fehlersuche: 'Fehler in Rechnungen finden, Aussagen wahr oder falsch, Terme zuordnen, binomische Formeln, Potenzen',
   lgs2: 'Gleichsetzungs-, Einsetzungs-, Additionsverfahren, Lösbarkeit',
   'text-lgs2': 'Hühner und Kaninchen, Eintritt, Tarife, Münzen, Boot, Mischung',
