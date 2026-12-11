@@ -55,6 +55,7 @@ export class SchrittAnsicht {
     f.className = 'erklaer-fenster';
     f.innerHTML = `<div class="erklaer-karte" role="dialog" aria-label="Erklärung">
       <div class="erklaer-kopf">${icon('buch')}<b>${this.titel || 'So geht’s'}</b><button class="symbol" data-x aria-label="Schließen">${icon('close')}</button></div>
+      ${e.bild ? `<div class="erklaer-bild">${e.bild}</div>` : ''}
       <ul>${e.punkte.map((p) => `<li>${mitFormeln(p)}</li>`).join('')}</ul>
       ${e.beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(e.beispiel)}</div>` : ''}
     </div>`;

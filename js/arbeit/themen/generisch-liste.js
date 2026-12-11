@@ -32,6 +32,7 @@ export const GENERISCH = {
     "text-prozent"
   ],
   "rationale-zahlen-und-wurzeln": [
+    "zahlbereiche",
     "rationale",
     "wurzeln"
   ],

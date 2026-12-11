@@ -653,7 +653,7 @@ async function fitSeite(n) {
 // ---------- Spickzettel: alle Merkkästen eines Themas auf einer Seite ----------
 function spickSeite(id) {
   const t = thema(id), b = BEREICHE.find((x) => x.id === t.bereich);
-  const karten = t.module.filter((m) => istFertig(m) && ERKL[m.id]).map((m) => `<article class="spick-karte"><h2><a href="#/ueben/${m.id}">${m.titel}</a></h2><ul>${ERKL[m.id].punkte.map((p) => `<li>${mitFormeln(p)}</li>`).join('')}</ul>${ERKL[m.id].beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(ERKL[m.id].beispiel)}</div>` : ''}</article>`).join('');
+  const karten = t.module.filter((m) => istFertig(m) && ERKL[m.id]).map((m) => `<article class="spick-karte"><h2><a href="#/ueben/${m.id}">${m.titel}</a></h2>${ERKL[m.id].bild ? `<div class="erklaer-bild">${ERKL[m.id].bild}</div>` : ''}<ul>${ERKL[m.id].punkte.map((p) => `<li>${mitFormeln(p)}</li>`).join('')}</ul>${ERKL[m.id].beispiel ? `<div class="erklaer-beispiel"><span>Beispiel</span>${mitFormeln(ERKL[m.id].beispiel)}</div>` : ''}</article>`).join('');
   ansicht.innerHTML = `<section class="spick" style="--farbe:${b.farbe}">
     <div class="spick-kopf"><a class="ts-zurueck" href="#/t/${t.id}">${icon('zurueck')}${t.titel}</a><div><h1>Spickzettel</h1><button class="ul-knopf" id="spickDruck" data-tip="Drucken">${icon('liste')}<span>Drucken</span></button></div><p>${t.titel}</p></div>
     ${karten ? `<div class="spick-raster">${karten}</div>` : '<p class="leer">Für dieses Thema gibt es noch keinen Spickzettel.</p>'}

@@ -284,3 +284,4 @@
   .ueben .aufgabe { top: var(--kh, 92px); }
 }
 .option { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.erklaer-bild { margin: 4px 0 12px; }

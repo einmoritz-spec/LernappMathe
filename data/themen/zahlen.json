@@ -145,8 +145,13 @@
       "id": "rationale-zahlen-und-wurzeln",
       "jahrgang": "7-8",
       "titel": "Rationale Zahlen und Wurzeln",
-      "inhalte": "ℚ, ℤ, ℝ, Quadratwurzel, Näherungswerte",
+      "inhalte": "ℕ, ℤ, ℚ, ℝ, Quadratwurzel, Näherungswerte",
       "module": [
+        {
+          "titel": "Zahlbereiche",
+          "art": "trainer",
+          "id": "zahlbereiche"
+        },
         {
           "titel": "Rechnen mit rationalen Zahlen",
           "art": "trainer",

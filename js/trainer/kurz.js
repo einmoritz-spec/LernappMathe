@@ -27,6 +27,7 @@ export const KURZ = {
   abbildungen: 'Spiegeln, Verschieben, Drehen, Punktspiegelung, Achsenspiegelung im Koordinatensystem',
   dreieckskonstruktion: 'Dreieckskonstruktion, SSS SWS WSW, Dreiecksungleichung, Kongruenzsätze',
   koerper56: 'Würfel, Quader, Prisma, Pyramide, Netze, Ecken Kanten Flächen, Oberfläche, Volumen',
+  zahlbereiche: 'ℕ, ℤ, ℚ, ℝ: kleinster Zahlbereich, Zugehörigkeit, rational oder irrational, Aussagen prüfen',
   fehlersuche: 'Fehler in Rechnungen finden, Aussagen wahr oder falsch, Terme zuordnen, binomische Formeln, Potenzen',
   lgs2: 'Gleichsetzungs-, Einsetzungs-, Additionsverfahren, Lösbarkeit',
   'text-lgs2': 'Hühner und Kaninchen, Eintritt, Tarife, Münzen, Boot, Mischung',

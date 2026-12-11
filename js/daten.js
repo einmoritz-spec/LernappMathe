@@ -129,6 +129,7 @@ export const TRAINER = {
   'abbildungen': () => import('./trainer/abbildungen/index.js'),
   'dreieckskonstruktion': () => import('./trainer/dreieckskonstruktion/index.js'),
   'koerper56': () => import('./trainer/koerper56/index.js'),
+  zahlbereiche: () => import('./trainer/zahlbereiche/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
