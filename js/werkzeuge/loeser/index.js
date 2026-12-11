@@ -173,7 +173,7 @@ export function loeserWerkzeug(huelle, { speicher, sichern }) {
   const zweitW = q('#loZweitW'), zweit = q('#loZweit');
 
   const segment = (id, liste, aktiv, tips = {}) => `<div class="segment" id="${id}">${liste.map(([k, t]) => `<button data-k="${k}" class="${k === aktiv ? 'aktiv' : ''}"${tips[k] ? ` data-tip="${tips[k]}"` : ''}>${t}</button>`).join('')}</div>`;
-  const MENGEN_TIP = { N: 'Natürliche Zahlen: 0, 1, 2, 3, …', Z: 'Ganze Zahlen: …, −2, −1, 0, 1, 2, …', Q: 'Rationale Zahlen: alle Brüche, z. B. ½, −0,75', R: 'Reelle Zahlen: alle Zahlen, auch √2 und π' };
+  const MENGEN_TIP = { N: 'Natürliche Zahlen: 0, 1, 2, 3, …', Z: 'Ganze Zahlen: …, −2, −1, 0, 1, 2, …', Q: 'Rationale Zahlen: alle Brüche, z. B. ½, −0,75', R: 'Reelle Zahlen: alle Zahlen auf dem Zahlenstrahl, auch √2 und π' };
 
   const rechne = () => {
     q('#loTiefe').querySelectorAll('button').forEach((b) => b.classList.toggle('aktiv', b.dataset.t === z.tiefe));
