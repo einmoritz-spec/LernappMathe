@@ -43,7 +43,9 @@ export function zahlSchritt({ id, titel, frage, felder, tipps = [], loesung, tol
     pruefe: (w) => {
       const werte = felder.map((f, i) => zahlWert(w[`v${i}`]));
       if (werte.some((v) => !Number.isFinite(v))) return { ok: false, hinweis: 'Bitte Zahlen eingeben (z. B. 2,5 oder 3/4 oder 2π).' };
-      if (felder.every((f, i) => Math.abs(werte[i] - f.soll) <= tol + Math.abs(f.soll) * 1e-4)) return { ok: true };
+      // ganzzahlige Sollwerte (z. B. große Zahlen) müssen exakt stimmen, sonst greift die relative Toleranz
+      const grenze = (f) => (Number.isInteger(f.soll) && tol === 0.011 && Math.abs(f.soll) >= 100 ? 1e-9 : tol + Math.abs(f.soll) * 1e-4);
+      if (felder.every((f, i) => Math.abs(werte[i] - f.soll) <= grenze(f))) return { ok: true };
       for (const fa of falsch) if (fa.werte.every((v, i) => Math.abs(werte[i] - v) <= tol)) return { ok: false, hinweis: fa.hinweis };
       return { ok: false, hinweis: tipps[0] || 'Noch nicht richtig.' };
     },

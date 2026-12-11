@@ -9,6 +9,16 @@
       "inhalte": "Stellenwerte, Rechenregeln, Teilbarkeit, Primfaktoren, ggT und kgV",
       "module": [
         {
+          "titel": "Große Zahlen und Runden",
+          "art": "trainer",
+          "id": "grosszahlen"
+        },
+        {
+          "titel": "Schriftlich rechnen",
+          "art": "trainer",
+          "id": "schriftlich"
+        },
+        {
           "titel": "Rechenregeln",
           "art": "trainer",
           "id": "rechenregeln"
@@ -22,6 +32,11 @@
           "titel": "ggT und kgV",
           "art": "trainer",
           "id": "ggtkgv"
+        },
+        {
+          "titel": "Negative Zahlen",
+          "art": "trainer",
+          "id": "ganzezahlen"
         },
         {
           "titel": "Zahlenrechner",
@@ -56,6 +71,11 @@
           "titel": "Bruchrechnen",
           "art": "trainer",
           "id": "bruchrechnen"
+        },
+        {
+          "titel": "Bruchteile",
+          "art": "trainer",
+          "id": "bruchteile"
         },
         {
           "titel": "Bruch ↔ Dezimalzahl",

@@ -13,12 +13,14 @@
           "art": "werkzeug"
         },
         {
-          "titel": "Winkel messen und zeichnen",
-          "art": "trainer"
+          "titel": "Winkel erkennen und berechnen",
+          "art": "trainer",
+          "id": "winkelarten"
         },
         {
-          "titel": "Abbildungen",
-          "art": "trainer"
+          "titel": "Abbildungen im Koordinatensystem",
+          "art": "trainer",
+          "id": "abbildungen"
         }
       ]
     },
@@ -32,6 +34,11 @@
           "titel": "Flächen und Volumen",
           "art": "trainer",
           "id": "flaechen56"
+        },
+        {
+          "titel": "Körper und Netze",
+          "art": "trainer",
+          "id": "koerper56"
         }
       ]
     },
@@ -55,8 +62,9 @@
       "inhalte": "Arten, Kongruenz, Konstruktion, Winkelsummen",
       "module": [
         {
-          "titel": "Dreieckskonstruktion",
-          "art": "trainer"
+          "titel": "Dreiecke konstruieren",
+          "art": "trainer",
+          "id": "dreieckskonstruktion"
         },
         {
           "titel": "Vierecke",

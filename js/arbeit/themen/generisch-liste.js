@@ -1,9 +1,12 @@
 // Themen, deren Klassenarbeits-Bausteine aus den Übungs-Trainern entstehen (erzeugt aus data/themen/*.json)
 export const GENERISCH = {
   "natuerliche-zahlen": [
+    "grosszahlen",
+    "schriftlich",
     "rechenregeln",
     "teilbarkeit",
-    "ggtkgv"
+    "ggtkgv",
+    "ganzezahlen"
   ],
   "gleichungssysteme-zwei-variablen": [
     "lgs2",
@@ -14,6 +17,7 @@ export const GENERISCH = {
   ],
   "brueche": [
     "bruchrechnen",
+    "bruchteile",
     "bruchdezimal"
   ],
   "groessen": [
@@ -47,13 +51,19 @@ export const GENERISCH = {
     "expgleichungen"
   ],
   "umfang-flaeche-volumen": [
-    "flaechen56"
+    "flaechen56",
+    "koerper56"
   ],
   "winkelbeziehungen": [
     "winkelbeziehungen"
   ],
   "dreiecke-und-vierecke": [
+    "dreieckskonstruktion",
     "vierecke"
+  ],
+  "grundbegriffe-und-abbildungen": [
+    "winkelarten",
+    "abbildungen"
   ],
   "kreise": [
     "kreis",
