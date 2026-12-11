@@ -1,0 +1,151 @@
+// Themen, deren Klassenarbeits-Bausteine aus den Übungs-Trainern entstehen (erzeugt aus data/themen/*.json)
+export const GENERISCH = {
+  "natuerliche-zahlen": [
+    "rechenregeln",
+    "teilbarkeit",
+    "ggtkgv"
+  ],
+  "einfache-gleichungen": [
+    "umkehraufgabe"
+  ],
+  "brueche": [
+    "bruchrechnen",
+    "bruchdezimal"
+  ],
+  "groessen": [
+    "einheiten",
+    "massstab"
+  ],
+  "dezimalbrueche": [
+    "dezimal"
+  ],
+  "prozentrechnung": [
+    "prozent",
+    "text-prozent"
+  ],
+  "rationale-zahlen-und-wurzeln": [
+    "rationale",
+    "wurzeln"
+  ],
+  "gleichungen-und-ungleichungen": [
+    "gleichungen",
+    "text-gleichungen"
+  ],
+  "arbeiten-mit-variablen": [
+    "terme",
+    "binomisch",
+    "bruchterme"
+  ],
+  "potenzen-und-logarithmen": [
+    "potenzen",
+    "logarithmen",
+    "expgleichungen"
+  ],
+  "umfang-flaeche-volumen": [
+    "flaechen56"
+  ],
+  "winkelbeziehungen": [
+    "winkelbeziehungen"
+  ],
+  "dreiecke-und-vierecke": [
+    "vierecke"
+  ],
+  "kreise": [
+    "kreis"
+  ],
+  "koerper": [
+    "koerper",
+    "text-koerper"
+  ],
+  "aehnlichkeit": [
+    "strahlensaetze"
+  ],
+  "satzgruppe-des-pythagoras": [
+    "pythagoras"
+  ],
+  "trigonometrie": [
+    "trigonometrie",
+    "text-trigonometrie"
+  ],
+  "geraden-und-ebenen": [
+    "lagebeziehungen",
+    "abstaende",
+    "ebenenformen"
+  ],
+  "kreise-in-koordinaten": [
+    "kreisgleichung"
+  ],
+  "proportionalitaet": [
+    "dreisatz"
+  ],
+  "lineare-funktionen": [
+    "steigung",
+    "geradengleichung",
+    "schnittpunkt",
+    "text-lineare-funktionen"
+  ],
+  "quadratische-gleichungen-und-funktionen": [
+    "quadratische-gleichungen",
+    "parabeln",
+    "text-quadratisch"
+  ],
+  "funktionsklassen": [
+    "potenzfunktionen",
+    "exponentialfunktionen",
+    "sinusfunktionen",
+    "wurzel-log-funktionen",
+    "umkehrfunktion",
+    "parameter-erkennen",
+    "wachstum",
+    "text-funktionsklassen"
+  ],
+  "grenzwerte-und-aenderungsraten": [
+    "aenderungsraten"
+  ],
+  "differentialrechnung": [
+    "ableiten",
+    "nullstellen",
+    "kurvendiskussion",
+    "tangente",
+    "extremwert",
+    "steckbrief",
+    "text-differential"
+  ],
+  "integralrechnung": [
+    "stammfunktionen",
+    "flaechen",
+    "aufleiten",
+    "text-integral"
+  ],
+  "daten-darstellen": [
+    "diagramme",
+    "kenngroessen"
+  ],
+  "wahrscheinlichkeit": [
+    "haeufigkeiten",
+    "laplace"
+  ],
+  "mehrstufige-zufallsversuche": [
+    "kombinatorik",
+    "baumdiagramm"
+  ],
+  "haeufigkeitsverteilungen": [
+    "streuung",
+    "boxplot"
+  ],
+  "zufallsgroessen": [
+    "erwartungswert",
+    "text-stochastik"
+  ],
+  "bedingte-wahrscheinlichkeit": [
+    "vierfeldertafel"
+  ],
+  "binomialverteilung": [
+    "binomial",
+    "text-binomial"
+  ],
+  "normalverteilung-und-intervalle": [
+    "beurteilende-statistik",
+    "normalverteilung"
+  ]
+};

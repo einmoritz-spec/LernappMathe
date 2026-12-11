@@ -1,7 +1,7 @@
 // Klassenarbeit zusammenstellen: Planer, Code (teilbar), Aufbau
 
 import { mulberry32 } from '../core/samen.js';
-import { katalog, kurzId, materialisiere } from './bausteine.js';
+import { katalog, kurzId, kurzVerfuegbar, materialisiere } from './bausteine.js';
 
 export const DAUER = { 30: { pt: 25, kurz: 5 }, 45: { pt: 40, kurz: 8 }, 90: { pt: 80, kurz: 12 } };
 export const NIVEAU = {
@@ -30,7 +30,7 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
   const rng = mulberry32(seed);
   const kat = await katalog(themen);
   const ziel = DAUER[d].pt;
-  const nKurz = DAUER[d].kurz;
+  const nKurz = (await kurzVerfuegbar(themen)) ? DAUER[d].kurz : 0;
   const rest = kat.filter((b) => b.typ !== 'kurz');
   let beste = null, besteWert = Infinity;
   for (let versuch = 0; versuch < 80; versuch++) {
@@ -49,14 +49,14 @@ export async function plane(konfig, seed = Math.floor(Math.random() * 2 ** 31)) 
       pt += b.pt; min += b.min;
     }
     if (!wahl.length) continue;
-    const afb = afbProzent([{ id: kurzId(themen, nKurz), pt: nKurz }, ...wahl], kat);
+    const afb = afbProzent([...(nKurz ? [{ id: kurzId(themen, nKurz), pt: nKurz }] : []), ...wahl], kat);
     const abw = afb.reduce((s, a, i) => s + Math.abs(a - NIVEAU[n].ziel[i]), 0);
     const wert = Math.abs(pt - ziel) * 3 + abw * 0.5 + (min > d ? (min - d) * 2 : 0) + (dupe ? 15 : 0)
-      + (wahl.some((b) => b.typ === 'text') ? 0 : 20) - new Set(wahl.map((b) => b.typ)).size * 3;
+      + (wahl.some((b) => b.typ === 'text') || !rest.some((b) => b.typ === 'text') ? 0 : 20) - new Set(wahl.map((b) => b.typ)).size * 3;
     if (wert < besteWert) { besteWert = wert; beste = wahl; }
   }
   const sortiert = [...(beste || [])].sort((a, b) => RANG[a.typ] - RANG[b.typ] || Math.min(...a.afb) - Math.min(...b.afb));
-  const p = [[kurzId(themen, nKurz), Math.floor(rng() * 2 ** 31)], ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
+  const p = [...(nKurz ? [[kurzId(themen, nKurz), Math.floor(rng() * 2 ** 31)]] : []), ...sortiert.map((b) => [b.id, Math.floor(rng() * 2 ** 31)])];
   return { ...konfig, p, seed };
 }
 

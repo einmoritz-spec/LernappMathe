@@ -16,7 +16,7 @@ const muster = (b) => {
 };
 const schlecht = (s) => /NaN|undefined|Infinity/.test(s);
 
-const ids = Object.keys(THEMEN);
+const ids = ['lineare-gleichungssysteme', 'vektoren'];
 const kombis = [...ids.map((t) => [t]), ids];
 for (const themen of kombis) for (const d of Object.keys(DAUER)) for (const niv of Object.keys(NIVEAU)) for (let seed = 1; seed <= 6; seed++) {
   const k = { themen, d: +d, n: niv, h: 'tr', m: 'arbeit' };
@@ -63,6 +63,33 @@ for (const id of ids) {
     pruef(!schlecht(`${e.text}${JSON.stringify(e.tex)}${e.teile.map((t) => t.step.frage + t.step.loesung).join()}`), `Text ${bst.id} #${sd}`);
   }
 }
+
+// Generische Themen (aus Trainern): erzeugbar, Texte sauber, Code-Rundreise, Muster soweit ableitbar
+const musterTeil = (st) => (st._f ? (st._plain ? { t: st._plain } : undefined) : st.eingabe.art === 'felder' && Array.isArray(st._soll) ? Object.fromEntries(st._soll.map((v, k) => [`v${k}`, fmt(v)])) : st.eingabe.art === 'auswahl' ? st._soll : st.eingabe.art === 'reihen' ? st._soll : undefined);
+let generisch = 0;
+for (const t of Object.keys(THEMEN).filter((x) => !ids.includes(x))) {
+  const m = await ladeThema(t);
+  pruef(m.bausteine.length > 0, `Keine Bausteine ${t}`);
+  for (const bst of m.bausteine) for (let sd = 1; sd <= 5; sd++) {
+    let e;
+    try { e = await materialisiere(bst.id, sd * 733); } catch (err) { pruef(false, `${bst.id}: ${err.message}`); continue; }
+    generisch++;
+    pruef(e.pt > 0 && Number.isFinite(e.pt), `Punkte ${bst.id}`);
+    pruef(!schlecht(`${e.text}${JSON.stringify(e.tex)}${e.teile.map((x) => x.step.frage + x.step.loesung).join()}`), `Text ${bst.id} #${sd}`);
+    const ant = {}; let alle = true;
+    e.teile.forEach((x, j) => { const a = musterTeil(x.step); if (a === undefined) alle = false; else ant[`0:${j}`] = a; });
+    if (alle) { const r = bewerte({ aufgaben: [e], pt: e.pt }, ant); pruef(r.p === r.max, `Muster ${bst.id} #${sd}: ${r.p}/${r.max}`); }
+    pruef(bewerte({ aufgaben: [e], pt: e.pt }, {}).p === 0, `leer ${bst.id}`);
+  }
+  for (const d of [30, 90]) {
+    const a = await plane({ themen: [t], d, n: 'standard', h: 'tr', m: 'arbeit' }, 7);
+    const b = await baue(a);
+    pruef(b.aufgaben.length > 0 && b.pt > 0, `Plan ${t} ${d}`);
+    const c = ausCode(zuCode(a)); const b2 = await baue(c);
+    pruef(b2.aufgaben.every((x, i) => x.text === b.aufgaben[i].text), `Code ${t}`);
+  }
+}
+console.log(`Generische Bausteine geprüft: ${generisch}`);
 
 // Teilpunkte bei mehreren Feldern
 {

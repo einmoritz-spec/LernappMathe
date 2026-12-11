@@ -11,6 +11,21 @@ const BUCH = 'abcdefghijkl';
 const mmss = (s) => `${s < 0 ? '+' : ''}${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 const pText = (p) => `${String(p).replace('.', ',')} P`;
 
+export async function zeigeGrafik(host, gr) {
+  host.hidden = false;
+  const { Grafik, FARBEN } = await import('../ui/grafik.js');
+  const g = new Grafik(host, { einheiten: gr.einheiten || { x: 12, y: 10 } });
+  g.einheiten = gr.einheiten || { x: 12, y: 10 };
+  g.kam.zoom = 1;
+  g.zentriere(gr.mitte?.x || 0, gr.mitte?.y || 0);
+  g.setze({ funktionen: gr.funktionen || (gr.f ? [{ f: gr.f, farbe: FARBEN[0] }] : []), kreuze: [], punkte: gr.punkte || [], flaechen: gr.flaechen || [], polygone: gr.polygone || [], texte: gr.texte || [], boegen: gr.boegen || [], raster: gr.raster !== false });
+}
+export async function zeigeBalken(host, bl) {
+  host.hidden = false;
+  const { Balken } = await import('../ui/balken.js');
+  new Balken(host).setze({ erwartung: null, labels: null, alleFarbig: false, markiert: [], ...bl });
+}
+
 export function texZeilen(tex) {
   if (!tex) return '';
   const l = Array.isArray(tex) ? tex : [tex];
@@ -44,12 +59,14 @@ export function arbeitAnsicht(host, b, ktx, { code, laufend }) {
     const el = document.createElement('article');
     el.className = 'arb-aufgabe'; el.id = `arb${i}`;
     el.innerHTML = `<header><h2>Aufgabe ${i + 1}</h2><span class="arb-typ">${TYPEN[a.typ] || ''}</span><span class="arb-p">${pText(a.pt)}</span></header>
-      <p class="arb-text">${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<div class="arb-raum" hidden></div><div class="arb-teile"></div>`;
+      <p class="arb-text">${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}<div class="arb-raum" hidden></div><div class="arb-grafik" hidden></div><div class="arb-balken" hidden></div><div class="arb-teile"></div>`;
     liste.append(el);
     if (a.raum) {
       const r = el.querySelector('.arb-raum'); r.hidden = false;
       import('../ui/raum.js').then(({ Raum3D }) => { const R = new Raum3D(r); R.setze(a.raum.objekte, { bereich: a.raum.bereich }); }).catch(() => { r.hidden = true; });
     }
+    if (a.grafik) zeigeGrafik(el.querySelector('.arb-grafik'), a.grafik);
+    if (a.balken) zeigeBalken(el.querySelector('.arb-balken'), a.balken);
     const teile = el.querySelector('.arb-teile');
     a.teile.forEach((t, j) => {
       const s = t.step, schl = `${i}:${j}`;

@@ -1,0 +1,43 @@
+// Klassenarbeits-Bausteine aus vorhandenen Übungs-Trainern
+
+import { TRAINER } from '../../daten.js';
+import { GENERISCH } from './generisch-liste.js';
+
+export const hatGenerisch = (id) => !!GENERISCH[id];
+
+const einTex = (t) => (t ? `\\(${[].concat(t).join(',\\quad ')}\\)` : '');
+
+// Kurzaufgabe aus einer leichten Trainer-Aufgabe mit genau einem Schritt (ohne Bild)
+function mini(mod) {
+  return () => {
+    for (let i = 0; i < 12; i++) {
+      const a = mod.neueAufgabe(mod.stufen[0]);
+      if (a.grafik || a.raum || a.balken) continue;
+      const ctx = { antworten: {}, nr: 0, tipps: 0 };
+      const s = a.naechster(ctx);
+      if (!s) continue;
+      ctx.antworten[s.id] = s.loesungWert; ctx.nr++;
+      if (a.naechster(ctx)) continue;
+      if (s.eingabe.art === 'tabelle' || s.eingabe.art === 'punkte') continue;
+      return { ...s, id: '', titel: '', frage: `${a.text || ''} ${einTex(a.tex)} ${s.frage || ''}`.trim(), p: 1, afb: 1 };
+    }
+    return null;
+  };
+}
+
+export async function generischesThema(id) {
+  const bausteine = [], kurz = [], trainer = [];
+  for (const tid of GENERISCH[id]) {
+    let mod;
+    try { mod = await TRAINER[tid](); } catch { continue; }
+    trainer.push(tid);
+    const text = tid.startsWith('text-');
+    const n = mod.stufen.length;
+    mod.stufen.forEach((stufe, i) => {
+      const afb = text ? Math.min(3, 2 + (n > 1 ? Math.round((i * 1) / (n - 1)) : 0)) : 1 + Math.round((i * 2) / Math.max(1, n - 1));
+      bausteine.push({ id: `${id}:${tid}:${stufe}`, typ: text ? 'text' : 'rechnen', afb, generisch: true, quelle: { trainer: tid, stufe }, trainer: tid, titel: mod.titel });
+    });
+    if (!text) kurz.push(mini(mod));
+  }
+  return { bausteine, kurz, trainer };
+}

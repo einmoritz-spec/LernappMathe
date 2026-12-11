@@ -4,9 +4,11 @@ import { aufgabeMitSamen, mitSamen } from '../core/samen.js';
 import { TRAINER } from '../daten.js';
 
 // Themen mit Klassenarbeits-Bausteinen
+import { GENERISCH } from './themen/generisch-liste.js';
 export const THEMEN = {
   'lineare-gleichungssysteme': () => import('./themen/lineare-gleichungssysteme.js'),
   vektoren: () => import('./themen/vektoren.js'),
+  ...Object.fromEntries(Object.keys(GENERISCH).map((id) => [id, () => import('./themen/generisch.js').then((m) => m.generischesThema(id))])),
 };
 export const hatArbeit = (themaId) => !!THEMEN[themaId];
 
@@ -53,21 +55,25 @@ function sammle(aufgabe, baustein) {
   return teile;
 }
 
+const PRAEFIX = { lgs: 'lineare-gleichungssysteme', vek: 'vektoren' };
 const spiegel = {}; // Bausteine nach Id
 export async function suche(id) {
   if (spiegel[id]) return spiegel[id];
-  for (const t of Object.keys(THEMEN)) {
-    const m = await ladeThema(t);
-    for (const b of m.bausteine) spiegel[b.id] = { ...b, thema: t };
-  }
+  const t = PRAEFIX[id.split(':')[0]] || id.split(':')[0];
+  const m = await ladeThema(t);
+  for (const b of m?.bausteine || []) spiegel[b.id] = { ...b, thema: t };
   return spiegel[id] || null;
 }
 
 // Kurzaufgaben (Teil A) aus den Pools der Themen
-async function kurzAufgaben(id, samen) {
+async function kurzAufgaben(id, samen0) {
+  for (let v = 0; v < 12; v++) { try { return await kurzVersuch(id, (samen0 + v * 99991) >>> 0, samen0); } catch (e) { if (v === 11) throw e; } }
+}
+async function kurzVersuch(id, samen, orig) {
   const { themen, n } = lieseKurzId(id);
   const pool = [];
   for (const t of themen) { const m = await ladeThema(t); (m?.kurz || []).forEach((f, i) => pool.push([t, i, f])); }
+  if (!pool.length) throw new Error('Keine Kurzaufgaben');
   const teile = [];
   const gemerkt = new Set();
   for (let k = 0; k < n; k++) {
@@ -77,11 +83,17 @@ async function kurzAufgaben(id, samen) {
     for (let z = 1; z < 30 && gemerkt.has(`${wahl[0]}${wahl[1]}`) && gemerkt.size < pool.length; z++)
       mitSamen((samen + k * 7919 + z * 104729) >>> 0, () => { wahl = pool[Math.floor(Math.random() * pool.length)]; });
     gemerkt.add(`${wahl[0]}${wahl[1]}`);
-    const step = mitSamen((samen + k * 31 + 5) >>> 0, wahl[2]);
+    let step = mitSamen((samen + k * 31 + 5) >>> 0, wahl[2]);
+    for (let z = 1; !step && z < 25; z++) {
+      mitSamen((samen + k * 7919 + z * 31337) >>> 0, () => { wahl = pool[Math.floor(Math.random() * pool.length)]; });
+      step = mitSamen((samen + k * 31 + z * 17) >>> 0, wahl[2]);
+    }
+    if (!step) continue;
     step.id = `k${k}`;
     teile.push({ step, p: 1, afb: 1, ctx: { antworten: {}, nr: 0, tipps: 0 } });
   }
-  return { id, typ: 'kurz', samen, titel: 'Kurzaufgaben', text: 'Löse die Aufgaben ohne Taschenrechner.', tex: null, aufgabe: null, teile, pt: teile.length, thema: themen[0], trainer: null };
+  if (!teile.length) throw new Error('Keine Kurzaufgaben');
+  return { id, typ: 'kurz', samen: orig, titel: 'Kurzaufgaben', text: 'Löse die Aufgaben ohne Taschenrechner.', tex: null, aufgabe: null, teile, pt: teile.length, thema: themen[0], trainer: null };
 }
 
 // Baustein → konkrete Aufgabe mit Teilen
@@ -95,21 +107,30 @@ export async function materialisiere(id, samen) {
     aufgabe = aufgabeMitSamen(() => mod.neueAufgabe(b.quelle.stufe), samen);
   } else aufgabe = aufgabeMitSamen(b.erzeuge, samen);
   const teile = sammle(aufgabe, b);
+  const pt = teile.reduce((s, t) => s + t.p, 0);
+  const typ = b.generisch && b.typ === 'rechnen' && pt >= 8 ? 'komplex' : b.typ;
   return {
-    id, typ: b.typ, samen, titel: b.titel || TYPEN[b.typ], text: aufgabe.text, tex: aufgabe.tex || null,
+    id, typ, samen, titel: b.titel || TYPEN[b.typ], text: aufgabe.text, tex: aufgabe.tex || null,
     grafik: aufgabe.grafik || null, raum: aufgabe.raum || null, aufgabe, teile,
-    pt: teile.reduce((s, t) => s + t.p, 0), thema: b.thema, trainer: b.trainer || null, quelle: b.quelle || null,
+    pt, thema: b.thema, trainer: b.trainer || null, quelle: b.quelle || null,
   };
 }
 
 // Nominelle Eckdaten aller Bausteine der Themen (für die Planung)
+export async function kurzVerfuegbar(themen) {
+  for (let sd = 1; sd <= 3; sd++) { try { await kurzAufgaben(kurzId(themen, 1), sd); return true; } catch { /* weiter */ } }
+  return false;
+}
+
 export async function katalog(themen) {
   const liste = [];
   for (const t of themen) {
     const m = await ladeThema(t);
     for (const b of m?.bausteine || []) {
-      const e = await materialisiere(b.id, 12345);
-      liste.push({ id: b.id, typ: b.typ, thema: t, pt: e.pt, min: b.min || 8, afb: e.teile.map((x) => x.afb) });
+      let e;
+      try { e = await materialisiere(b.id, 12345); } catch { continue; }
+      if (!e.pt || e.pt > 40) continue;
+      liste.push({ id: b.id, typ: e.typ, thema: t, pt: e.pt, min: b.min || Math.max(4, Math.ceil(e.pt * 1.4)), afb: e.teile.map((x) => x.afb) });
     }
   }
   return liste;

@@ -4,7 +4,7 @@ import { mitFormeln } from '../ui/formel.js';
 import { icon } from '../ui/icons.js';
 import { TYPEN } from './bausteine.js';
 import { NIVEAU } from './zusammenstellen.js';
-import { texZeilen } from './ansicht.js';
+import { texZeilen, zeigeGrafik, zeigeBalken } from './ansicht.js';
 
 const BUCH = 'abcdefghijkl';
 const pText = (p) => `${String(p).replace('.', ',')} P`;
@@ -27,7 +27,7 @@ const loesungText = (s) => {
 function blatt(b, loesung) {
   const seiten = b.aufgaben.map((a, i) => `<section class="dr-aufgabe dr-${a.typ}">
     <header><b>Aufgabe ${i + 1}</b><span>${TYPEN[a.typ] || ''}</span><em>${pText(a.pt)}</em></header>
-    <p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}
+    <p>${mitFormeln(a.text || '')}</p>${texZeilen(a.tex)}${a.grafik ? `<div class="dr-bild" id="drg${i}" hidden></div>` : ''}${a.balken ? `<div class="dr-bild" id="drb${i}" hidden></div>` : ''}
     ${a.teile.map((t, j) => `<div class="dr-teil">
       <div class="dr-frage"><b>${a.teile.length > 1 ? (a.typ === 'kurz' ? `${j + 1}.` : `${BUCH[j]})`) : ''}</b><span>${mitFormeln(t.step.frage)}</span><em>${pText(t.p)}</em></div>
       ${loesung ? `<div class="dr-loesung">${loesungText(t.step)}</div>` : eingabeDruck(t.step)}
@@ -48,7 +48,13 @@ export function druckSeite(host, b, code) {
       <div class="segment arb-seg" id="drArt"><button data-v="a" class="aktiv">Aufgabenblatt</button><button data-v="l">Lösungsblatt</button></div>
       <button class="knopf haupt" id="drDruck">${icon('liste')}Drucken</button></header>
     <div id="drBlatt"></div></section>`;
-  const zeichne = () => { host.querySelector('#drBlatt').innerHTML = blatt(b, loesung); };
+  const zeichne = () => {
+    host.querySelector('#drBlatt').innerHTML = blatt(b, loesung);
+    b.aufgaben.forEach((a, i) => {
+      if (a.grafik) zeigeGrafik(host.querySelector(`#drg${i}`), a.grafik);
+      if (a.balken) zeigeBalken(host.querySelector(`#drb${i}`), a.balken);
+    });
+  };
   zeichne();
   host.querySelector('#drArt').addEventListener('click', (e) => {
     const bt = e.target.closest('[data-v]'); if (!bt) return;
