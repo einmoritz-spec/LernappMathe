@@ -51,7 +51,7 @@ export function taschenrechner({ speicher, sichern, werkzeuge = [] }) {
   huelle.setAttribute('role', 'dialog');
   huelle.setAttribute('aria-label', 'Taschenrechner');
   huelle.innerHTML = `
-    <div class="tr-kopf" id="trKopf"><span class="tr-griff" aria-hidden="true"></span><button class="tr-titel" id="trTitel" aria-haspopup="true" aria-expanded="false"><b id="trTitelText">Taschenrechner</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="tr-fueller"></span>
+    <div class="tr-kopf" id="trKopf"><span class="tr-griff" aria-hidden="true"></span><button class="tr-titel" id="trTitel" aria-haspopup="true" aria-expanded="false"><b id="trTitelText">Taschenrechner</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="tr-fueller"></span><span class="tr-wz-akt" id="trWzAkt"></span>
       <button class="tr-ikon" id="trVerlaufKnopf" data-tip="Verlauf" aria-label="Verlauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
       <button class="tr-ikon" id="trZu" data-tip="Schließen" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -421,11 +421,16 @@ export function taschenrechner({ speicher, sichern, werkzeuge = [] }) {
     if (!handy()) begrenzen();
     q('#trVerlaufKnopf').hidden = !!aktivWz;
     verlaufBox.hidden = true;
-    for (const [id, el] of instanzen) el.hidden = !aktivWz || aktivWz.id !== id;
+    for (const [id, el] of instanzen) { const an = !!aktivWz && aktivWz.id === id; el.hidden = !an; if (el._akt) el._akt.hidden = !an; }
     if (aktivWz && !instanzen.has(aktivWz.id)) {
       const el = document.createElement('div'); el.className = 'tr-wz-inhalt'; el.innerHTML = '<p class="tr-wz-laed">Lädt …</p>';
       wzBox.append(el); instanzen.set(aktivWz.id, el);
-      try { const start = await aktivWz.lade(); el.innerHTML = ''; start(el, { speicher, sichern }); if (!handy()) begrenzen(); }
+      try { const start = await aktivWz.lade(); el.innerHTML = ''; start(el, { speicher, sichern });
+        // Beispiel/Leeren wandern als Symbolknöpfe in die Kopfzeile des Rechners
+        const akt = document.createElement('span'); akt.className = 'tr-wz-akt-gr';
+        el.querySelectorAll('.rw-kopf > .ul-knopf').forEach((b) => { const t = b.textContent.trim(); b.className = 'tr-ikon'; b.dataset.tip = t; b.setAttribute('aria-label', t); b.querySelector('span')?.remove(); akt.append(b); });
+        el._akt = akt; akt.hidden = !(aktivWz && instanzen.get(aktivWz.id) === el); q('#trWzAkt').append(akt);
+        if (!handy()) begrenzen(); }
       catch (err) { el.innerHTML = '<p class="tr-wz-laed">Konnte nicht geladen werden.</p>'; instanzen.delete(aktivWz.id); }
     }
     wzMenueZeichnen();

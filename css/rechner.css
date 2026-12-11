@@ -137,16 +137,48 @@
 .tr-wz-punkt i { font-style: normal; font-size: 20px; line-height: 1.1; color: #2563eb; }
 .tr-wz-punkt:hover { background: #eef2ff; }
 .tr-wz-punkt.aktiv { background: #eff6ff; border-color: #93c5fd; }
-.tr-wz-box { overflow-y: auto; max-height: min(72vh, 640px); scrollbar-width: thin; scrollbar-color: #94a3b8 #f1f5f9; padding: 2px 2px 6px; }
-.tr-wz-laed { color: #94a3b8; text-align: center; padding: 30px 0; font-size: 13px; }
+
+
+/* Werkzeuge im Rechner: einheitlich, kompakt, feste Fenstergröße */
+.tr-fenster.tr-wz { width: min(500px, calc(100vw - 24px)); display: flex; flex-direction: column; }
 .tr-fenster.tr-wz .tr-anzeige, .tr-fenster.tr-wz .tr-tasten { display: none; }
-.tr-fenster.tr-wz { width: min(520px, calc(100vw - 24px)); }
-.tr-wz-box .rw { display: flex; flex-direction: column; gap: 14px; padding: 0; margin: 0; max-width: none; }
-.tr-wz-box .rw-eingabe { position: static; padding: 12px; border-radius: 14px; }
-.tr-wz-box .rw-kopf h1 { display: none; }
+.tr-wz-box { height: min(74vh, 660px); overflow-y: auto; overflow-x: hidden; margin: 0 -6px; padding: 0 6px 4px; scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; user-select: text; -webkit-user-select: text; }
+.tr-wz-box::-webkit-scrollbar { width: 8px; } .tr-wz-box::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; }
+.tr-wz-laed { color: #94a3b8; text-align: center; padding: 30px 0; font-size: 13px; }
+.tr-wz-box .rw { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0; margin: 0; max-width: none; }
+.tr-wz-box .rw > * { width: 100%; min-width: 0; box-sizing: border-box; }
 .tr-wz-box h1 { display: none; }
+.tr-wz-box .rw-eingabe { position: static; padding: 12px 14px 14px; border-radius: 18px; border-color: var(--tr-rand); box-shadow: 0 1px 0 #dbe2ea; }
+.tr-wz-box .rw-kopf { margin-bottom: 10px; gap: 6px; justify-content: flex-end; }
+.tr-wz-box .rw-auswahl { margin: 10px 0 8px; }
+.tr-wz-box .rw-zeile { gap: 4px; flex-wrap: nowrap; }
+.tr-wz-box .rw-zeile input { width: 46px; height: 38px; flex: none; }
+.tr-wz-box .rw-gross input { width: 58px; height: 40px; }
+.tr-wz-box .rw-gruppe input { width: 60px; height: 38px; }
+.tr-wz-box .rw-nr { width: 20px; }
+.tr-wz-box .rw-var { font-size: 16px; }
+.tr-wz-box .rw-op { padding: 0; }
+.tr-wz-box .rw-hinweis { font-size: 12px; margin-top: 10px; }
+.tr-wz-box .rw-schritte > li { padding: 10px 12px; border-radius: 14px; border-color: var(--tr-rand); }
+.tr-wz-box .rw-schritte p { margin-left: 34px; font-size: 13px; }
+.tr-wz-box .rw-tex { margin-left: 0; font-size: 16px; overflow-x: auto; overflow-y: hidden; }
+.tr-wz-box .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.tr-wz-box .rw-ergebnis { margin-top: 0; padding: 12px 14px; border-radius: 14px; }
+.tr-wz-box .rw-werte, .tr-wz-box .rw-kenn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tr-wz-box .rw-bild { padding: 8px; border-color: var(--tr-rand); border-radius: 14px; overflow-x: auto; }
+.tr-wz-box svg:not([width]) { max-width: 100%; }
+.tr-wz-box .rw-tabelle { max-height: 360px; }
+.tr-wz-box .rw-h2 { margin: 12px 0 8px; font-size: 14px; }
 @media (max-width: 700px) {
-  .tr-fenster.tr-wz { width: auto; }
-  .tr-wz-box { max-height: 78vh; }
-  .tr-wz-menue { grid-template-columns: repeat(3, 1fr); inset: 40px 8px auto; }
+  .tr-fenster.tr-wz { width: auto; height: 88vh; overflow: hidden; }
+  .tr-wz-box { flex: 1; height: auto; min-height: 0; }
+  .tr-wz-menue { inset: 40px 8px auto; }
+  .tr-wz-box .rw-schritte p { margin-left: 0; }
 }
+.tr-wz-box .rw-baum { min-width: 420px; }
+.tr-wz-akt, .tr-wz-akt-gr { display: inline-flex; align-items: center; gap: 2px; }
+.tr-wz-akt-gr[hidden] { display: none; }
+.tr-fenster:not(.tr-wz) .tr-wz-akt { display: none; }
+.tr-wz-box .rw-kopf:not(:has(> :not(h1))) { display: none; }
+.tr-wz-box .rw-kopf { justify-content: flex-start; }
+.tr-wz-box .rw-regeln, .tr-wz-box .rw-kenn4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
