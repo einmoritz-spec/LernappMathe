@@ -148,6 +148,11 @@ export const TRAINER = {
   expneg: () => import('./trainer/expneg/index.js'),
   pascal: () => import('./trainer/pascal/index.js'),
   geradenlage: () => import('./trainer/geradenlage/index.js'),
+  funktionsbegriff: () => import('./trainer/funktionsbegriff/index.js'),
+  gebrochenrational: () => import('./trainer/gebrochenrational/index.js'),
+  aussagen: () => import('./trainer/aussagen/index.js'),
+  lgsparam: () => import('./trainer/lgsparam/index.js'),
+  drehung: () => import('./trainer/drehung/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

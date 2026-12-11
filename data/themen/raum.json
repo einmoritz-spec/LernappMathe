@@ -9,6 +9,11 @@
       "inhalte": "Lagebeziehungen, Winkel, Symmetrie, Verschiebung, Drehung",
       "module": [
         {
+          "titel": "Drehung",
+          "art": "trainer",
+          "id": "drehung"
+        },
+        {
           "titel": "Geometrie",
           "art": "werkzeug"
         },

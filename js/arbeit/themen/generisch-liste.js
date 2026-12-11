@@ -9,6 +9,7 @@ export const GENERISCH = {
     "ganzezahlen"
   ],
   "gleichungssysteme-zwei-variablen": [
+    "lgsparam",
     "lgs2",
     "text-lgs2"
   ],
@@ -43,6 +44,7 @@ export const GENERISCH = {
     "text-gleichungen"
   ],
   "arbeiten-mit-variablen": [
+    "aussagen",
     "pascal",
     "terme",
     "binomisch",
@@ -69,6 +71,7 @@ export const GENERISCH = {
     "vierecke"
   ],
   "grundbegriffe-und-abbildungen": [
+    "drehung",
     "winkelarten",
     "abbildungen"
   ],
@@ -129,6 +132,8 @@ export const GENERISCH = {
     "text-quadratisch"
   ],
   "funktionsklassen": [
+    "gebrochenrational",
+    "funktionsbegriff",
     "ganzrational",
     "beschraenkt",
     "potenzfunktionen",

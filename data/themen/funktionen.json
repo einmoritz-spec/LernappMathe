@@ -169,6 +169,16 @@
           "id": "text-funktionsklassen"
         },
         {
+          "titel": "Eigenschaften von Funktionen",
+          "art": "trainer",
+          "id": "funktionsbegriff"
+        },
+        {
+          "titel": "Gebrochenrationale Funktionen",
+          "art": "trainer",
+          "id": "gebrochenrational"
+        },
+        {
           "titel": "Grafik",
           "art": "werkzeug"
         }
