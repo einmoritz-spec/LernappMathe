@@ -39,6 +39,21 @@
           "id": "ganzezahlen"
         },
         {
+          "titel": "Römische Zahlen",
+          "art": "trainer",
+          "id": "roemisch"
+        },
+        {
+          "titel": "Binärzahlen",
+          "art": "trainer",
+          "id": "binaer"
+        },
+        {
+          "titel": "Zahlenfolgen",
+          "art": "trainer",
+          "id": "zahlenfolgen"
+        },
+        {
           "titel": "Zahlenrechner",
           "art": "werkzeug"
         }
@@ -81,6 +96,11 @@
           "titel": "Bruch ↔ Dezimalzahl",
           "art": "trainer",
           "id": "bruchdezimal"
+        },
+        {
+          "titel": "Gemischte Zahlen",
+          "art": "trainer",
+          "id": "gemischtezahlen"
         },
         {
           "titel": "Bruchrechner",

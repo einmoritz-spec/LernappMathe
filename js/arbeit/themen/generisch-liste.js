@@ -1,6 +1,9 @@
 // Themen, deren Klassenarbeits-Bausteine aus den Übungs-Trainern entstehen (erzeugt aus data/themen/*.json)
 export const GENERISCH = {
   "natuerliche-zahlen": [
+    "zahlenfolgen",
+    "binaer",
+    "roemisch",
     "grosszahlen",
     "schriftlich",
     "rechenregeln",
@@ -17,6 +20,7 @@ export const GENERISCH = {
     "umkehraufgabe"
   ],
   "brueche": [
+    "gemischtezahlen",
     "bruchrechnen",
     "bruchteile",
     "bruchdezimal"
@@ -71,6 +75,7 @@ export const GENERISCH = {
     "vierecke"
   ],
   "grundbegriffe-und-abbildungen": [
+    "koordinaten",
     "drehung",
     "winkelarten",
     "abbildungen"

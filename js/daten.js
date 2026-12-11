@@ -153,6 +153,11 @@ export const TRAINER = {
   aussagen: () => import('./trainer/aussagen/index.js'),
   lgsparam: () => import('./trainer/lgsparam/index.js'),
   drehung: () => import('./trainer/drehung/index.js'),
+  roemisch: () => import('./trainer/roemisch/index.js'),
+  binaer: () => import('./trainer/binaer/index.js'),
+  zahlenfolgen: () => import('./trainer/zahlenfolgen/index.js'),
+  koordinaten: () => import('./trainer/koordinaten/index.js'),
+  gemischtezahlen: () => import('./trainer/gemischtezahlen/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
