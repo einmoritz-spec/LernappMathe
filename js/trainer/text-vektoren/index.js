@@ -26,7 +26,7 @@ function drohne() {
   const AB = sub(B, A), d = betrag(AB), M = mul(0.5, add(A, B));
   return {
     text: `Eine Drohne startet im Punkt \\(${pkt('A', A)}\\) und soll ein Paket zum Punkt \\(${pkt('B', B)}\\) bringen (Angaben in Metern).`,
-    raum: [{ art: 'punkt', p: A, name: 'A', farbe: '#0f172a' }, { art: 'punkt', p: B, name: 'B', farbe: '#0f172a' }, { art: 'vektor', von: A, v: AB, farbe: '#2563eb', name: 'AB' }],
+    raum: (g) => [{ art: 'punkt', p: A, name: 'A', farbe: '#0f172a' }, { art: 'punkt', p: B, name: 'B', farbe: '#0f172a' }, ...(g.has('t0') ? [{ art: 'vektor', von: A, v: AB, farbe: '#2563eb', name: 'AB' }] : []), ...(g.has('t2') ? [{ art: 'punkt', p: M, name: 'M', farbe: '#0d9488' }] : [])],
     teile: [
       drei('Flugvektor', 'Gib den Vektor \\(\\overrightarrow{AB}\\) an, um den die Drohne verschoben wird.', ['v_1', 'v_2', 'v_3'], AB, ['„Spitze minus Fuß“: \\(\\overrightarrow{AB} = B - A\\)'], `\\(\\overrightarrow{AB} = ${vek(AB)}\\)`, '', [{ werte: sub(A, B), hinweis: 'Falsche Richtung: Ziel minus Start rechnen.' }]),
       eins('Flugstrecke', 'Wie lang ist die direkte Flugstrecke? (zwei Nachkommastellen)', 'd \\approx', d, ['\\(|\\vec v| = \\sqrt{v_1^2 + v_2^2 + v_3^2}\\)'], `\\(d = \\sqrt{${AB.map((x) => `${x < 0 ? `(${x})` : x}^2`).join(' + ')}} \\approx ${zt(d)}\\text{ m}\\)`, '\\text{ m}'),
@@ -42,7 +42,7 @@ function flugzeug() {
   const Pt = add(P, mul(t, v)), th = h / v[2], kmh = betrag(v) * 60;
   return {
     text: `Ein Flugzeug hebt im Punkt \\(${pkt('P', P)}\\) ab und fliegt geradlinig. Pro Minute ändert sich seine Position um \\(\\vec v = ${vek(v)}\\) (Angaben in km).`,
-    raum: [{ art: 'punkt', p: P, name: 'P', farbe: '#0f172a' }, { art: 'gerade', p: P, v, farbe: '#2563eb' }, { art: 'punkt', p: Pt, name: 'Q', farbe: '#e11d48' }],
+    raum: (g) => [{ art: 'punkt', p: P, name: 'P', farbe: '#0f172a' }, { art: 'gerade', p: P, v, farbe: '#2563eb' }, ...(g.has('t0') ? [{ art: 'punkt', p: Pt, name: 'Q', farbe: '#e11d48' }] : [])],
     teile: [
       drei('Position', `Wo befindet sich das Flugzeug nach ${t} Minuten?`, ['x', 'y', 'z'], Pt, [`\\(\\vec x = \\vec p + t \\cdot \\vec v\\) mit \\(t = ${t}\\)`], `\\(${pkt('Q', Pt)}\\)`),
       eins('Reiseflughöhe', `Nach wie vielen Minuten erreicht es eine Höhe von ${h} km?`, 't =', th, [`Nur die dritte Koordinate betrachten: \\(${zt(v[2])} \\cdot t = ${h}\\)`], `\\(t = ${h} : ${zt(v[2])} = ${zt(th)}\\text{ min}\\)`, '\\text{ min}'),
@@ -58,12 +58,12 @@ function dach() {
   const s = sub(F, T), lang = betrag(s), neig = grad(s, [0, 1, 0]);
   return {
     text: `Ein Haus mit Satteldach ist ${l} m lang und ${b} m breit. Die Traufe (unterer Dachrand) liegt bei \\(${pkt('T', T)}\\), der First beginnt bei \\(${pkt('F', F)}\\) (Angaben in m).`,
-    raum: (() => {
+    raum: (g) => {
       const T3 = [0, b, hw], F2 = [l, b / 2, hf], T4 = [l, b, hw], st = (p, q) => ({ art: 'strecke', a: p, b: q, farbe: '#64748b' });
       return [{ art: 'dreieck', ecken: [T, F, T3], farbe: '#e11d48' }, { art: 'dreieck', ecken: [T2, F2, T4], farbe: '#e11d48' },
         st(T, T2), st(F, F2), st(T3, T4), ...[[0, 0], [0, b], [l, 0], [l, b]].map(([x, y]) => st([x, y, 0], [x, y, hw])),
-        { art: 'vektor', von: T, v: s, farbe: '#2563eb', name: 'TF' }, { art: 'punkt', p: T, name: 'T', farbe: '#0f172a' }, { art: 'punkt', p: F, name: 'F', farbe: '#0f172a' }];
-    })(),
+        ...(g.has('t0') ? [{ art: 'vektor', von: T, v: s, farbe: '#2563eb', name: 'TF' }] : []), { art: 'punkt', p: T, name: 'T', farbe: '#0f172a' }, { art: 'punkt', p: F, name: 'F', farbe: '#0f172a' }];
+    },
     teile: [
       eins('Sparrenlänge', 'Wie lang ist ein Dachsparren von der Traufe bis zum First? (zwei Nachkommastellen)', 's \\approx', lang, ['Länge von \\(\\overrightarrow{TF}\\)'], `\\(\\overrightarrow{TF} = ${vek(s)},\\ |\\overrightarrow{TF}| \\approx ${zt(lang)}\\text{ m}\\)`, '\\text{ m}'),
       eins('Dachneigung', 'Wie groß ist die Dachneigung (Winkel zwischen Sparren und Waagerechter)? (zwei Nachkommastellen)', '\\alpha \\approx', neig, ['Winkel zwischen \\(\\overrightarrow{TF}\\) und der waagerechten Richtung \\((0 \\mid 1 \\mid 0)\\): \\(\\cos\\alpha = \\frac{\\vec a \\cdot \\vec b}{|\\vec a| \\cdot |\\vec b|}\\)'],
@@ -80,7 +80,7 @@ function schatten() {
   const t = -h / v[2], P = add(S, mul(t, v)), lang = betrag(sub(P, F));
   return {
     text: `Ein ${h} m hoher Fahnenmast steht senkrecht im Punkt \\(${pkt('F', F)}\\) auf ebenem Boden (\\(z = 0\\)). Die Sonnenstrahlen fallen in Richtung \\(\\vec v = ${vek(v)}\\) ein.`,
-    raum: [{ art: 'strecke', a: F, b: S, farbe: '#334155' }, { art: 'punkt', p: S, name: 'S', farbe: '#0f172a' }, { art: 'vektor', von: S, v: mul(t, v), farbe: '#d97706' }, { art: 'punkt', p: P, name: 'P', farbe: '#e11d48' }, { art: 'strecke', a: F, b: P, gestrichelt: true, farbe: '#94a3b8' }],
+    raum: (g) => [{ art: 'strecke', a: F, b: S, farbe: '#334155' }, { art: 'punkt', p: F, name: 'F', farbe: '#0f172a' }, ...(g.has('t0') ? [{ art: 'punkt', p: S, name: 'S', farbe: '#0f172a' }] : []), ...(g.has('t1') ? [{ art: 'vektor', von: S, v: mul(t, v), farbe: '#d97706' }, { art: 'punkt', p: P, name: 'P', farbe: '#e11d48' }] : []), ...(g.has('t2') ? [{ art: 'strecke', a: F, b: P, gestrichelt: true, farbe: '#94a3b8' }] : [])],
     teile: [
       drei('Mastspitze', 'Welche Koordinaten hat die Mastspitze \\(S\\)?', ['x', 'y', 'z'], S, ['Vom Fußpunkt aus senkrecht nach oben.'], `\\(${pkt('S', S)}\\)`),
       drei('Schattenpunkt', 'Wo trifft der Schatten der Mastspitze auf den Boden?', ['x', 'y', 'z'], P, [`Gerade \\(\\vec x = \\vec s + t \\vec v\\); die dritte Koordinate muss 0 sein: \\(${h} ${v[2]}t = 0\\)`], `\\(t = ${zt(t)} \\Rightarrow ${pkt('P', P)}\\)`),

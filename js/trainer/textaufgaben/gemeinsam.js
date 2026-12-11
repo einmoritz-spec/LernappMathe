@@ -24,6 +24,12 @@ export function ausVorlagen(VORLAGEN, stufe) {
   const buchst = 'abcdefgh';
   v.teile.forEach((t, i) => { t.id = `t${i}`; t.titel = `${buchst[i]}) ${t.titel}`; });
   const a = folge({ text: v.text, tex: v.tex || null, grafik: v.grafik || null, schritte: v.teile });
-  if (v.raum) a.raum = { objekte: v.raum };
+  if (v.raum) {
+    // raum: Liste oder Funktion (gelöste Teilaufgaben) → Liste; so erscheinen Lösungen erst nach dem Lösen
+    const gezeigt = new Set();
+    const bild = () => (typeof v.raum === 'function' ? v.raum(gezeigt) : v.raum);
+    a.raum = { objekte: bild() };
+    if (typeof v.raum === 'function') a.nachSchritt = (sid) => { gezeigt.add(sid); return { raum: bild() }; };
+  }
   return a;
 }
