@@ -67,6 +67,7 @@ export const KURZ = {
   baumbedingt: 'Baumdiagramm mit bedingten Wahrscheinlichkeiten: fehlende Äste, Pfadregeln, totale Wahrscheinlichkeit, Umkehrung',
   vierfeldziehen: 'Vierfeldertafel per Drag & Drop ausfüllen, bedingte Wahrscheinlichkeit und Unabhängigkeit',
   graphzuordnen: 'Graphen und Funktionsgleichungen per Drag & Drop einander zuordnen',
+  wuerfel: 'Würfelgebäude: Schrägbild und Höhenplan lesen, Würfel zählen, Ansichten und Oberfläche',
   markow: 'Übergangsmatrix, Verteilung nach mehreren Schritten, stationäre Verteilung (Markow-Kette)',
   dgl: 'exponentielles Wachstum und Zerfall, beschränktes Wachstum als Differentialgleichung',
   wurzelgleichungen: 'Wurzel isolieren, quadrieren, lösen, Probe, Scheinlösungen erkennen',

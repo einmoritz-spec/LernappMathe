@@ -66,6 +66,7 @@ export const GENERISCH = {
     "expgleichungen"
   ],
   "umfang-flaeche-volumen": [
+    "wuerfel",
     "prisma56",
     "parallelogramm",
     "flaechen56",

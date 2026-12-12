@@ -69,6 +69,11 @@
           "titel": "Prisma",
           "art": "trainer",
           "id": "prisma56"
+        },
+        {
+          "titel": "Würfelgebäude",
+          "art": "trainer",
+          "id": "wuerfel"
         }
       ]
     },

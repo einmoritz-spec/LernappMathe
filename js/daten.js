@@ -176,6 +176,7 @@ export const TRAINER = {
   baumbedingt: () => import('./trainer/baumbedingt/index.js'),
   vierfeldziehen: () => import('./trainer/vierfeldziehen/index.js'),
   graphzuordnen: () => import('./trainer/graphzuordnen/index.js'),
+  wuerfel: () => import('./trainer/wuerfel/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
