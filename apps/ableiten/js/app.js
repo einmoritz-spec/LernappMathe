@@ -674,11 +674,13 @@ function evaluateDrawing() {
     const h = 1e-3, m = Math.abs((state.fp(x + h) - state.fp(x - h)) / (2 * h));
     const mehrfach = spanne > 0.9 + m * ((b - a) / B) * 1.5;
     if (mehrfach) schleifen++;
-    const ok = !mehrfach && ps.filter((p) => p.ok).length >= ps.length * 0.85;
+    const ok = !mehrfach && ps.filter((p) => p.ok).length >= ps.length * 0.95;
     if (ok) gut++;
     streifen.push(ok ? 'gut' : 'falsch');
   }
-  const score = needed ? Math.round((gut / needed) * 100) : 0;
+  // Schleifen/Gekritzel: keine Funktion mehr – dann gibt es keine Teilpunkte
+  const keineFunktion = schleifen >= 3;
+  const score = keineFunktion || !needed ? 0 : Math.round((gut / needed) * 100);
   const leer = streifen.filter((x) => x === 'leer').length;
 
   // längster Abschnitt, der daneben liegt
@@ -692,23 +694,23 @@ function evaluateDrawing() {
   }
   const r2 = (v) => String(Math.round(v * 2) / 2).replace('.', ',').replace('-', '−');
   let hint = '';
-  if (schleifen >= 3) hint = 'Zeichne f′ als eine Linie von links nach rechts – zu jedem x gehört nur ein Wert.';
+  if (schleifen >= 3) hint = 'Ein Graph hat zu jedem x nur einen Wert. Lösche die Schleifen und zeichne eine Linie von links nach rechts.';
   else if (best && best.n >= 3) {
     hint = Math.abs(best.b - best.a) < 0.5
       ? `Bei x ≈ ${r2(best.a)} zu ${best.above ? 'hoch' : 'tief'}.`
       : `Zwischen x ≈ ${r2(best.a)} und ${r2(best.b)} zu ${best.above ? 'hoch' : 'tief'}.`;
   } else if (leer > needed * 0.2) hint = 'Zeichne weiter nach links und rechts.';
 
-  return { score, streifen, hint };
+  return { score, streifen, hint, keineFunktion };
 }
 
 const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 75 ? 'Gut' : s >= 50 ? 'Fast' : 'Noch nicht');
 function rueckmeldung(r, extra = '') {
   const tone = r.score >= 75 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
   const U = 2 * Math.PI * 15;
-  const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/></svg><b class="t-zahl">${r.score}<small>%</small></b>`;
+  const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>${r.score ? `<circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/>` : ''}</svg><b class="t-zahl">${r.score}<small>%</small></b>`;
   const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.map((x) => `<i class="${x}"></i>`).join('')}</div>`;
-  showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
+  showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${r.keineFunktion ? 'Keine Funktion' : URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
 }
 
 function check() {
