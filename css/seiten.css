@@ -861,7 +861,9 @@ body[data-seite="start"] .bereich-karte { background: rgba(255, 255, 255, .85); 
 .wz-knopf .ic { width: 18px; height: 18px; }
 .tb-werkzeuge { align-items: center; }
 .tb-werkzeuge .wz-knoepfe { margin-left: auto; }
-.tb-werkzeuge .wz-knopf { width: 30px; height: 30px; padding: 0; gap: 0; border-radius: 9px; }
+.tb-werkzeuge .wz-knopf { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; gap: 0; border-radius: 10px; }
+.tb-werkzeuge .wz-knopf .ic { width: 18px; height: 18px; }
+.tb-werkzeuge { padding-right: 20px; }
 .ts-test { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; color: var(--text); }
 .ts-test:hover { border-color: var(--farbe); }
 .ts-test > .ic:first-child { width: 22px; height: 22px; color: var(--farbe); flex: none; }
