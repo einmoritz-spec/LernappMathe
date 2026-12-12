@@ -19,6 +19,16 @@
           "id": "koordinaten"
         },
         {
+          "titel": "Strecken, Geraden, Abstand",
+          "art": "trainer",
+          "id": "linien"
+        },
+        {
+          "titel": "Symmetrie und Kongruenz",
+          "art": "trainer",
+          "id": "symmetrie"
+        },
+        {
           "titel": "Geometrie",
           "art": "werkzeug"
         },

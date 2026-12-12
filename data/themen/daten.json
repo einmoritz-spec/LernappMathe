@@ -24,6 +24,11 @@
           "id": "kreisdiagramm"
         },
         {
+          "titel": "Zufallsexperimente",
+          "art": "trainer",
+          "id": "zufall56"
+        },
+        {
           "titel": "Statistik",
           "art": "werkzeug"
         }

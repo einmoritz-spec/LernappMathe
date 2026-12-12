@@ -221,6 +221,11 @@
           "id": "ungleichungen"
         },
         {
+          "titel": "Ungleichungen am Zahlenstrahl",
+          "art": "trainer",
+          "id": "intervalle"
+        },
+        {
           "titel": "Löser",
           "art": "werkzeug"
         }

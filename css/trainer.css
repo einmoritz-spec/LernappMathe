@@ -310,3 +310,7 @@
 .zieh-raster .zieh-karte { font-size: 16px; }
 .zieh-raster .zieh-feld .zieh-karte { padding: 2px 7px; font-size: 15px; transition: left .15s, top .15s; }
 .zieh-raster .zieh-ablage { justify-content: center; }
+
+/* Auswahl mit Zahlenstrahl-Bildern: zwei Spalten, damit die Bilder groß genug sind */
+.auswahl:has(.zs-bild) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.option .zs-bild { max-width: 100% !important; }

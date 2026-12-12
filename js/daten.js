@@ -164,6 +164,10 @@ export const TRAINER = {
   zuordnungen: () => import('./trainer/zuordnungen/index.js'),
   kreisdiagramm: () => import('./trainer/kreisdiagramm/index.js'),
   zahlenstrahl: () => import('./trainer/zahlenstrahl/index.js'),
+  intervalle: () => import('./trainer/intervalle/index.js'),
+  linien: () => import('./trainer/linien/index.js'),
+  symmetrie: () => import('./trainer/symmetrie/index.js'),
+  zufall56: () => import('./trainer/zufall56/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

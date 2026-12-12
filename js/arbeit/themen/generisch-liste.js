@@ -44,6 +44,7 @@ export const GENERISCH = {
     "wurzeln"
   ],
   "gleichungen-und-ungleichungen": [
+    "intervalle",
     "ungleichungen",
     "gleichungen",
     "formeln",
@@ -79,6 +80,8 @@ export const GENERISCH = {
     "vierecke"
   ],
   "grundbegriffe-und-abbildungen": [
+    "symmetrie",
+    "linien",
     "koordinaten",
     "drehung",
     "winkelarten",
@@ -178,6 +181,7 @@ export const GENERISCH = {
     "text-integral"
   ],
   "daten-darstellen": [
+    "zufall56",
     "kreisdiagramm",
     "diagramme",
     "kenngroessen"
