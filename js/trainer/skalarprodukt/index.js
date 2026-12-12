@@ -27,7 +27,7 @@ export function neueAufgabe(stufe) {
     const orth = Math.random() < 0.5;
     let u = vec(), v = vec();
     if (orth) { u = [nichtNull(-4, 4), nichtNull(-4, 4), zufall(-3, 3)]; const q = wahl([1, 2]); v = [-u[1] * q, u[0] * q, 0]; }
-    else while (skalar(u, v) === 0) v = vec();
+    else { while (!u.some(Boolean)) u = vec(); while (skalar(u, v) === 0) v = vec(); }
     return folge({ text: 'Gegeben sind zwei Vektoren.', tex: [`\\vec{u} = ${vt(u)}`, `\\vec{v} = ${vt(v)}`], schritte: [dotSchritt(u, v), auswahlSchritt({ id: 'o', titel: 'Orthogonal?', frage: 'Stehen die Vektoren senkrecht aufeinander?', optionen: [{ id: 'ja', text: 'ja, orthogonal' }, { id: 'nein', text: 'nein' }], soll: skalar(u, v) === 0 ? 'ja' : 'nein', tipps: ['Senkrecht genau dann, wenn das Skalarprodukt \\(0\\) ist.'], loesung: skalar(u, v) === 0 ? 'Skalarprodukt \\(0\\): orthogonal.' : 'Skalarprodukt \\(\\neq 0\\): nicht orthogonal.' })] });
   }
   if (stufe === 'mittel') {
