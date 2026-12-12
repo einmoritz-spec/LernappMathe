@@ -203,6 +203,9 @@ export const bausteine = [
   { id: 'vek:strecketeilen-leicht', typ: 'rechnen', afb: 1, min: 4, quelle: { trainer: 'strecketeilen', stufe: 'leicht' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
   { id: 'vek:strecketeilen-mittel', typ: 'rechnen', afb: 2, min: 6, quelle: { trainer: 'strecketeilen', stufe: 'mittel' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
   { id: 'vek:strecketeilen-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'strecketeilen', stufe: 'schwer' }, trainer: 'strecketeilen', teil: 'strecketeilen' },
+  { id: 'vek:matrizen-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'matrizen', stufe: 'leicht' }, trainer: 'matrizen', teil: 'matrizen' },
+  { id: 'vek:matrizen-mittel', typ: 'rechnen', afb: 2, min: 6, quelle: { trainer: 'matrizen', stufe: 'mittel' }, trainer: 'matrizen', teil: 'matrizen' },
+  { id: 'vek:matrizen-schwer', typ: 'rechnen', afb: 3, min: 8, quelle: { trainer: 'matrizen', stufe: 'schwer' }, trainer: 'matrizen', teil: 'matrizen' },
   { id: 'vek:kreuz-leicht', typ: 'rechnen', afb: 1, min: 5, quelle: { trainer: 'vektorprodukt', stufe: 'leicht' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-mittel', typ: 'rechnen', afb: 2, min: 7, quelle: { trainer: 'vektorprodukt', stufe: 'mittel' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
   { id: 'vek:kreuz-schwer', typ: 'rechnen', afb: 3, min: 9, quelle: { trainer: 'vektorprodukt', stufe: 'schwer' }, trainer: 'vektorprodukt', teil: 'vektorprodukt' },
@@ -213,5 +216,5 @@ export const bausteine = [
 ];
 for (const b of bausteine) b.teil ??= ["vek:text-trainer", "vek:lagerhalle"].includes(b.id) ? 'text-vektoren' : 'vektoren';
 kurz.forEach((f) => { f.teil = 'vektoren'; });
-export const trainer = ['vektoren', 'determinante', 'strecketeilen', 'linabh', 'vektorprodukt', 'skalarprodukt', 'text-vektoren'];
+export const trainer = ['vektoren', 'matrizen', 'determinante', 'strecketeilen', 'linabh', 'vektorprodukt', 'skalarprodukt', 'text-vektoren'];
 void add; void zt; void wurzel;

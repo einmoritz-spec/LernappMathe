@@ -168,6 +168,11 @@ export const TRAINER = {
   linien: () => import('./trainer/linien/index.js'),
   symmetrie: () => import('./trainer/symmetrie/index.js'),
   zufall56: () => import('./trainer/zufall56/index.js'),
+  rotationsvolumen: () => import('./trainer/rotationsvolumen/index.js'),
+  hypothesentest: () => import('./trainer/hypothesentest/index.js'),
+  matrizen: () => import('./trainer/matrizen/index.js'),
+  markow: () => import('./trainer/markow/index.js'),
+  dgl: () => import('./trainer/dgl/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

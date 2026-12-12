@@ -244,6 +244,11 @@
           "id": "kurvendiskussion"
         },
         {
+          "titel": "Differentialgleichungen",
+          "art": "trainer",
+          "id": "dgl"
+        },
+        {
           "titel": "Grafisches Ableiten",
           "art": "werkzeug",
           "id": "grafisch-ableiten"
@@ -295,6 +300,11 @@
           "titel": "Textaufgaben",
           "art": "trainer",
           "id": "text-integral"
+        },
+        {
+          "titel": "Rotationsvolumen",
+          "art": "trainer",
+          "id": "rotationsvolumen"
         },
         {
           "titel": "Integralrechner",

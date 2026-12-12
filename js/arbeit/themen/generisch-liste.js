@@ -165,6 +165,7 @@ export const GENERISCH = {
     "differentialquotient"
   ],
   "differentialrechnung": [
+    "dgl",
     "ableiten",
     "nullstellen",
     "newton",
@@ -175,6 +176,7 @@ export const GENERISCH = {
     "text-differential"
   ],
   "integralrechnung": [
+    "rotationsvolumen",
     "stammfunktionen",
     "flaechen",
     "aufleiten",
@@ -205,6 +207,7 @@ export const GENERISCH = {
     "text-stochastik"
   ],
   "bedingte-wahrscheinlichkeit": [
+    "markow",
     "vierfeldertafel"
   ],
   "binomialverteilung": [
@@ -212,6 +215,7 @@ export const GENERISCH = {
     "text-binomial"
   ],
   "normalverteilung-und-intervalle": [
+    "hypothesentest",
     "beurteilende-statistik",
     "normalverteilung"
   ]

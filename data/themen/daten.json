@@ -144,6 +144,11 @@
           "id": "vierfeldertafel"
         },
         {
+          "titel": "Übergangsmatrizen",
+          "art": "trainer",
+          "id": "markow"
+        },
+        {
           "titel": "Baumdiagramm-Rechner",
           "art": "werkzeug"
         }
@@ -186,6 +191,11 @@
           "titel": "Normalverteilung",
           "art": "trainer",
           "id": "normalverteilung"
+        },
+        {
+          "titel": "Hypothesentest",
+          "art": "trainer",
+          "id": "hypothesentest"
         }
       ]
     }
