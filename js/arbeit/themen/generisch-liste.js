@@ -109,6 +109,7 @@ export const GENERISCH = {
     "kathetensatz"
   ],
   "trigonometrie": [
+    "drehwinkel",
     "trigonometrie",
     "einheitskreis",
     "text-trigonometrie"

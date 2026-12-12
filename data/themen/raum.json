@@ -231,6 +231,11 @@
           "id": "text-trigonometrie"
         },
         {
+          "titel": "Drehung um beliebige Winkel",
+          "art": "trainer",
+          "id": "drehwinkel"
+        },
+        {
           "titel": "Dreiecksrechner",
           "art": "werkzeug"
         }

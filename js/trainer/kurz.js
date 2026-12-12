@@ -68,6 +68,7 @@ export const KURZ = {
   vierfeldziehen: 'Vierfeldertafel per Drag & Drop ausfüllen, bedingte Wahrscheinlichkeit und Unabhängigkeit',
   graphzuordnen: 'Graphen und Funktionsgleichungen per Drag & Drop einander zuordnen',
   wuerfel: 'Würfelgebäude: Schrägbild und Höhenplan lesen, Würfel zählen, Ansichten und Oberfläche',
+  drehwinkel: 'Punkte um 30°, 45°, 60° um den Ursprung oder ein Zentrum drehen (Sinus, Kosinus)',
   markow: 'Übergangsmatrix, Verteilung nach mehreren Schritten, stationäre Verteilung (Markow-Kette)',
   dgl: 'exponentielles Wachstum und Zerfall, beschränktes Wachstum als Differentialgleichung',
   wurzelgleichungen: 'Wurzel isolieren, quadrieren, lösen, Probe, Scheinlösungen erkennen',

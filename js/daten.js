@@ -177,6 +177,7 @@ export const TRAINER = {
   vierfeldziehen: () => import('./trainer/vierfeldziehen/index.js'),
   graphzuordnen: () => import('./trainer/graphzuordnen/index.js'),
   wuerfel: () => import('./trainer/wuerfel/index.js'),
+  drehwinkel: () => import('./trainer/drehwinkel/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };
