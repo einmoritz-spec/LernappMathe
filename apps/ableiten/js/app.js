@@ -636,7 +636,9 @@ function curveDistance(p) {
   if (!Number.isFinite(t)) return null;
   const h = 1e-3;
   const s = (state.fp(p.x + h) - state.fp(p.x - h)) / (2 * h);
-  return { d: Math.abs(p.y - t) / Math.sqrt(1 + (Number.isFinite(s) ? s * s : 0)), above: p.y > t };
+  const m = Number.isFinite(s) ? Math.abs(s) : 0, dy = Math.abs(p.y - t);
+  // senkrechter Abstand (fair an steilen Stellen), aber nicht beliebig weit nach oben/unten verschoben
+  return { d: dy / Math.sqrt(1 + m * m), dy, dyMax: Math.max(0.5, 0.25 * m), above: p.y > t };
 }
 
 function evaluateDrawing() {
@@ -647,8 +649,9 @@ function evaluateDrawing() {
     s.ok = s.map((p) => {
       const r = curveDistance(p);
       if (!r || p.x < xMin || p.x > xMax) return true;
-      all.push({ x: p.x, y: p.y, ok: r.d <= TOL, above: r.above });
-      return r.d <= TOL;
+      const ok = r.d <= TOL && r.dy <= r.dyMax;
+      all.push({ x: p.x, y: p.y, ok, above: r.above });
+      return ok;
     });
   }
   if (all.length < 8) return null;
@@ -704,7 +707,7 @@ function evaluateDrawing() {
       : `Zwischen x ≈ ${r2(best.a)} und ${r2(best.b)} zu ${best.above ? 'hoch' : 'tief'}.`;
   } else if (leer > needed * 0.2) hint = 'Zeichne weiter nach links und rechts.';
 
-  return { score, streifen, hint, keineFunktion };
+  return { score, streifen, hint, keineFunktion, unvollstaendig: !keineFunktion && leer > needed * 0.25 && streifen.filter((x) => x === 'falsch').length <= needed * 0.1 };
 }
 
 const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 75 ? 'Gut' : s >= 50 ? 'Fast' : 'Noch nicht');
@@ -713,7 +716,7 @@ function rueckmeldung(r, extra = '') {
   const U = 2 * Math.PI * 15;
   const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>${r.score ? `<circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/>` : ''}</svg><b class="t-zahl${r.score >= 100 ? ' voll' : ''}">${r.score}<small>%</small></b>`;
   const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.join(' ').replace(/^(aus ?)+|( ?aus)+$/g, '').split(' ').filter(Boolean).map((x) => `<i class="${x}"></i>`).join('')}</div>`;
-  showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${r.keineFunktion ? 'Keine Funktion' : URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
+  showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${r.keineFunktion ? 'Keine Funktion' : r.unvollstaendig ? 'Unvollständig' : URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
 }
 
 function check() {
