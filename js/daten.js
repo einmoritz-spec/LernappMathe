@@ -173,6 +173,9 @@ export const TRAINER = {
   matrizen: () => import('./trainer/matrizen/index.js'),
   markow: () => import('./trainer/markow/index.js'),
   dgl: () => import('./trainer/dgl/index.js'),
+  baumbedingt: () => import('./trainer/baumbedingt/index.js'),
+  vierfeldziehen: () => import('./trainer/vierfeldziehen/index.js'),
+  graphzuordnen: () => import('./trainer/graphzuordnen/index.js'),
   'fehlersuche': () => import('./trainer/fehlersuche/index.js'),
   'text-lgs2': () => import('./trainer/text-lgs2/index.js'),
 };

@@ -145,6 +145,7 @@ export const GENERISCH = {
     "text-quadratisch"
   ],
   "funktionsklassen": [
+    "graphzuordnen",
     "gebrochenrational",
     "funktionsbegriff",
     "ganzrational",
@@ -207,6 +208,8 @@ export const GENERISCH = {
     "text-stochastik"
   ],
   "bedingte-wahrscheinlichkeit": [
+    "baumbedingt",
+    "vierfeldziehen",
     "markow",
     "vierfeldertafel"
   ],

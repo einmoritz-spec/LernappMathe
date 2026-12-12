@@ -184,6 +184,11 @@
           "id": "gebrochenrational"
         },
         {
+          "titel": "Graphen zuordnen",
+          "art": "trainer",
+          "id": "graphzuordnen"
+        },
+        {
           "titel": "Grafik",
           "art": "werkzeug"
         }

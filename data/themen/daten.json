@@ -149,6 +149,16 @@
           "id": "markow"
         },
         {
+          "titel": "Baumdiagramm mit Bedingung",
+          "art": "trainer",
+          "id": "baumbedingt"
+        },
+        {
+          "titel": "Vierfeldertafel ausfüllen",
+          "art": "trainer",
+          "id": "vierfeldziehen"
+        },
+        {
           "titel": "Baumdiagramm-Rechner",
           "art": "werkzeug"
         }
