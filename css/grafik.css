@@ -160,3 +160,6 @@
 .gitter-wahl button { height: 30px; padding: 0 10px; font: 600 12px Inter, sans-serif; color: var(--grau); }
 .gitter-wahl button + button { border-left: 1px solid var(--linie); }
 .gitter-wahl button.an { background: #eaf1ff; color: var(--blau); }
+
+/* Zoom-Knöpfe: Hinweis links neben dem Knopf */
+.grafik-zoom [data-tip]::after { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); }

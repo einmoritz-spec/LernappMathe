@@ -357,7 +357,7 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
       zeile.dataset.id = f.id;
       const fe = feld({ name: f.id, label: `${f.name}(x) =`, breit: true, vorschau: false });
       fe.querySelector('input').value = f.term;
-      zeile.innerHTML = `<div class="g-f-zeile"><button class="f-punkt" data-a="an" aria-label="Ein/aus"></button><span class="g-f-feld"></span><button class="f-weg" data-a="weg" aria-label="Entfernen">${icon('close')}</button></div>
+      zeile.innerHTML = `<div class="g-f-zeile"><button class="f-punkt" data-a="an" aria-label="Ein/aus"></button><span class="g-f-feld"></span><button class="f-weg" data-a="weg" aria-label="Entfernen" data-tip="Entfernen">${icon('close')}</button></div>
         <div class="g-f-chips">
           ${[['ns', 'Nullstellen'], ['ex', 'Extrema'], ['wp', 'Wendepunkte'], ['abl', `${f.name}′`]].map(([k, t]) => `<button class="g-chip${f[k] ? ' an' : ''}" data-a="${k}">${t}</button>`).join('')}
         </div>
@@ -395,7 +395,7 @@ export function grafikWerkzeug(huelle, { speicher, sichern, flash }) {
         <span class="regler-name">${formel(p)}</span>
         <input type="range" min="${r.min}" max="${r.max}" step="${r.schritt}" value="${r.wert}" aria-label="${p}">
         <input type="text" class="regler-wert" value="${String(r.wert).replace('.', ',')}" inputmode="decimal" aria-label="Wert von ${p}">
-        <button class="regler-play" aria-label="Abspielen">${icon('play')}</button>
+        <button class="regler-play" aria-label="Abspielen" data-tip="Abspielen">${icon('play')}</button>
       </div>`;
     }).join('');
     box.querySelectorAll('.regler').forEach((el) => {

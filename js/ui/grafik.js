@@ -13,9 +13,9 @@ export class Grafik {
     huelle.classList.add('grafik');
     huelle.innerHTML = `<canvas></canvas>
       <div class="grafik-zoom">
-        <button data-z="rein" aria-label="Hineinzoomen">${icon('plus')}</button>
-        <button data-z="raus" aria-label="Herauszoomen">${icon('minus')}</button>
-        <button data-z="null" aria-label="Ausschnitt zurücksetzen">${icon('reset')}</button>
+        <button data-z="rein" aria-label="Hineinzoomen" data-tip="Hineinzoomen">${icon('plus')}</button>
+        <button data-z="raus" aria-label="Herauszoomen" data-tip="Herauszoomen">${icon('minus')}</button>
+        <button data-z="null" aria-label="Ausschnitt zurücksetzen" data-tip="Ausschnitt zurücksetzen">${icon('reset')}</button>
       </div>`;
     this.canvas = huelle.querySelector('canvas');
     this.view = { xMin: -5, xMax: 5, yMin: -4, yMax: 4 };
