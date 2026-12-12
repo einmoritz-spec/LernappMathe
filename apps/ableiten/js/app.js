@@ -710,9 +710,9 @@ function evaluateDrawing() {
   return { score, streifen, hint, keineFunktion, unvollstaendig: !keineFunktion && leer > needed * 0.25 && streifen.filter((x) => x === 'falsch').length <= needed * 0.1 };
 }
 
-const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 75 ? 'Gut' : s >= 50 ? 'Fast' : 'Noch nicht');
+const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 80 ? 'Gut' : s >= 50 ? 'Fast' : 'Noch nicht');
 function rueckmeldung(r, extra = '') {
-  const tone = r.score >= 75 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
+  const tone = r.score >= 80 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
   const U = 2 * Math.PI * 15;
   const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>${r.score ? `<circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/>` : ''}</svg><b class="t-zahl${r.score >= 100 ? ' voll' : ''}">${r.score}<small>%</small></b>`;
   const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.join(' ').replace(/^(aus ?)+|( ?aus)+$/g, '').split(' ').filter(Boolean).map((x) => `<i class="${x}"></i>`).join('')}</div>`;
