@@ -647,31 +647,42 @@ function evaluateDrawing() {
     s.ok = s.map((p) => {
       const r = curveDistance(p);
       if (!r || p.x < xMin || p.x > xMax) return true;
-      all.push({ x: p.x, ok: r.d <= TOL, above: r.above });
+      all.push({ x: p.x, y: p.y, ok: r.d <= TOL, above: r.above });
       return r.d <= TOL;
     });
   }
   if (all.length < 8) return null;
-  const hits = all.filter((p) => p.ok).length;
-  const rate = Math.round((hits / all.length) * 100);
 
-  // Abdeckung: im Kernbereich (Mitte ± 5 Einheiten), dort wo f′ sichtbar ist
+  // Bewertet wird in Abschnitten entlang der x-Achse (Kernbereich: Mitte ± 5 Einheiten):
+  // ein Abschnitt zählt, wenn dort gezeichnet wurde und alles darin passt.
   const half = Math.min((xMax - xMin) / 2, 5 / Math.max(1, state.cam.zoom));
   const a = Math.max(xMin, state.cam.cx - half), b = Math.min(xMax, state.cam.cx + half);
-  const B = 40, bins = new Array(B).fill(false);
+  const B = 40, fach = Array.from({ length: B }, () => []);
   for (const p of all) {
     const k = Math.floor(((p.x - a) / (b - a)) * B);
-    if (k >= 0 && k < B) bins[k] = true;
+    if (k >= 0 && k < B) fach[k].push(p);
   }
-  let needed = 0, covered = 0;
+  const streifen = [];
+  let needed = 0, gut = 0, schleifen = 0;
   for (let i = 0; i < B; i++) {
-    const t = state.fp(a + ((i + 0.5) / B) * (b - a));
-    if (Number.isFinite(t) && t >= yMin && t <= yMax) { needed++; if (bins[i]) covered++; }
+    const x = a + ((i + 0.5) / B) * (b - a), t = state.fp(x);
+    if (!(Number.isFinite(t) && t >= yMin && t <= yMax)) { streifen.push('aus'); continue; }
+    needed++;
+    const ps = fach[i];
+    if (!ps.length) { streifen.push('leer'); continue; }
+    const ys = ps.map((p) => p.y), spanne = Math.max(...ys) - Math.min(...ys);
+    const h = 1e-3, m = Math.abs((state.fp(x + h) - state.fp(x - h)) / (2 * h));
+    const mehrfach = spanne > 0.9 + m * ((b - a) / B) * 1.5;
+    if (mehrfach) schleifen++;
+    const ok = !mehrfach && ps.filter((p) => p.ok).length >= ps.length * 0.85;
+    if (ok) gut++;
+    streifen.push(ok ? 'gut' : 'falsch');
   }
-  const cov = needed ? Math.round((covered / needed) * 100) : 100;
+  const score = needed ? Math.round((gut / needed) * 100) : 0;
+  const leer = streifen.filter((x) => x === 'leer').length;
 
   // längster Abschnitt, der daneben liegt
-  all.sort((a, b) => a.x - b.x);
+  all.sort((p, q) => p.x - q.x);
   let best = null, run = null;
   for (const p of all) {
     if (!p.ok && run && run.above === p.above) { run.b = p.x; run.n++; }
@@ -681,30 +692,38 @@ function evaluateDrawing() {
   }
   const r2 = (v) => String(Math.round(v * 2) / 2).replace('.', ',').replace('-', '−');
   let hint = '';
-  if (best && best.n >= 3) {
+  if (schleifen >= 3) hint = 'Zeichne f′ als eine Linie von links nach rechts – zu jedem x gehört nur ein Wert.';
+  else if (best && best.n >= 3) {
     hint = Math.abs(best.b - best.a) < 0.5
-      ? `Bei x ≈ ${r2(best.a)} liegt deine Kurve zu ${best.above ? 'hoch' : 'tief'}.`
-      : `Zwischen x ≈ ${r2(best.a)} und ${r2(best.b)} liegt deine Kurve zu ${best.above ? 'hoch' : 'tief'}.`;
-  } else if (cov < 80) hint = 'Zeichne f′ weiter nach links und rechts.';
+      ? `Bei x ≈ ${r2(best.a)} zu ${best.above ? 'hoch' : 'tief'}.`
+      : `Zwischen x ≈ ${r2(best.a)} und ${r2(best.b)} zu ${best.above ? 'hoch' : 'tief'}.`;
+  } else if (leer > needed * 0.2) hint = 'Zeichne weiter nach links und rechts.';
 
-  return { rate, cov, score: Math.min(rate, cov), hint };
+  return { score, streifen, hint };
+}
+
+const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 75 ? 'Gut' : s >= 50 ? 'Fast' : 'Noch nicht');
+function rueckmeldung(r, extra = '') {
+  const tone = r.score >= 75 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
+  const U = 2 * Math.PI * 15;
+  const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/></svg><b class="t-zahl">${r.score}<small>%</small></b>`;
+  const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.map((x) => `<i class="${x}"></i>`).join('')}</div>`;
+  showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
 }
 
 function check() {
   const r = evaluateDrawing();
   if (!r) { showToast('Zeichne zuerst f′(x) ins untere Feld.', 'warn'); return; }
-  const tone = r.score >= 80 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
   let extra = '';
   // Serie: zählt nur, wenn vorher keine Lösung angesehen wurde
   if (!state.peeked && state.scoredExpr !== state.expr) {
     state.scoredExpr = state.expr;
-    if (r.score >= 80) { state.streak++; extra = `<div class="hint good">Serie: ${state.streak} in Folge richtig</div>`; }
-    else if (state.streak) { state.streak = 0; extra = '<div class="hint">Serie beendet – neue Funktion, neuer Versuch.</div>'; }
+    if (r.score >= 80) { state.streak++; extra = `<div class="t-serie">Serie: ${state.streak} in Folge</div>`; }
+    else if (state.streak) { state.streak = 0; extra = '<div class="t-serie aus">Serie beendet</div>'; }
     syncStreak();
     persist();
   }
-  showToast(`<span><b>${r.rate} %</b> passt</span><span class="sep"></span><span><b>${r.cov} %</b> abgedeckt</span>`
-    + (r.hint ? `<div class="hint">${r.hint}</div>` : '') + extra, tone);
+  rueckmeldung(r, extra);
   setSolution(true);
 }
 
@@ -878,9 +897,7 @@ function revealStep() {
 function guideCheckCurve() {
   const r = evaluateDrawing();
   if (!r) { showToast('Zeichne zuerst die Kurve ins untere Feld.', 'warn'); return; }
-  const tone = r.score >= 75 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
-  showToast(`<span><b>${r.rate} %</b> passt</span><span class="sep"></span><span><b>${r.cov} %</b> abgedeckt</span>`
-    + (r.hint ? `<div class="hint">${r.hint}</div>` : ''), tone);
+  rueckmeldung(r);
   const step = state.steps[state.guide];
   if (r.score >= 75) { state.curveOk = true; evaluateStep(); }
   else step.status = { text: r.hint || 'Noch nicht ganz – die roten Stellen passen nicht.' };

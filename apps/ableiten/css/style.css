@@ -430,35 +430,45 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outl
 
 .edit { display: flex; align-items: center; gap: 4px; }
 
-/* ---------- Rückmeldung ---------- */
+/* ---------- Rückmeldung: kompakte Karte oben rechts ---------- */
 .toast {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 6px 6px 14px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-lg);
-  font-size: 13.5px;
-  white-space: nowrap;
-  animation: pop .18s ease-out;
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  display: flex; align-items: flex-start; gap: 4px;
+  width: 300px; max-width: calc(100% - 20px);
+  padding: 10px 6px 10px 10px; border-radius: 14px;
+  background: rgba(255, 255, 255, .96); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12); backdrop-filter: blur(6px);
+  font-size: 13px; animation: pop .18s ease-out;
 }
 .toast[hidden] { display: none; }
-.toast b { font-weight: 750; font-variant-numeric: tabular-nums; }
-.toast .sep { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #cbd5e1; margin: 0 10px; vertical-align: middle; }
-.toast button { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
-.toast button:hover { background: var(--soft); }
-.toast button .ic { width: 16px; height: 16px; }
-.toast.good { border-color: #86efac; } .toast.good b { color: #15803d; }
-.toast.mid { border-color: #fcd34d; } .toast.mid b { color: #b45309; }
-.toast.bad { border-color: #fda4af; } .toast.bad b { color: #be123c; }
-.toast.warn { border-color: #fcd34d; color: #92400e; }
+.toast #toastText { flex: 1; min-width: 0; }
+.toast > button { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #94a3b8; flex: none; }
+.toast > button:hover { background: var(--soft); color: var(--muted); }
+.toast > button .ic { width: 14px; height: 14px; }
+.toast.warn { width: auto; padding-left: 14px; color: #92400e; border-color: #fcd34d; }
+.toast.warn #toastText { padding-top: 4px; }
+.t-kopf { display: flex; align-items: center; gap: 10px; }
+.t-ringbox { position: relative; width: 44px; height: 44px; flex: none; }
+.t-ring { width: 44px; height: 44px; transform: rotate(-90deg); }
+.t-ring circle { fill: none; stroke-width: 3.4; }
+.t-ring .bg { stroke: #eef1f5; }
+.t-ring .fg { stroke: var(--ton); stroke-linecap: round; transition: stroke-dasharray .4s ease-out; }
+.t-zahl { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 750; color: #0f172a; font-variant-numeric: tabular-nums; }
+.t-zahl small { font-size: 9px; font-weight: 650; margin-left: 1px; color: #64748b; }
+.t-zahl { grid-auto-flow: column; place-content: center; align-items: baseline; }
+.t-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.t-urteil { font-size: 15px; font-weight: 700; color: var(--ton); }
+.t-hinweis { font-size: 12.5px; line-height: 1.35; color: #475569; }
+.t-strip { display: flex; gap: 1px; height: 5px; margin-top: 9px; border-radius: 3px; overflow: hidden; }
+.t-strip i { flex: 1; background: #e2e8f0; }
+.t-strip i.gut { background: #22c55e; }
+.t-strip i.falsch { background: #f43f5e; }
+.t-strip i.aus { background: transparent; }
+.t-serie { margin-top: 7px; font-size: 12px; font-weight: 650; color: #c2410c; }
+.t-serie.aus { color: #94a3b8; font-weight: 500; }
+.toast.good { --ton: #16a34a; }
+.toast.mid { --ton: #d97706; }
+.toast.bad { --ton: #e11d48; }
 
 .flash {
   position: fixed;
@@ -615,13 +625,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outl
 .sign-btns button.right.ghost { border-color: var(--green); border-style: dashed; }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
-/* ---------- Rückmeldung: Hinweis ---------- */
-.toast { align-items: flex-start; max-width: calc(100% - 24px); white-space: normal; }
-.toast #toastText { flex: 1; padding-top: 4px; }
-.toast #toastText { display: flex; flex-wrap: wrap; align-items: center; }
-.toast .hint { flex-basis: 100%; margin-top: 3px; font-size: 12.5px; color: #475569; font-weight: 500; }
-.toast .hint.good { color: #c2410c; font-weight: 650; }
-
 /* ---------- Schmale Bildschirme ---------- */
 @media (max-width: 900px) {
   .wordmark { display: none; }
@@ -729,3 +732,4 @@ html.eingebettet .topbar { box-shadow: none; }
 @media (min-width: 761px) {
   .workspace > .pane:last-child { border-top: 2px solid #b4bfcd; }
 }
+@media (max-width: 520px) { .toast { top: auto; bottom: 10px; left: 10px; right: 10px; width: auto; } }
