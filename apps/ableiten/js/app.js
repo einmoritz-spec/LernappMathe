@@ -667,6 +667,9 @@ function evaluateDrawing() {
   for (let i = 0; i < B; i++) {
     const x = a + ((i + 0.5) / B) * (b - a), t = state.fp(x);
     if (!(Number.isFinite(t) && t >= yMin && t <= yMax)) { streifen.push('aus'); continue; }
+    // Ganz am Rand des Feldes (oben/unten) muss niemand bis in die Ecke zeichnen
+    const randnah = t < yMin + 0.6 || t > yMax - 0.6;
+    if (randnah && !fach[i].length) { streifen.push('aus'); continue; }
     needed++;
     const ps = fach[i];
     if (!ps.length) { streifen.push('leer'); continue; }
@@ -708,8 +711,8 @@ const URTEIL = (s) => (s >= 90 ? 'Sehr gut' : s >= 75 ? 'Gut' : s >= 50 ? 'Fast'
 function rueckmeldung(r, extra = '') {
   const tone = r.score >= 75 ? 'good' : r.score >= 50 ? 'mid' : 'bad';
   const U = 2 * Math.PI * 15;
-  const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>${r.score ? `<circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/>` : ''}</svg><b class="t-zahl">${r.score}<small>%</small></b>`;
-  const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.map((x) => `<i class="${x}"></i>`).join('')}</div>`;
+  const ring = `<svg class="t-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>${r.score ? `<circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="${(U * r.score) / 100} ${U}"/>` : ''}</svg><b class="t-zahl${r.score >= 100 ? ' voll' : ''}">${r.score}<small>%</small></b>`;
+  const strip = `<div class="t-strip" title="Grün: passt · Rot: daneben · Grau: fehlt noch">${r.streifen.join(' ').replace(/^(aus ?)+|( ?aus)+$/g, '').split(' ').filter(Boolean).map((x) => `<i class="${x}"></i>`).join('')}</div>`;
   showToast(`<div class="t-kopf"><span class="t-ringbox">${ring}</span><span class="t-text"><span class="t-urteil">${r.keineFunktion ? 'Keine Funktion' : URTEIL(r.score)}</span>${r.hint ? `<span class="t-hinweis">${r.hint}</span>` : ''}</span></div>${strip}${extra}`, tone);
 }
 
